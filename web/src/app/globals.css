@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+/* Fog Mode design tokens — Frontend spec §7 "Shared visual tokens".
+   Dark-only for now: D11 (light theme) needs owner approval. */
+:root {
+  --obsidian: #0b1014;
+  --graphite: #161c22;
+  --graphite-2: #1d252c;
+  --line: #27313a;
+  --winter: #eaece8;
+  --steel: #9ba5ad;
+  --signal: #e8ac72;
+  --reliable: #67bba5;
+  --disruption: #f47e72;
+  --fog: #b3c1cc;
+  --medium: #e2c35d;
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-obsidian: var(--obsidian);
+  --color-graphite: var(--graphite);
+  --color-graphite-2: var(--graphite-2);
+  --color-line: var(--line);
+  --color-winter: var(--winter);
+  --color-steel: var(--steel);
+  --color-signal: var(--signal);
+  --color-reliable: var(--reliable);
+  --color-disruption: var(--disruption);
+  --color-fog: var(--fog);
+  --color-medium: var(--medium);
+
+  --color-background: var(--obsidian);
+  --color-foreground: var(--winter);
+  --color-muted-foreground: var(--steel);
+  --color-border: var(--line);
+  --color-ring: var(--signal);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  --font-serif: var(--font-serif-accent), Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --animate-fog-drift: fog-drift 38s linear infinite;
+  --animate-fog-drift-slow: fog-drift 70s linear infinite reverse;
+  --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
+
+  @keyframes fog-drift {
+    from { transform: translate3d(-25%, 0, 0); }
+    to { transform: translate3d(0%, 0, 0); }
+  }
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+}
+
+html { color-scheme: dark; }
+body {
+  background: var(--obsidian);
+  color: var(--winter);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible focus everywhere (E15). */
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection { background: color-mix(in oklab, var(--signal) 40%, transparent); }
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Subtle grid used by the map-first workspace. */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--line) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--line) 55%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Diagonal watermark for synthetic previews: never mistaken for results. */
+.synthetic-watermark { position: relative; }
+.synthetic-watermark::after {
+  content: "SYNTHETIC PREVIEW · NOT RESULTS";
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  font: 600 clamp(14px, 2.4vw, 26px)/1 var(--font-display);
+  letter-spacing: 0.2em;
+  color: color-mix(in oklab, var(--signal) 28%, transparent);
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
