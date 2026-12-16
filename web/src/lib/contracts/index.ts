@@ -13,7 +13,7 @@ import { z } from "zod";
 
 /** Train numbers are 5-char strings; leading zeros are significant (R02). */
 export const TrainNumber = z.string().regex(/^\d{5}$/, "Train numbers have 5 digits");
-export const StationCode = z.string().regex(/^[A-Z]{2,5}$/);
+export const StationCode = z.string().regex(/^[A-Z]{1,5}$/);
 export const IsoTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?([+-]\d{2}:\d{2}|Z)$/);
 export const IsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
