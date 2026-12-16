@@ -25,7 +25,7 @@ const RUN: Record<string, { text: string; tone: "neutral" | "reliable" | "disrup
 };
 
 /** One leg: scheduled time, delay range at the change (R09), live reading with age (R06, R14). */
-export function LegCard({ leg, budget }: { leg: Leg; budget?: number }) {
+export function LegCard({ leg, budget, factsOnly }: { leg: Leg; budget?: number; factsOnly?: boolean }) {
   const run = RUN[leg.run_status ?? "scheduled"];
   return (
     <section aria-label={`Leg ${leg.leg}`} className="rounded-xl border border-line bg-graphite p-4">
@@ -46,7 +46,7 @@ export function LegCard({ leg, budget }: { leg: Leg; budget?: number }) {
 
       {leg.run_status === "cancelled" || leg.run_status === "diverted" ? (
         <p className="mt-3 text-sm text-steel">No delay estimate for a {leg.run_status} train. See alternatives.</p>
-      ) : (
+      ) : factsOnly ? null : (
         <DelayRange className="mt-3" label="Likely delay" p10={leg.delay_p10} p50={leg.delay_p50} p90={leg.delay_p90} budget={budget} />
       )}
 

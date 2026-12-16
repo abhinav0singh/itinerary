@@ -179,7 +179,7 @@ export function JourneyWorkspace() {
               </Button>
             </div>
             {risk.legs.map((l) => (
-              <LegCard key={l.leg} leg={l} budget={l.leg === 1 ? budget : undefined} />
+              <LegCard key={l.leg} leg={l} budget={l.leg === 1 ? budget : undefined} factsOnly={risk.evidence_level === "facts"} />
             ))}
             <FogCard r={risk} />
             <Explanation req={submitted} risk={risk} />

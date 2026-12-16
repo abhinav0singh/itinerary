@@ -1,4 +1,5 @@
 "use client";
+import { Fragment, useState } from "react";
 import { More } from "@/components/ui/misc";
 import { Eye, Radio, Cpu, CircleDashed, CheckCircle2, CloudOff } from "lucide-react";
 import type { ReplayResponse } from "@/lib/contracts/replay";
@@ -29,17 +30,39 @@ export function ObservedLane({ replay, snap }: { replay: ReplayResponse; snap: R
   const obs = snap.frame?.observed ?? [];
   const stops = replay.stops ?? [];
   const tau = snap.tau;
+  const [all, setAll] = useState(false);
+  // Long-distance trains have dozens of stops: by default show each leg's ends, the latest report and the next stop.
+  const seen = (i: number) => obs.some((x) => x.leg === stops[i].leg && x.station === stops[i].station);
+  const keep = new Set<number>();
+  stops.forEach((s, i) => {
+    if (i === 0 || i === stops.length - 1 || stops[i - 1]?.leg !== s.leg || stops[i + 1]?.leg !== s.leg) keep.add(i);
+  });
+  for (const leg of new Set(stops.map((s) => s.leg))) {
+    const idx = stops.map((s, i) => (s.leg === leg ? i : -1)).filter((i) => i >= 0);
+    const last = idx.filter(seen).pop();
+    if (last !== undefined) {
+      keep.add(last);
+      const next = idx.find((i) => i > last);
+      if (next !== undefined) keep.add(next);
+    }
+  }
+  const visible = stops.map((_, i) => i).filter((i) => all || keep.has(i));
+  const hidden = stops.length - visible.length;
   return (
     <LaneShell icon={<Eye className="size-4 text-winter" aria-hidden />} title="What happened" source="" tone="border-line">
       <ol className="relative space-y-0">
-        {stops.map((s, i) => {
+        {visible.map((i, k) => {
+          const s = stops[i];
+          const gap = k > 0 && i - visible[k - 1] > 1 && stops[visible[k - 1]].leg === s.leg ? i - visible[k - 1] - 1 : 0;
           const ev = s.sched_arr ? "arrival" : "departure";
           const sched = s.sched_arr ?? s.sched_dep;
           const o = obs.find((x) => x.leg === s.leg && x.station === s.station && x.event === ev) ?? obs.find((x) => x.leg === s.leg && x.station === s.station);
           const past = sched ? toMs(sched) <= tau : false;
-          const newLeg = i > 0 && stops[i - 1].leg !== s.leg;
+          const newLeg = k > 0 && stops[visible[k - 1]].leg !== s.leg;
           return (
-            <li key={`${s.leg}-${s.station}-${i}`} className={cn("grid grid-cols-[14px_1fr_auto] items-start gap-3 py-1.5", newLeg && "mt-2 border-t border-dashed border-line pt-3")}>
+            <Fragment key={`${s.leg}-${s.station}-${i}`}>
+            {gap > 0 && <li className="py-0.5 pl-[26px] text-[11px] text-steel/70">· {gap} stop{gap > 1 ? "s" : ""}</li>}
+            <li className={cn("grid grid-cols-[14px_1fr_auto] items-start gap-3 py-1.5", newLeg && "mt-2 border-t border-dashed border-line pt-3")}>
               <span className={cn("mt-1.5 size-2.5 rounded-full border", o ? "border-winter bg-winter" : past ? "border-steel/60 bg-transparent" : "border-line bg-graphite-2")} aria-hidden />
               <div className="min-w-0">
                 <p className="truncate text-sm">
@@ -64,9 +87,15 @@ export function ObservedLane({ replay, snap }: { replay: ReplayResponse; snap: R
                 )}
               </div>
             </li>
+            </Fragment>
           );
         })}
       </ol>
+      {(hidden > 0 || all) && stops.length > 8 && (
+        <button className="mt-2 text-xs text-steel underline-offset-4 hover:text-winter hover:underline" onClick={() => setAll((v) => !v)}>
+          {all ? "Show fewer stops" : `Show all ${stops.length} stops`}
+        </button>
+      )}
     </LaneShell>
   );
 }
@@ -159,7 +188,9 @@ export function FareLane({ replay, snap }: { replay: ReplayResponse; snap: Repla
               {fare.new_evidence ? "updated" : "unchanged"}
             </span>
           </div>
-          {fare.legs.map((l) => (
+          {fare.evidence_level === "facts" ? (
+            <p className="text-sm text-steel">Not enough evidence for a delay estimate here.</p>
+          ) : fare.legs.map((l) => (
             <DelayRange
               key={l.leg}
               label={l.leg === 1 ? "First train, likely delay" : "Second train, likely delay"}

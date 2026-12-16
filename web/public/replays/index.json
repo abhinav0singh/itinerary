@@ -2,27 +2,11 @@
  "engine_version": "replay-engine-0.1.0",
  "replays": [
   {
-   "replay_id": "rp_c9116e0943b3",
-   "title": "SYNTHETIC: New Delhi to Varanasi Jn via Kanpur Central",
+   "replay_id": "rp_1fc4971a619a",
+   "title": "LTT to INDB via BSB",
    "window": "development",
-   "pair_id": "syn_90101_90202_CNB",
-   "service_date": "2026-01-05",
-   "outcome": "missed",
-   "scenarios": [
-    "base",
-    "slow",
-    "patchy",
-    "degraded"
-   ],
-   "chosen_at": null,
-   "synthetic": true
-  },
-  {
-   "replay_id": "rp_0e42e6b861a0",
-   "title": "SYNTHETIC: New Delhi to Varanasi Jn via Kanpur Central",
-   "window": "development",
-   "pair_id": "syn_90101_90202_CNB",
-   "service_date": "2026-01-06",
+   "pair_id": "BSB-11061-20413",
+   "service_date": "2026-01-08",
    "outcome": "connected",
    "scenarios": [
     "base",
@@ -31,7 +15,87 @@
     "degraded"
    ],
    "chosen_at": null,
-   "synthetic": true
+   "synthetic": false
+  },
+  {
+   "replay_id": "rp_6849cf2a163b",
+   "title": "LTT to INDB via BSB",
+   "window": "development",
+   "pair_id": "BSB-11061-20413",
+   "service_date": "2026-01-13",
+   "outcome": "connected",
+   "scenarios": [
+    "base",
+    "slow",
+    "patchy",
+    "degraded"
+   ],
+   "chosen_at": null,
+   "synthetic": false
+  },
+  {
+   "replay_id": "rp_07c5c6434965",
+   "title": "LTT to INDB via BSB",
+   "window": "development",
+   "pair_id": "BSB-11061-20413",
+   "service_date": "2026-01-15",
+   "outcome": "connected",
+   "scenarios": [
+    "base",
+    "slow",
+    "patchy",
+    "degraded"
+   ],
+   "chosen_at": null,
+   "synthetic": false
+  },
+  {
+   "replay_id": "rp_6a20474ef660",
+   "title": "LTT to RNC via BSB",
+   "window": "development",
+   "pair_id": "BSB-11061-20888",
+   "service_date": "2026-01-10",
+   "outcome": "missed",
+   "scenarios": [
+    "base",
+    "slow",
+    "patchy",
+    "degraded"
+   ],
+   "chosen_at": null,
+   "synthetic": false
+  },
+  {
+   "replay_id": "rp_b7858dc533f0",
+   "title": "LTT to RNC via BSB",
+   "window": "development",
+   "pair_id": "BSB-11061-20888",
+   "service_date": "2026-01-11",
+   "outcome": "missed",
+   "scenarios": [
+    "base",
+    "slow",
+    "patchy",
+    "degraded"
+   ],
+   "chosen_at": null,
+   "synthetic": false
+  },
+  {
+   "replay_id": "rp_950ef13645b8",
+   "title": "LTT to NDLS via BSB",
+   "window": "development",
+   "pair_id": "BSB-11061-22435",
+   "service_date": "2026-01-10",
+   "outcome": "missed",
+   "scenarios": [
+    "base",
+    "slow",
+    "patchy",
+    "degraded"
+   ],
+   "chosen_at": null,
+   "synthetic": false
   }
  ]
 }
