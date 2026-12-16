@@ -96,8 +96,8 @@ export function Architecture() {
               const d = `M${e.a.x},${e.a.y} C${(e.a.x + e.b.x) / 2},${e.a.y} ${(e.a.x + e.b.x) / 2},${e.b.y} ${e.b.x},${e.b.y}`;
               return (
                 <g key={i}>
-                  <path d={d} fill="none" stroke={on ? "#E8AC72" : "#27313a"} strokeOpacity={on ? 0.45 : 1} strokeWidth={on ? 2.5 : 1.5} />
-                  {on && <path className="flow-pulse" d={d} fill="none" stroke="#E8AC72" strokeWidth="3" strokeDasharray="14 106" strokeLinecap="round" />}
+                  <path d={d} fill="none" stroke={on ? "#213A51" : "#D9D0BC"} strokeOpacity={on ? 0.45 : 1} strokeWidth={on ? 2.5 : 1.5} />
+                  {on && <path className="flow-pulse" d={d} fill="none" stroke="#213A51" strokeWidth="3" strokeDasharray="14 106" strokeLinecap="round" />}
                 </g>
               );
             })}
@@ -106,10 +106,10 @@ export function Architecture() {
               const w = n.w ?? NW;
               return (
                 <g key={n.id} transform={`translate(${n.x},${n.y})`} className={cn("cursor-pointer", on && "node-on")} onClick={() => setSel(n.id)} role="button" tabIndex={0} aria-label={`${n.label}: ${n.sub}`} aria-pressed={sel === n.id} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setSel(n.id)}>
-                  <rect width={w} height={NH} rx="10" fill={n.kind === "ext" ? "#0B1014" : "#161C22"} stroke={sel === n.id ? "#EAECE8" : on ? "#E8AC72" : n.kind === "ext" ? "#3a4651" : "#27313a"} strokeDasharray={n.kind === "ext" ? "5 4" : undefined} strokeWidth={sel === n.id ? 2 : 1.5} />
-                  {n.kind === "aws" && <rect x="10" y="12" width="4" height="34" rx="2" fill="#E8AC72" opacity={on ? 1 : 0.35} />}
-                  <text x={n.kind === "aws" ? 22 : 12} y="25" fill="#EAECE8" fontSize="13.5" fontWeight="600">{n.label}</text>
-                  <text x={n.kind === "aws" ? 22 : 12} y="43" fill="#9BA5AD" fontSize="11.5">{n.sub}</text>
+                  <rect width={w} height={NH} rx="10" fill={n.kind === "ext" ? "#F3EEE2" : "#FBF8F0"} stroke={sel === n.id ? "#1A1C22" : on ? "#213A51" : n.kind === "ext" ? "#BDB4A0" : "#D9D0BC"} strokeDasharray={n.kind === "ext" ? "5 4" : undefined} strokeWidth={sel === n.id ? 2 : 1.5} />
+                  {n.kind === "aws" && <rect x="10" y="12" width="4" height="34" rx="2" fill="#213A51" opacity={on ? 1 : 0.35} />}
+                  <text x={n.kind === "aws" ? 22 : 12} y="25" fill="#1A1C22" fontSize="13.5" fontWeight="600">{n.label}</text>
+                  <text x={n.kind === "aws" ? 22 : 12} y="43" fill="#545B63" fontSize="11.5">{n.sub}</text>
                 </g>
               );
             })}

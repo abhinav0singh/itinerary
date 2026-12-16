@@ -202,11 +202,11 @@ function BrierChart({ r }: { r: EvalReport }) {
     const rows = r.connection_brier;
     return {
       grid: { left: 150, right: 30, top: 10, bottom: 30 },
-      tooltip: { trigger: "item", backgroundColor: "#161C22", borderColor: CHART.line, textStyle: { color: CHART.winter } },
+      tooltip: { trigger: "item", backgroundColor: "#FBF8F0", borderColor: CHART.line, textStyle: { color: CHART.winter } },
       xAxis: { type: "value", min: 0, max: Math.ceil(Math.max(...rows.map((x) => x.ci?.high ?? x.brier)) * 125) / 100, ...baseAxis, name: "error (lower is better)", nameLocation: "middle", nameGap: 22, nameTextStyle: { color: CHART.text, fontSize: 11 } },
       yAxis: { type: "category", data: rows.map((x) => PLAIN[x.model] ?? x.label), inverse: true, ...baseAxis, splitLine: { show: false } },
       series: [
-        { type: "bar", data: rows.map((x) => ({ value: x.brier, itemStyle: { color: x.model === "fare" ? CHART.signal : "#3a4651", borderRadius: 3 } })), barWidth: 16, label: { show: true, position: "right", color: CHART.winter, formatter: (p: { value: number }) => p.value.toFixed(3) } },
+        { type: "bar", data: rows.map((x) => ({ value: x.brier, itemStyle: { color: x.model === "fare" ? CHART.signal : "#BDB4A0", borderRadius: 3 } })), barWidth: 16, label: { show: true, position: "right", color: CHART.winter, formatter: (p: { value: number }) => p.value.toFixed(3) } },
         {
           type: "custom",
           name: "95% interval",
@@ -240,7 +240,7 @@ function BrierChart({ r }: { r: EvalReport }) {
 function ReliabilityChart({ r }: { r: EvalReport }) {
   const option = useMemo(() => ({
     grid: { left: 48, right: 20, top: 16, bottom: 40 },
-    tooltip: { trigger: "item", backgroundColor: "#161C22", borderColor: CHART.line, textStyle: { color: CHART.winter } },
+    tooltip: { trigger: "item", backgroundColor: "#FBF8F0", borderColor: CHART.line, textStyle: { color: CHART.winter } },
     xAxis: { type: "value", min: 0, max: 1, ...baseAxis, name: "predicted", nameLocation: "middle", nameGap: 26, nameTextStyle: { color: CHART.text, fontSize: 11 } },
     yAxis: { type: "value", min: 0, max: 1, ...baseAxis, name: "actually missed", nameTextStyle: { color: CHART.text, fontSize: 11 } },
     series: [

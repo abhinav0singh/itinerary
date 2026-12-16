@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     "Fog Mode estimates whether a two-train winter connection on the Delhi–Patna corridor will hold, shows what to take instead, and alerts you when that changes. Built on AWS.",
 };
 
-export const viewport: Viewport = { themeColor: "#0b1014", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#f3eee2", colorScheme: "light" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

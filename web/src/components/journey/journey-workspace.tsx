@@ -209,7 +209,7 @@ function MapLegend() {
   return (
     <ul className="flex shrink-0 items-center gap-3 text-[11px] text-steel">
       <li className="flex items-center gap-1.5"><span className="h-1 w-4 rounded bg-winter" />Leg 1</li>
-      <li className="flex items-center gap-1.5"><span className="h-1 w-4 rounded bg-signal" />Leg 2</li>
+      <li className="flex items-center gap-1.5"><span className="h-1 w-4 rounded bg-wave" />Leg 2</li>
       <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-fog/50" />Fog</li>
     </ul>
   );

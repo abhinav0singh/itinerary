@@ -72,7 +72,7 @@ export function ConnectionDemo() {
             </span>
             <div className="absolute top-5 left-0 h-1.5 rounded-full bg-winter/80 transition-[width] duration-700 ease-out" style={{ width: x(arr) }} />
             {delay > 0 && (
-              <div className="absolute top-5 h-1.5 rounded-r-full bg-[repeating-linear-gradient(135deg,rgba(179,193,204,.6)_0_4px,transparent_4px_8px)] transition-all duration-700 ease-out" style={{ left: x(ARR), width: `calc(${x(arr)} - ${x(ARR)})` }} />
+              <div className="absolute top-5 h-1.5 rounded-r-full bg-[repeating-linear-gradient(135deg,rgba(91,111,130,.6)_0_4px,transparent_4px_8px)] transition-all duration-700 ease-out" style={{ left: x(ARR), width: `calc(${x(arr)} - ${x(ARR)})` }} />
             )}
             <span className="absolute bottom-0 left-0 text-xs text-steel">Delhi → Kanpur</span>
           </div>

@@ -1,19 +1,23 @@
 @import "tailwindcss";
 
-/* Fog Mode design tokens — Frontend spec §7 "Shared visual tokens".
-   Dark-only for now: D11 (light theme) needs owner approval. */
+/* Fog Mode design tokens, taken from two public-domain paintings:
+   Friedrich, "Wanderer above the Sea of Fog" (fog greys, umber ink, pale sky) and
+   Hokusai, "The Great Wave off Kanagawa" (paper, Prussian blue, foam).
+   Token names are historical: obsidian = page, graphite = card, winter = ink, signal = action blue. */
 :root {
-  --obsidian: #0b1014;
-  --graphite: #161c22;
-  --graphite-2: #1d252c;
-  --line: #27313a;
-  --winter: #eaece8;
-  --steel: #9ba5ad;
-  --signal: #e8ac72;
-  --reliable: #67bba5;
-  --disruption: #f47e72;
-  --fog: #b3c1cc;
-  --medium: #e2c35d;
+  --obsidian: #f3eee2;   /* paper */
+  --graphite: #fbf8f0;   /* card, foam */
+  --graphite-2: #ebe4d3; /* raised paper */
+  --line: #d9d0bc;       /* hairline */
+  --winter: #1a1c22;     /* ink: the wanderer's coat */
+  --steel: #545b63;      /* muted ink: rock in shadow */
+  --signal: #213a51;     /* Prussian blue: the wave, the one action colour */
+  --wave: #436a83;       /* lighter wave blue */
+  --reliable: #3f6f57;   /* pine on the crags */
+  --disruption: #a9402b; /* vermilion seal */
+  --fog: #5b6f82;        /* fog blue-grey, readable as text */
+  --mist: #c9ced8;       /* the sea of fog */
+  --medium: #8e6420;     /* boat ochre */
   --radius: 0.75rem;
 }
 
@@ -29,6 +33,8 @@
   --color-disruption: var(--disruption);
   --color-fog: var(--fog);
   --color-medium: var(--medium);
+  --color-wave: var(--wave);
+  --color-mist: var(--mist);
 
   --color-background: var(--obsidian);
   --color-foreground: var(--winter);
@@ -59,7 +65,7 @@
   }
 }
 
-html { color-scheme: dark; }
+html { color-scheme: light; }
 body {
   background: var(--obsidian);
   color: var(--winter);

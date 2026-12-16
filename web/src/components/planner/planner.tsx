@@ -141,7 +141,7 @@ export function Planner() {
                     value={draft.date}
                     onChange={(e) => setDraft({ date: e.target.value })}
                     aria-invalid={errorFor("dates") || undefined}
-                    className={cn("h-11 w-full rounded-lg border bg-obsidian/60 px-3 text-sm text-winter [color-scheme:dark] focus:border-signal focus:outline-none", errorFor("dates") ? "border-disruption/70" : "border-line")}
+                    className={cn("h-11 w-full rounded-lg border bg-obsidian/60 px-3 text-sm text-winter [color-scheme:light] focus:border-signal focus:outline-none", errorFor("dates") ? "border-disruption/70" : "border-line")}
                   />
                 </div>
               </div>

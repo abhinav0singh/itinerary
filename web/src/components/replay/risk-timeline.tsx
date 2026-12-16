@@ -33,7 +33,7 @@ export function RiskTimeline({ replay, snap, connectionMs }: { replay: ReplayRes
       grid: { left: 44, right: 48, top: 24, bottom: 32 },
       tooltip: {
         trigger: "axis",
-        backgroundColor: "#161C22",
+        backgroundColor: "#FBF8F0",
         borderColor: CHART.line,
         textStyle: { color: CHART.winter, fontSize: 12 },
         valueFormatter: (v: number | null) => (v === null || v === undefined ? "—" : String(v)),
@@ -59,7 +59,7 @@ export function RiskTimeline({ replay, snap, connectionMs }: { replay: ReplayRes
           showSymbol: false,
           step: "end",
           lineStyle: { color: CHART.signal, width: 2 },
-          areaStyle: { color: { type: "linear", x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: "rgba(232,172,114,0.28)" }, { offset: 1, color: "rgba(232,172,114,0)" }] } },
+          areaStyle: { color: { type: "linear", x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: "rgba(33,58,81,0.28)" }, { offset: 1, color: "rgba(33,58,81,0)" }] } },
           markLine: {
             symbol: "none",
             silent: true,

@@ -58,19 +58,19 @@ export function CorridorMap({
     <svg ref={ref} viewBox={`0 0 ${W} ${H}`} className={cn("h-full w-full", className)} role="img" aria-label="Map of the Delhi–Patna rail corridor with your route">
       <defs>
         <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
-          <path d="M50 0H0V50" fill="none" stroke="#27313a" strokeOpacity="0.45" strokeWidth="1" />
+          <path d="M50 0H0V50" fill="none" stroke="#D9D0BC" strokeOpacity="0.45" strokeWidth="1" />
         </pattern>
         <radialGradient id="fog-high">
-          <stop offset="0" stopColor="#B3C1CC" stopOpacity="0.45" />
-          <stop offset="1" stopColor="#B3C1CC" stopOpacity="0" />
+          <stop offset="0" stopColor="#8A97A8" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#8A97A8" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="fog-medium">
-          <stop offset="0" stopColor="#B3C1CC" stopOpacity="0.28" />
-          <stop offset="1" stopColor="#B3C1CC" stopOpacity="0" />
+          <stop offset="0" stopColor="#8A97A8" stopOpacity="0.28" />
+          <stop offset="1" stopColor="#8A97A8" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="fog-low">
-          <stop offset="0" stopColor="#B3C1CC" stopOpacity="0.12" />
-          <stop offset="1" stopColor="#B3C1CC" stopOpacity="0" />
+          <stop offset="0" stopColor="#8A97A8" stopOpacity="0.12" />
+          <stop offset="1" stopColor="#8A97A8" stopOpacity="0" />
         </radialGradient>
       </defs>
       <rect width={W} height={H} fill="url(#grid)" />
@@ -79,16 +79,16 @@ export function CorridorMap({
         const y = project(lat, 77).y;
         return (
           <g key={lat}>
-            <line x1="0" x2={W} y1={y} y2={y} stroke="#27313a" strokeDasharray="2 6" />
-            <text x="8" y={y - 6} fill="#9BA5AD" fillOpacity="0.5" fontSize="13">
+            <line x1="0" x2={W} y1={y} y2={y} stroke="#D9D0BC" strokeDasharray="2 6" />
+            <text x="8" y={y - 6} fill="#545B63" fillOpacity="0.5" fontSize="13">
               {lat}°N
             </text>
           </g>
         );
       })}
       {/* Base network */}
-      <path d={path(CORRIDOR_LINE)} fill="none" stroke="#3a4651" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />
-      <path d={path(LUCKNOW_SPUR)} fill="none" stroke="#3a4651" strokeWidth="3" strokeDasharray="1 0" strokeLinejoin="round" />
+      <path d={path(CORRIDOR_LINE)} fill="none" stroke="#BDB4A0" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />
+      <path d={path(LUCKNOW_SPUR)} fill="none" stroke="#BDB4A0" strokeWidth="3" strokeDasharray="1 0" strokeLinejoin="round" />
 
       {/* Fog proxy only where the API names a point */}
       {fogAt?.map((f) => {
@@ -104,7 +104,7 @@ export function CorridorMap({
           className="route-draw"
           d={path(l.codes)}
           fill="none"
-          stroke={l.tone === "leg1" ? "#EAECE8" : l.tone === "leg2" ? "#E8AC72" : "#67BBA5"}
+          stroke={l.tone === "leg1" ? "#1A1C22" : l.tone === "leg2" ? "#436A83" : "#3F6F57"}
           strokeWidth={l.tone === "alt" ? 4 : 6}
           strokeDasharray={l.tone === "alt" ? "10 8" : undefined}
           strokeLinecap="round"
@@ -129,11 +129,11 @@ export function CorridorMap({
             aria-label={onSelect ? `${s.name} (${s.code})` : undefined}
             onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onSelect?.(s.code)}
           >
-            {isT && <circle r="20" fill="none" stroke="#E8AC72" strokeOpacity="0.6" strokeWidth="2" className="animate-pulse-soft" />}
-            {sel && <circle r="16" fill="none" stroke="#EAECE8" strokeWidth="2" />}
-            <circle r={s.change_station ? 8 : 5} fill={isT ? "#E8AC72" : "#0B1014"} stroke={s.change_station ? "#EAECE8" : "#9BA5AD"} strokeWidth="2.5" />
+            {isT && <circle r="20" fill="none" stroke="#213A51" strokeOpacity="0.6" strokeWidth="2" className="animate-pulse-soft" />}
+            {sel && <circle r="16" fill="none" stroke="#1A1C22" strokeWidth="2" />}
+            <circle r={s.change_station ? 8 : 5} fill={isT ? "#213A51" : "#F3EEE2"} stroke={s.change_station ? "#1A1C22" : "#545B63"} strokeWidth="2.5" />
             {(labelled.has(s.code) || sel) && (
-              <text y={s.code === "LKO" ? -16 : s.code === "LJN" ? -32 : 30} textAnchor="middle" fill={isT ? "#E8AC72" : "#EAECE8"} fontSize="17" fontWeight={isT ? 600 : 500} style={{ paintOrder: "stroke", stroke: "#0B1014", strokeWidth: 5 }}>
+              <text y={s.code === "LKO" ? -16 : s.code === "LJN" ? -32 : 30} textAnchor="middle" fill={isT ? "#213A51" : "#1A1C22"} fontSize="17" fontWeight={isT ? 600 : 500} style={{ paintOrder: "stroke", stroke: "#F3EEE2", strokeWidth: 5 }}>
                 {s.city === "Lucknow" && s.code !== "LKO" ? "" : s.city}
               </text>
             )}
