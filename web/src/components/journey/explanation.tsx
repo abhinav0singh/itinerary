@@ -45,12 +45,10 @@ export function Explanation({ req, risk }: { req: JourneyRequest; risk: RiskResp
           <p className="mt-2 text-sm leading-relaxed text-winter/90" lang={ex.lang}>
             {ex.text}
           </p>
-          <p className="mt-2 text-[11px] text-steel">
-            {ex.source === "bedrock" ? `Worded by Amazon Bedrock${ex.bedrock_model ? ` (${ex.bedrock_model})` : ""} from the result fields only; numbers checked against the result.` : "Deterministic template from the result fields."} Train facts are never translated or changed.
-          </p>
+          {ex.source === "bedrock" && <p className="mt-2 text-[11px] text-steel">Worded by Amazon Bedrock. Numbers checked.</p>}
         </>
       ) : failed ? (
-        <p className="mt-2 text-sm text-steel">The explanation is unavailable right now. The result above is complete without it.</p>
+        <p className="mt-2 text-sm text-steel">Not available right now.</p>
       ) : (
         <Spinner className="mt-2" label="Writing explanation" />
       )}

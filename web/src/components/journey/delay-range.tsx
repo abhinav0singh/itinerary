@@ -11,7 +11,7 @@ export function DelayRange({ label, p10, p50, p90, budget, className }: { label:
     return (
       <div className={className}>
         <p className="text-xs text-steel">{label}</p>
-        <p className="mt-1 text-sm text-steel">No supported delay range at this evidence level.</p>
+        <p className="mt-1 text-sm text-steel">Not enough data for a range.</p>
       </div>
     );
   const lo = Math.min(-15, p10 - 10);
@@ -37,9 +37,9 @@ export function DelayRange({ label, p10, p50, p90, budget, className }: { label:
         <div className="absolute top-1/2 h-3 w-px -translate-y-1/2 bg-steel" style={{ left: x(0) }} />
       </div>
       <div className="mt-0.5 flex justify-between text-[10.5px] text-steel tabular">
-        <span>P10 {signedMin(p10)}</span>
-        {budget !== undefined && <span className="text-disruption/90">miss beyond {signedMin(budget)}</span>}
-        <span>P90 {signedMin(p90)}</span>
+        <span>from {signedMin(p10)}</span>
+        {budget !== undefined && <span className="text-disruption/90">missed after {signedMin(budget)}</span>}
+        <span>up to {signedMin(p90)}</span>
       </div>
     </div>
   );

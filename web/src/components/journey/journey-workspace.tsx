@@ -15,7 +15,7 @@ import { WARNING_TEXT, BAND_LABEL } from "@/lib/evidence";
 import { humanAge, istStamp, istTime, istDay, toMs } from "@/lib/time";
 import { stationName } from "@/lib/mock/reference";
 import { Button } from "@/components/ui/button";
-import { Callout, Skeleton, SectionLabel } from "@/components/ui/misc";
+import { Callout, Skeleton, SectionLabel, More } from "@/components/ui/misc";
 import { Badge } from "@/components/ui/badge";
 import { CorridorMap, type MapLeg } from "@/components/map/corridor-map";
 import { EvidenceCard } from "./evidence-card";
@@ -129,21 +129,14 @@ export function JourneyWorkspace() {
       {/* Contextual panel */}
       <aside aria-label="Journey details" className="flex flex-col gap-4 p-4 lg:p-5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <SectionLabel>Journey intelligence</SectionLabel>
+          <p className="flex items-center gap-2 text-xs text-steel" aria-live="polite">
             <SyntheticTag />
-          </div>
+            {receivedAt && risk && !loading && <>Updated {istStamp(receivedAt)}{changed?.length ? ` · new ${changed.join(", ")}` : ""}</>}
+          </p>
           <Button variant="ghost" size="sm" onClick={run} disabled={loading} aria-label="Refresh result">
             <RefreshCw className={cn(loading && "animate-spin")} /> Refresh
           </Button>
         </div>
-
-        {receivedAt && risk && !loading && (
-          <p className="-mt-2 text-xs text-steel" aria-live="polite">
-            Checked {istStamp(receivedAt)}.{" "}
-            {changed === null ? "" : changed.length ? `New evidence since the last check: ${changed.join(", ")}.` : "No new evidence since the last check; the result reuses the same cached inputs."}
-          </p>
-        )}
 
         {loading && !risk && (
           <div className="space-y-3" aria-busy>
@@ -217,7 +210,7 @@ function MapLegend() {
     <ul className="flex shrink-0 items-center gap-3 text-[11px] text-steel">
       <li className="flex items-center gap-1.5"><span className="h-1 w-4 rounded bg-winter" />Leg 1</li>
       <li className="flex items-center gap-1.5"><span className="h-1 w-4 rounded bg-signal" />Leg 2</li>
-      <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-fog/50" />Fog risk (proxy)</li>
+      <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-fog/50" />Fog</li>
     </ul>
   );
 }
@@ -228,19 +221,19 @@ function TransferCard({ r }: { r: RiskResponse }) {
   const est = leg1.delay_p50 !== null ? r.scheduled_slack_min - leg1.delay_p50 : null;
   return (
     <section aria-label="Transfer window" className="rounded-xl border border-line bg-graphite p-4">
-      <SectionLabel>Transfer window at {stationName(leg1.at)}</SectionLabel>
+      <SectionLabel>Time to change at {stationName(leg1.at)}</SectionLabel>
       <div className="mt-3 grid grid-cols-3 gap-3 text-center">
         <div>
           <p className="font-display text-2xl font-semibold tabular">{r.scheduled_slack_min}<span className="text-sm text-steel"> min</span></p>
-          <p className="text-[11px] text-steel">scheduled slack</p>
+          <p className="text-[11px] text-steel">planned</p>
         </div>
         <div>
           <p className="font-display text-2xl font-semibold tabular">{mct}<span className="text-sm text-steel"> min</span></p>
-          <p className="text-[11px] text-steel">minimum to change</p>
+          <p className="text-[11px] text-steel">needed</p>
         </div>
         <div>
           <p className={cn("font-display text-2xl font-semibold tabular", est !== null && est < mct ? "text-disruption" : "")}>{est !== null ? est : "—"}<span className="text-sm text-steel">{est !== null ? " min" : ""}</span></p>
-          <p className="text-[11px] text-steel">{est !== null ? "estimated left (median)" : "estimate not supported"}</p>
+          <p className="text-[11px] text-steel">{est !== null ? "likely left" : "no estimate"}</p>
         </div>
       </div>
     </section>
@@ -249,6 +242,7 @@ function TransferCard({ r }: { r: RiskResponse }) {
 
 function Warnings({ r }: { r: RiskResponse }) {
   const ws = r.warnings.filter((w) => w !== "cancellation_not_modelled");
+  if (!ws.length) return null;
   return (
     <ul className="space-y-1.5 text-xs text-steel">
       {ws.map((w) => (
@@ -257,7 +251,6 @@ function Warnings({ r }: { r: RiskResponse }) {
           {WARNING_TEXT[w] ?? w.replaceAll("_", " ")}
         </li>
       ))}
-      <li className="px-1">{WARNING_TEXT.cancellation_not_modelled}</li>
     </ul>
   );
 }
@@ -265,25 +258,27 @@ function Warnings({ r }: { r: RiskResponse }) {
 function FogCard({ r }: { r: RiskResponse }) {
   const f = r.fog_risk;
   return (
-    <section aria-label="Fog risk" className="rounded-xl border border-fog/30 bg-fog/[0.04] p-4">
-      <div className="flex items-center justify-between">
-        <p className="flex items-center gap-2 font-display text-sm font-semibold">
-          <CloudFog className="size-4 text-fog" aria-hidden /> Fog risk
-        </p>
-        {f && <Badge tone={f.freshness === "aging" ? "signal" : "fog"}>{f.freshness === "aging" ? "forecast aging" : "forecast fresh"}</Badge>}
-      </div>
-      {f ? (
-        <>
-          <p className="mt-2 text-sm">
-            <span className="font-semibold">{BAND_LABEL[f.band].replace(" risk", "")}</span> (estimated from forecast humidity and wind){f.driver ? `, driven by ${f.driver}` : ""}.
-          </p>
-          <p className="mt-1 text-xs text-steel">
-            This is a proxy for the chance that visibility drops below 1 km overnight. It is not a visibility forecast. Forecast {humanAge(f.age_min)} old ({f.age_basis === "since_issued" ? "since issued" : "since fetched"}).
-          </p>
-        </>
-      ) : (
-        <p className="mt-2 text-sm text-steel">Fog risk is not shown: the forecast is unavailable or the fog proxy did not pass its validation gate. Predictions use the no-weather model.</p>
-      )}
+    <section aria-label="Fog" className="rounded-xl border border-fog/30 bg-fog/[0.04] p-4">
+      <p className="flex items-center gap-2 text-sm">
+        <CloudFog className="size-4 text-fog" aria-hidden />
+        {f ? (
+          <>
+            <span>
+              Fog <span className="font-semibold">{BAND_LABEL[f.band].replace(" risk", "").toLowerCase()}</span>
+              {f.driver ? <span className="text-steel"> · {f.driver}</span> : null}
+            </span>
+          </>
+        ) : (
+          <span className="text-steel">No fog estimate right now</span>
+        )}
+      </p>
+      <More className="mt-2">
+        {f ? (
+          <p>An estimate from forecast humidity and wind, not a visibility forecast. Forecast {humanAge(f.age_min)} old{f.freshness === "aging" ? ", getting old" : ""}.</p>
+        ) : (
+          <p>The forecast is missing or the fog estimate failed its check, so predictions ignore weather.</p>
+        )}
+      </More>
     </section>
   );
 }
@@ -342,7 +337,7 @@ function StationPopover({ code, risk, onClose }: { code: string; risk: RiskRespo
       ) : (
         <p className="mt-1 text-sm text-steel">Not a stop on your selected legs.</p>
       )}
-      {risk?.fog_risk && code === risk.legs[0].at && <p className="mt-2 text-xs text-fog">Fog risk proxy here: {risk.fog_risk.band}</p>}
+      {risk?.fog_risk && code === risk.legs[0].at && <p className="mt-2 text-xs text-fog">Fog here: {risk.fog_risk.band}</p>}
     </div>
   );
 }
@@ -352,8 +347,8 @@ function Timeline({ risk }: { risk: RiskResponse }) {
   type Ev = { t: string; kind: "scheduled" | "reported" | "predicted"; text: string };
   const ev: Ev[] = [];
   for (const l of risk.legs) {
-    ev.push({ t: l.scheduled, kind: "scheduled", text: `Leg ${l.leg} ${l.train} ${l.event} at ${l.at}` });
-    if (l.delay_p50 !== null) ev.push({ t: new Date(toMs(l.scheduled) + l.delay_p50 * 60_000).toISOString(), kind: "predicted", text: `Leg ${l.leg} ${l.event} at ${l.at} (median, range ${l.delay_p10}–${l.delay_p90} min)` });
+    ev.push({ t: l.scheduled, kind: "scheduled", text: `${l.train} ${l.event === "arrival" ? "due" : "leaves"}` });
+    if (l.delay_p50 !== null) ev.push({ t: new Date(toMs(l.scheduled) + l.delay_p50 * 60_000).toISOString(), kind: "predicted", text: `${l.train} ${l.event === "arrival" ? "arrives" : "leaves"} (likely)` });
     if (l.live.reported_at) ev.push({ t: l.live.reported_at, kind: "reported", text: `${l.train} reported ${l.live.delay_min ?? "?"} min late${l.live.last_station ? ` near ${stationName(l.live.last_station)}` : ""}` });
   }
   ev.sort((a, b) => toMs(a.t) - toMs(b.t));

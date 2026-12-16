@@ -15,15 +15,15 @@ export const BAND_LABEL: Record<RiskBand, string> = { low: "Low risk", medium: "
 export const BAND_TONE: Record<RiskBand, Tone> = { low: "reliable", medium: "medium", high: "disruption" };
 
 export const LEVEL_LABEL: Record<EvidenceLevel, string> = {
-  probability: "Calibrated probability",
-  band: "Risk band",
-  facts: "Facts only",
+  probability: "Your connection",
+  band: "Your connection",
+  facts: "Your connection",
 };
 
 export const LABEL_WORDING: Record<LabelQuality, string> = {
-  exact: "Validated against recorded missed connections",
-  approximate: "Agreement with estimated outcomes; not validation (departure time estimated)",
-  insufficient: "Not enough labelled history; facts only",
+  exact: "Checked against real past connections",
+  approximate: "Checked against estimated past outcomes only",
+  insufficient: "Not enough history to estimate",
 };
 
 export type EvidenceView =
@@ -33,10 +33,10 @@ export type EvidenceView =
   | { kind: "no_risk"; tone: Tone; headline: string; basis: string; status: "cancelled" | "diverted" | "unknown" };
 
 const REASON_TEXT: Record<string, string> = {
-  timetable_unverified: "A train's timetable is unverified (too few recent runs).",
-  no_history_for_pair: "This pair has no labelled history.",
-  live_data_unavailable: "Live running data is unavailable.",
-  historical_only_estimate: "Only historical patterns are available at this horizon.",
+  timetable_unverified: "Timetable not confirmed recently.",
+  no_history_for_pair: "No history for this pair of trains.",
+  live_data_unavailable: "No live data.",
+  historical_only_estimate: "Too far ahead to estimate.",
   outside_population: "The connection is outside the validated 30–240 min slack range.",
 };
 
@@ -51,7 +51,7 @@ export function evidenceView(r: RiskResponse): EvidenceView {
       tone: "disruption",
       status,
       headline: `${l.train} reported ${status}`,
-      basis: "No risk is computed for a cancelled or diverted train. Cancellations are not predicted, only reported.",
+      basis: "No risk is shown for a cancelled or diverted train.",
     };
   }
   const exact = r.legs.every((l) => l.label_quality === "exact");
@@ -72,7 +72,7 @@ export function evidenceView(r: RiskResponse): EvidenceView {
       band: r.risk_band,
       tone: BAND_TONE[r.risk_band],
       headline: BAND_LABEL[r.risk_band],
-      basis: exact ? "Model beats the historical baseline, but calibration is not good enough for a percentage." : LABEL_WORDING.approximate,
+      basis: exact ? "Good enough for a level, not a percentage." : LABEL_WORDING.approximate,
     };
   }
   const reasons = r.warnings.map((w) => REASON_TEXT[w]).filter(Boolean) as string[];
@@ -80,24 +80,24 @@ export function evidenceView(r: RiskResponse): EvidenceView {
     kind: "facts",
     tone: "neutral",
     headline: "Facts only",
-    basis: "There is not enough validated evidence to estimate risk for this journey, so only verified facts are shown.",
-    reasons: reasons.length ? reasons : ["The evidence gates for a risk estimate are not met."],
+    basis: "Not enough evidence to estimate. Showing facts only.",
+    reasons: reasons.length ? reasons : ["Not enough evidence yet."],
   };
 }
 
 export const WARNING_TEXT: Record<string, string> = {
-  cancellation_not_modelled: "Cancellations are not predicted; they are shown only when reported.",
-  approximate_departure_label: "Leg 2 passes through the change station, so its departure time is estimated from its arrival.",
-  no_history_for_pair: "No labelled history for this exact pair of trains.",
-  timetable_unverified: "Timetable unverified: the train was not seen running often enough recently.",
-  live_data_unavailable: "Live data unavailable; using the day-ahead model without live position.",
-  live_data_stale: "Live reading is older than its freshness deadline.",
-  forecast_aging: "Forecast is 6–12 h old (forecast aging).",
-  weather_unavailable: "Weather forecast unavailable; the no-weather model is serving.",
-  historical_only_estimate: "Estimate uses historical patterns only (more than 12 h before the change).",
-  seat_availability_not_checked: "Seat availability is not checked.",
-  train_cancelled: "A train on this journey is reported cancelled.",
-  train_diverted: "A train on this journey is reported diverted.",
+  cancellation_not_modelled: "Cancellations are not predicted.",
+  approximate_departure_label: "Second train's departure time is estimated.",
+  no_history_for_pair: "No history for this pair of trains.",
+  timetable_unverified: "Timetable not confirmed recently.",
+  live_data_unavailable: "No live data. Using the day-ahead estimate.",
+  live_data_stale: "Live data is old.",
+  forecast_aging: "Weather forecast is getting old.",
+  weather_unavailable: "No weather forecast. Ignoring fog.",
+  historical_only_estimate: "Based on past trips only.",
+  seat_availability_not_checked: "Seats not checked.",
+  train_cancelled: "A train is reported cancelled.",
+  train_diverted: "A train is reported diverted.",
   status_unknown: "Cancellation status unknown.",
 };
 

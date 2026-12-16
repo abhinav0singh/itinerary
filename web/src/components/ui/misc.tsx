@@ -41,3 +41,15 @@ export function Kbd({ children }: { children: React.ReactNode }) {
 export function SectionLabel({ children, className }: { children: React.ReactNode; className?: string }) {
   return <p className={cn("text-[11px] font-semibold uppercase tracking-[0.16em] text-steel", className)}>{children}</p>;
 }
+
+/** Secondary information, closed by default so screens stay short. */
+export function More({ children, label = "Details", className }: { children: React.ReactNode; label?: string; className?: string }) {
+  return (
+    <details className={cn("group text-xs text-steel", className)}>
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded hover:text-winter [&::-webkit-details-marker]:hidden">
+        <span className="transition-transform group-open:rotate-90" aria-hidden>›</span> {label}
+      </summary>
+      <div className="mt-2 space-y-1 leading-relaxed">{children}</div>
+    </details>
+  );
+}
