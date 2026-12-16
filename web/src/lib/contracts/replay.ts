@@ -27,7 +27,8 @@ export const FrameObserved = z.object({
   event_time: IsoTime,
   delay_min: z.number(),
   reported_at: IsoTime,
-  received_at: IsoTime,
+  /** null when the provider had it but our poller never fetched it (poller sees latest position only). */
+  received_at: IsoTime.nullable(),
 });
 export type FrameObserved = z.infer<typeof FrameObserved>;
 
@@ -56,6 +57,7 @@ export const FrameFare = z.object({
   forecast_age_min: z.number().nullable(),
   evidence_key: z.string(),
   new_evidence: z.boolean(),
+  warnings: z.array(z.string()).optional(),
 });
 export type FrameFare = z.infer<typeof FrameFare>;
 
@@ -73,11 +75,15 @@ export const Outcome = z.object({
   leg1_arrival: IsoTime,
   leg2_departure: IsoTime,
   margin_min: z.number(),
+  label_quality: z.string().optional(),
+  leg2_departure_basis: z.string().optional(),
 });
 export type Outcome = z.infer<typeof Outcome>;
 
 export const Frame = z.object({
   t: IsoTime,
+  /** fare is null after the connection time; observed/feed continue to arrival. */
+  phase: z.enum(["before_connection", "after_connection"]).optional(),
   observed: z.array(FrameObserved),
   feed: z.array(FrameFeed),
   fare: FrameFare.nullable(),
@@ -105,16 +111,18 @@ export const ReplayResponse = z.object({
     change: StationCode,
     scheduled_slack_min: z.number(),
     min_connection_min: z.number(),
+    connection_time: IsoTime.optional(),
     legs: z.array(z.object({ leg: LegNo, train: TrainNumber, train_name: z.string(), from: StationCode, to: StationCode, label_quality: LabelQuality })),
   }),
   scenario_params: z
-    .object({ latency_min: z.object({ min: z.number(), max: z.number() }), latency_source: z.enum(["placeholder", "E2"]), missing_share: z.number() })
+    .object({ latency_min: z.object({ min: z.number().nullable(), max: z.number().nullable() }), latency_source: z.enum(["placeholder", "E2"]), missing_share: z.number() })
     .optional(),
   window: z.object({ start: IsoTime, end: IsoTime, step_min: z.number().int().positive() }).optional(),
   stops: z.array(ReplayStop).optional(),
   selection: z.object({ window: z.string(), rule: z.string(), chosen_at: IsoTime.nullable() }).optional(),
   model_version: z.string().optional(),
-  synthetic: z.boolean().optional(), // (ui ext) true on UI fixtures
+  synthetic: z.boolean().optional(), // true on fixtures and synthetic engine samples
+  provenance: z.record(z.string(), z.unknown()).optional(),
   frames: z.array(Frame).min(1),
 });
 export type ReplayResponse = z.infer<typeof ReplayResponse>;
@@ -129,6 +137,8 @@ export const ReplayIndex = z.object({
       scenarios: z.array(z.string()),
       chosen_at: z.string().nullable().optional(),
       synthetic: z.boolean().optional(),
+      pair_id: z.string().optional(),
+      service_date: z.string().optional(),
     }),
   ),
 });

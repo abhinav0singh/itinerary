@@ -1,0 +1,37 @@
+{
+ "engine_version": "replay-engine-0.1.0",
+ "replays": [
+  {
+   "replay_id": "rp_c9116e0943b3",
+   "title": "SYNTHETIC: New Delhi to Varanasi Jn via Kanpur Central",
+   "window": "development",
+   "pair_id": "syn_90101_90202_CNB",
+   "service_date": "2026-01-05",
+   "outcome": "missed",
+   "scenarios": [
+    "base",
+    "slow",
+    "patchy",
+    "degraded"
+   ],
+   "chosen_at": null,
+   "synthetic": true
+  },
+  {
+   "replay_id": "rp_0e42e6b861a0",
+   "title": "SYNTHETIC: New Delhi to Varanasi Jn via Kanpur Central",
+   "window": "development",
+   "pair_id": "syn_90101_90202_CNB",
+   "service_date": "2026-01-06",
+   "outcome": "connected",
+   "scenarios": [
+    "base",
+    "slow",
+    "patchy",
+    "degraded"
+   ],
+   "chosen_at": null,
+   "synthetic": true
+  }
+ ]
+}

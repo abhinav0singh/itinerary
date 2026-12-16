@@ -1,0 +1,26 @@
+"use client";
+import { useEffect, useState } from "react";
+
+export function useReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return reduced;
+}
+
+export function useMediaQuery(q: string) {
+  const [m, setM] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    setM(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setM(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [q]);
+  return m;
+}

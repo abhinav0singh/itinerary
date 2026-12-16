@@ -57,3 +57,17 @@ describe("replay fixtures", () => {
     }
   });
 });
+
+import fs from "node:fs";
+import path from "node:path";
+describe("replay engine samples (public/replays)", () => {
+  const dir = path.resolve(__dirname, "../../../public/replays");
+  const idx = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8"));
+  for (const r of idx.replays)
+    for (const s of r.scenarios)
+      it(`${r.replay_id}/${s} parses and is honest`, () => {
+        const raw = JSON.parse(fs.readFileSync(path.join(dir, r.replay_id, `${s}.json`), "utf8"));
+        const parsed = ReplayResponse.parse(raw);
+        expect(() => checkReplay(parsed)).not.toThrow();
+      });
+});

@@ -65,7 +65,7 @@ const MCT = 30;
 const MIN = 60_000;
 const iso = (ms: number) => new Date(ms).toISOString();
 
-function legEvents(spec: FixtureSpec, legNo: 1 | 2): { events: EventSpec[]; stops: ReplayResponse["stops"] } {
+function legEvents(spec: FixtureSpec, legNo: 1 | 2): { events: EventSpec[]; stops: NonNullable<ReplayResponse["stops"]> } {
   const l = legNo === 1 ? spec.leg1 : spec.leg2;
   const train = trainByNumber(l.train)!;
   const from = train.stops.find((s) => s.station === l.from)!;

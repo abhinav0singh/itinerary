@@ -12,7 +12,9 @@ export const FIXTURE_TIMETABLE_VERSION = "fixture-2026-12-17+00000000";
 
 export const STATIONS: Station[] = [
   { code: "NDLS", name: "New Delhi", city: "Delhi", lat: 28.6428, lon: 77.2197, change_station: false },
+  { code: "GZB", name: "Ghaziabad", city: "Ghaziabad", lat: 28.6475, lon: 77.4275, change_station: false },
   { code: "ALJN", name: "Aligarh Jn", city: "Aligarh", lat: 27.8862, lon: 78.0705, change_station: false },
+  { code: "TDL", name: "Tundla Jn", city: "Tundla", lat: 27.2096, lon: 78.2357, change_station: false },
   { code: "ETW", name: "Etawah Jn", city: "Etawah", lat: 26.7856, lon: 79.0158, change_station: false },
   { code: "CNB", name: "Kanpur Central", city: "Kanpur", lat: 26.4537, lon: 80.351, change_station: true },
   { code: "LKO", name: "Lucknow Charbagh", city: "Lucknow", lat: 26.8318, lon: 80.9224, change_station: true },
@@ -117,5 +119,7 @@ export const stationByCode = (code: string) => STATIONS.find((s) => s.code === c
 export const trainByNumber = (n: string) => TRAINS.find((t) => t.number === n);
 
 /** The corridor line, west to east, for map drawing. */
-export const CORRIDOR_LINE = ["NDLS", "ALJN", "ETW", "CNB", "FTP", "PRYJ", "MZP", "BSB", "DDU", "BXR", "ARA", "PNBE"];
+export const CORRIDOR_LINE = ["NDLS", "GZB", "ALJN", "TDL", "ETW", "CNB", "FTP", "PRYJ", "MZP", "BSB", "DDU", "BXR", "ARA", "PNBE"];
 export const LUCKNOW_SPUR = ["CNB", "LKO", "BSB"];
+
+export const stationName = (code: string) => stationByCode(code)?.name ?? code;
