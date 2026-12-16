@@ -51,7 +51,7 @@ export async function mockRisk(req: JourneyRequest): Promise<RiskResponse> {
   const rng = mulberry32(parseInt(fnv1a(seedStr), 16));
   const now = Date.now();
   const hoursToChange = (Date.parse(v.leg1.arrive) - now) / 3_600_000;
-  const horizon = hoursToChange <= 12 ? "H0" : hoursToChange <= 48 ? "H1" : "H3";
+  const horizon = hoursToChange <= 12 ? "H0" : hoursToChange <= 72 ? "H1" : "H3";
 
   // Evidence level from label quality and population, unless forced.
   let level: RiskResponse["evidence_level"] =
@@ -112,7 +112,11 @@ export async function mockRisk(req: JourneyRequest): Promise<RiskResponse> {
   if (forced === "status_unknown") warnings.push("cancellation_status_unknown");
 
   const fogHidden = forced === "weather_unavailable";
-  const fogAge = forced === "forecast_aging" ? 8 * 60 + 10 : 52;
+  // Forecast ingest runs every 3 h; the fixture's fetch time is quantised the same way, so re-checks
+  // within one cycle correctly report "no new evidence".
+  const cycle = 3 * 3_600_000;
+  const fetched = Math.floor(now / cycle) * cycle + 20 * 60_000 - (forced === "forecast_aging" ? 8 * 3_600_000 : 0);
+  const fogAge = Math.max(1, Math.round((now - fetched) / 60_000));
   const nightOf = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" }).format(new Date(v.leg1.arrive));
   const blocked = runStatus === "cancelled" || runStatus === "diverted";
 
@@ -132,7 +136,7 @@ export async function mockRisk(req: JourneyRequest): Promise<RiskResponse> {
       : {
           band: (["low", "medium", "high"] as const)[Math.floor(rng() * 3)],
           kind: "proxy",
-          forecast_fetched_at: new Date(now - fogAge * 60_000).toISOString(),
+          forecast_fetched_at: new Date(fetched).toISOString(),
           forecast_issued_at: null,
           age_min: fogAge,
           age_basis: "since_fetched",

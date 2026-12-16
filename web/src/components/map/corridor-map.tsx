@@ -1,0 +1,145 @@
+"use client";
+/**
+ * Geographic corridor map (E01): stations placed by latitude/longitude on a monochrome schematic
+ * basemap. No tiles are fetched, so there is no tile licence to manage; MapLibre can replace this
+ * later behind the same props. Fog risk is drawn only at the stations the API names (E02): never
+ * as invented visibility contours.
+ */
+import { useEffect, useRef } from "react";
+import { animate, stagger, svg as animeSvg } from "animejs";
+import type { Station } from "@/lib/corridor";
+import { CORRIDOR_LINE, LUCKNOW_SPUR } from "@/lib/mock/reference";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { cn } from "@/lib/utils";
+
+const BOUNDS = { minLon: 76.8, maxLon: 85.6, minLat: 24.9, maxLat: 29.1 };
+const W = 1000;
+const H = Math.round((W * (BOUNDS.maxLat - BOUNDS.minLat)) / ((BOUNDS.maxLon - BOUNDS.minLon) * Math.cos((27 * Math.PI) / 180)));
+
+export const project = (lat: number, lon: number) => ({
+  x: ((lon - BOUNDS.minLon) / (BOUNDS.maxLon - BOUNDS.minLon)) * W,
+  y: ((BOUNDS.maxLat - lat) / (BOUNDS.maxLat - BOUNDS.minLat)) * H,
+});
+
+export type MapLeg = { codes: string[]; tone: "leg1" | "leg2" | "alt" };
+
+export function CorridorMap({
+  stations, legs = [], transfer, fogAt, selected, onSelect, className, animateRoute = true,
+}: {
+  stations: Station[]; legs?: MapLeg[]; transfer?: string; fogAt?: { code: string; band: "low" | "medium" | "high" }[]; selected?: string | null; onSelect?: (code: string) => void; className?: string; animateRoute?: boolean;
+}) {
+  const ref = useRef<SVGSVGElement>(null);
+  const reduced = useReducedMotion();
+  const pos = (code: string) => {
+    const s = stations.find((x) => x.code === code);
+    return s && Number.isFinite(s.lat) ? project(s.lat, s.lon) : null;
+  };
+  const path = (codes: string[]) =>
+    codes
+      .map(pos)
+      .filter(Boolean)
+      .map((p, i) => `${i ? "L" : "M"}${p!.x.toFixed(1)},${p!.y.toFixed(1)}`)
+      .join(" ");
+
+  // Route drawing with Anime.js (the workspace's one restrained motion).
+  const legKey = legs.map((l) => l.codes.join("-")).join("|");
+  useEffect(() => {
+    if (!ref.current || reduced || !animateRoute) return;
+    const drawables = animeSvg.createDrawable(ref.current.querySelectorAll(".route-draw"));
+    const a = animate(drawables, { draw: ["0 0", "0 1"], duration: 1100, ease: "inOutQuad", delay: stagger(450) });
+    return () => {
+      a.revert();
+    };
+  }, [legKey, reduced, animateRoute]);
+
+  const labelled = new Set([...CORRIDOR_LINE.filter((c) => stations.find((s) => s.code === c)?.change_station), "NDLS", "PNBE", ...legs.flatMap((l) => [l.codes[0], l.codes[l.codes.length - 1]])]);
+
+  return (
+    <svg ref={ref} viewBox={`0 0 ${W} ${H}`} className={cn("h-full w-full", className)} role="img" aria-label="Map of the Delhi–Patna rail corridor with your route">
+      <defs>
+        <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+          <path d="M50 0H0V50" fill="none" stroke="#27313a" strokeOpacity="0.45" strokeWidth="1" />
+        </pattern>
+        <radialGradient id="fog-high">
+          <stop offset="0" stopColor="#B3C1CC" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#B3C1CC" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="fog-medium">
+          <stop offset="0" stopColor="#B3C1CC" stopOpacity="0.28" />
+          <stop offset="1" stopColor="#B3C1CC" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="fog-low">
+          <stop offset="0" stopColor="#B3C1CC" stopOpacity="0.12" />
+          <stop offset="1" stopColor="#B3C1CC" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width={W} height={H} fill="url(#grid)" />
+      {/* Latitude references */}
+      {[26, 27, 28].map((lat) => {
+        const y = project(lat, 77).y;
+        return (
+          <g key={lat}>
+            <line x1="0" x2={W} y1={y} y2={y} stroke="#27313a" strokeDasharray="2 6" />
+            <text x="8" y={y - 6} fill="#9BA5AD" fillOpacity="0.5" fontSize="13">
+              {lat}°N
+            </text>
+          </g>
+        );
+      })}
+      {/* Base network */}
+      <path d={path(CORRIDOR_LINE)} fill="none" stroke="#3a4651" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />
+      <path d={path(LUCKNOW_SPUR)} fill="none" stroke="#3a4651" strokeWidth="3" strokeDasharray="1 0" strokeLinejoin="round" />
+
+      {/* Fog proxy only where the API names a point */}
+      {fogAt?.map((f) => {
+        const p = pos(f.code);
+        if (!p) return null;
+        return <circle key={f.code} cx={p.x} cy={p.y} r={f.band === "high" ? 110 : f.band === "medium" ? 80 : 55} fill={`url(#fog-${f.band})`} />;
+      })}
+
+      {/* Selected legs */}
+      {legs.map((l, i) => (
+        <path
+          key={i}
+          className="route-draw"
+          d={path(l.codes)}
+          fill="none"
+          stroke={l.tone === "leg1" ? "#EAECE8" : l.tone === "leg2" ? "#E8AC72" : "#67BBA5"}
+          strokeWidth={l.tone === "alt" ? 4 : 6}
+          strokeDasharray={l.tone === "alt" ? "10 8" : undefined}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ))}
+
+      {/* Stations */}
+      {stations.map((s) => {
+        const p = pos(s.code);
+        if (!p) return null;
+        const isT = s.code === transfer;
+        const sel = s.code === selected;
+        return (
+          <g
+            key={s.code}
+            transform={`translate(${p.x},${p.y})`}
+            className={onSelect ? "cursor-pointer" : undefined}
+            onClick={() => onSelect?.(s.code)}
+            role={onSelect ? "button" : undefined}
+            tabIndex={onSelect ? 0 : undefined}
+            aria-label={onSelect ? `${s.name} (${s.code})` : undefined}
+            onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onSelect?.(s.code)}
+          >
+            {isT && <circle r="20" fill="none" stroke="#E8AC72" strokeOpacity="0.6" strokeWidth="2" className="animate-pulse-soft" />}
+            {sel && <circle r="16" fill="none" stroke="#EAECE8" strokeWidth="2" />}
+            <circle r={s.change_station ? 8 : 5} fill={isT ? "#E8AC72" : "#0B1014"} stroke={s.change_station ? "#EAECE8" : "#9BA5AD"} strokeWidth="2.5" />
+            {(labelled.has(s.code) || sel) && (
+              <text y={s.code === "LKO" ? -16 : s.code === "LJN" ? -32 : 30} textAnchor="middle" fill={isT ? "#E8AC72" : "#EAECE8"} fontSize="17" fontWeight={isT ? 600 : 500} style={{ paintOrder: "stroke", stroke: "#0B1014", strokeWidth: 5 }}>
+                {s.city === "Lucknow" && s.code !== "LKO" ? "" : s.city}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}

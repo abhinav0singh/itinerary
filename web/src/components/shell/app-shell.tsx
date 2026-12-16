@@ -8,6 +8,7 @@ import { Logo } from "./logo";
 import { FreshnessBanner } from "./freshness-banner";
 import { DataSourceBadge } from "./data-source-badge";
 import { StateInspector } from "./state-inspector";
+import { BrowserOnly } from "./browser-only";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
@@ -58,7 +59,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
         <FreshnessBanner />
         <main id="main" className="min-w-0 flex-1 pb-20 lg:pb-0">
-          {children}
+          <BrowserOnly>{children}</BrowserOnly>
         </main>
       </div>
 
