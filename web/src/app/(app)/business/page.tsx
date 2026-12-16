@@ -14,7 +14,7 @@ export default function BusinessPage() {
       <header>
         <h1 className="font-display text-3xl font-semibold tracking-tight">For Business</h1>
         <p className="mt-2 max-w-2xl text-winter/80">
-          The same connection signal could help people who meet trains: station food vendors, pickup drivers and travel apps. This page shows the idea and the API. It has not been validated with any business.
+          An idea for people who meet trains. Not tested with any business yet.
         </p>
       </header>
       <Tabs defaultValue={VENDOR_DEMO ? "vendor" : "api"}>

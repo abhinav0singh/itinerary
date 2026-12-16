@@ -47,14 +47,14 @@ export function VendorConcept() {
   const totals = rows.reduce((a, x) => ({ ...a, [decide(x).d]: (a[decide(x).d] ?? 0) + x.orders }), {} as Record<Decision, number>);
   return (
     <div className="space-y-5">
-      <Callout tone="warning" title="Simulated concept, not a customer">
-        Trains, delays and orders on this tab are generated in your browser to show the idea. They are not Fog Mode results and no vendor uses this today.
+      <Callout tone="warning" title="Simulated">
+        Made-up trains and orders, to show the idea.
       </Callout>
       <div className="synthetic-watermark relative overflow-hidden rounded-2xl border border-line bg-graphite p-4 md:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="font-display text-lg font-semibold">Platform kitchen · Kanpur Central (simulated)</p>
-            <p className="text-xs text-steel">Tonight&apos;s incoming trains with pre-booked meal orders</p>
+            <p className="text-xs text-steel">Meal orders on tonight’s trains</p>
           </div>
           <Button variant="secondary" size="sm" onClick={() => setSeed((s) => s + 1)}>
             <RefreshCw /> New simulated night

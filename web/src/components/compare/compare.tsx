@@ -38,7 +38,7 @@ export function Compare() {
       <div className="mx-auto max-w-xl p-6 text-center">
         <GitCompareArrows className="mx-auto size-10 text-steel" aria-hidden />
         <h2 className="mt-3 font-display text-xl font-semibold">Nothing to compare yet</h2>
-        <p className="mt-1 text-sm text-steel">Plan a journey first; alternatives are the timetable-supported trains from your change station.</p>
+        <p className="mt-1 text-sm text-steel">Check a journey first.</p>
         <Button asChild className="mt-4"><Link href="/plan">Plan a journey</Link></Button>
       </div>
     );
@@ -55,9 +55,9 @@ export function Compare() {
     <div className="mx-auto flex max-w-[1100px] flex-col gap-5 p-4 lg:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl font-semibold tracking-tight">Compare alternatives</h2>
+          <h2 className="font-display text-2xl font-semibold tracking-tight">What else can I take?</h2>
           <p className="mt-1 text-sm text-steel">
-            Other trains from {stationName(base.change)} to {stationName(base.to)} after your leg 1 arrives. Ranked by supported risk, then arrival time. Seat availability is not checked.
+            Later trains from {stationName(base.change)} to {stationName(base.to)}. Seats not checked.
           </p>
         </div>
         {isAltActive && (
@@ -88,7 +88,7 @@ export function Compare() {
             {risk.alternatives.length === 0 ? (
               <div className="p-6 text-center">
                 <p className="font-medium">No alternatives found</p>
-                <p className="mt-1 text-sm text-steel">No other corridor train runs {base.change} → {base.to} within 12 hours of your arrival on a day it operates.</p>
+                <p className="mt-1 text-sm text-steel">No other train from {base.change} to {base.to} within 12 hours.</p>
               </div>
             ) : (
               <ol className="divide-y divide-line">
@@ -110,7 +110,7 @@ export function Compare() {
               </ol>
             )}
           </section>
-          <p className="text-xs text-steel">Choosing an alternative re-runs the full assessment for that connection; your original journey stays saved here.</p>
+          <p className="text-xs text-steel">Your original journey stays saved.</p>
         </>
       )}
     </div>

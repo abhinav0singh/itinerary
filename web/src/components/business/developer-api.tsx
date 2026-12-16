@@ -31,14 +31,14 @@ const subscribeShown = { ...subscribe, unsubscribe_token: "<shown once; store it
 const corridorShown = { ...corridor, stations: corridor.stations.slice(0, 2), trains: corridor.trains.slice(0, 1), "…": "truncated for display" };
 
 const ENDPOINTS: Endpoint[] = [
-  { method: "POST", path: "/v1/journeys/risk", title: "Risk for a two-train journey", note: "Returns the evidence level first. miss_probability is present only when evidence_level is probability; otherwise read risk_band, or the facts alone.", request: REQUEST, responses: [{ label: "band", body: riskBand }, { label: "facts", body: riskFacts }, { label: "422", body: err422 }] },
-  { method: "POST", path: "/v1/journeys/explain", title: "Plain-language explanation", note: "English or Hindi. Rewords only fields of the risk response; a deterministic template is the fallback.", request: { ...REQUEST, lang: "hi" }, responses: [{ label: "en", body: explainEn }] },
-  { method: "POST", path: "/v1/subscriptions", title: "Subscribe an email to alerts", note: "Sends an AWS SNS confirmation email. Nothing is sent before it is confirmed. The token is returned once.", request: { journey: REQUEST, email: "you@example.com" }, responses: [{ label: "201", body: subscribeShown }] },
-  { method: "GET", path: "/v1/subscriptions/{sub_id}", title: "Subscription status", note: "State, expiry and the alerts sent so far.", headers: "X-Subscription-Token: <token>", responses: [] },
-  { method: "DELETE", path: "/v1/subscriptions/{sub_id}", title: "Unsubscribe", note: "Deletes the subscription's SNS topic and closes the record.", headers: "X-Subscription-Token: <token>", responses: [] },
-  { method: "GET", path: "/v1/replays", title: "Historical replays", note: "Replays declared before their outcome was looked at.", responses: [{ label: "200", body: replays }] },
-  { method: "GET", path: "/v1/corridor", title: "Stations and trains", note: "What the planner may offer, from the verified timetable.", responses: [{ label: "200", body: corridorShown }] },
-  { method: "GET", path: "/v1/health", title: "Feed ages and model version", note: "Drives the freshness banner.", responses: [{ label: "200", body: health }] },
+  { method: "POST", path: "/v1/journeys/risk", title: "Risk for a two-train journey", note: "miss_probability is set only when evidence_level is probability.", request: REQUEST, responses: [{ label: "band", body: riskBand }, { label: "facts", body: riskFacts }, { label: "422", body: err422 }] },
+  { method: "POST", path: "/v1/journeys/explain", title: "Plain-language explanation", note: "English or Hindi.", request: { ...REQUEST, lang: "hi" }, responses: [{ label: "en", body: explainEn }] },
+  { method: "POST", path: "/v1/subscriptions", title: "Subscribe an email to alerts", note: "Sends a confirmation email. The token is returned once.", request: { journey: REQUEST, email: "you@example.com" }, responses: [{ label: "201", body: subscribeShown }] },
+  { method: "GET", path: "/v1/subscriptions/{sub_id}", title: "Subscription status", note: "State and alerts sent.", headers: "X-Subscription-Token: <token>", responses: [] },
+  { method: "DELETE", path: "/v1/subscriptions/{sub_id}", title: "Unsubscribe", note: "Stops all emails.", headers: "X-Subscription-Token: <token>", responses: [] },
+  { method: "GET", path: "/v1/replays", title: "Historical replays", note: "Past fog nights.", responses: [{ label: "200", body: replays }] },
+  { method: "GET", path: "/v1/corridor", title: "Stations and trains", note: "Stations and trains.", responses: [{ label: "200", body: corridorShown }] },
+  { method: "GET", path: "/v1/health", title: "Feed ages and model version", note: "How old the data is.", responses: [{ label: "200", body: health }] },
 ];
 
 function CodeBlock({ code, label }: { code: string; label: string }) {
@@ -107,8 +107,8 @@ export function DeveloperApi() {
           </div>
         )}
       </div>
-      <Callout className="lg:col-span-2" title="No public keys yet">
-        The API serves this web app, throttled at the gateway. Partner keys on a usage plan are planned, not offered. Examples use synthetic trains and are not results.
+      <Callout className="lg:col-span-2" title="No public API keys yet">
+        Examples use made-up trains.
       </Callout>
     </div>
   );

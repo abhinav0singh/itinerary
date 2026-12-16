@@ -42,14 +42,14 @@ export function SubscribeDialog({ open, onOpenChange, journey }: { open: boolean
 
   return (
     <Dialog open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) { setDone(null); setErr(null); } }}>
-      <DialogContent title={done ? "Confirm your email" : "Watch this journey"} description={done ? undefined : "Get an email when the connection risk changes on new evidence, and an all-clear when it drops."}>
+      <DialogContent title={done ? "Confirm your email" : "Watch this journey"} description={done ? undefined : "We email you if the risk changes."}>
         {done ? (
           <div className="space-y-4">
             <Callout tone="info" title="One more step">
               {done.message} Until you confirm, the state is <strong>pending</strong> and nothing is sent. Unconfirmed requests expire after 48 hours.
             </Callout>
             <div className="rounded-lg border border-line bg-obsidian/50 p-3">
-              <p className="text-xs text-steel">Your unsubscribe token, shown once. It is saved on this device for My Journeys and is also in every alert email.</p>
+              <p className="text-xs text-steel">Saved on this device. Also in every email.</p>
               <div className="mt-2 flex items-center gap-2">
                 <code className="min-w-0 flex-1 truncate font-mono text-xs">{done.unsubscribe_token}</code>
                 <Button size="sm" variant="secondary" onClick={() => { navigator.clipboard?.writeText(done.unsubscribe_token); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
@@ -86,9 +86,8 @@ export function SubscribeDialog({ open, onOpenChange, journey }: { open: boolean
               {email.length > 3 && !valid && <p className="mt-1 text-xs text-disruption">Enter a valid email address.</p>}
             </div>
             <ul id="sub-privacy" className="space-y-1 text-xs text-steel">
-              <li>Your address goes only to Amazon SNS for delivery; Fog Mode stores a salted hash, never the address.</li>
-              <li>Alerts need new evidence (a new live reading or forecast), so re-checks of the same data never email you.</li>
-              <li>Watching ends 48 hours after the journey. Unsubscribe any time from the email or My Journeys.</li>
+              <li>At most three emails. Unsubscribe any time.</li>
+              <li>We never store your address.</li>
             </ul>
             {err ? <Callout tone="error" title={errorCopy(err).title}>{errorCopy(err).body}</Callout> : null}
             <Button type="submit" className="w-full" disabled={!valid || busy}>

@@ -100,9 +100,9 @@ export function Planner() {
       <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate aria-describedby="planner-help">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="font-display text-2xl font-semibold tracking-tight">Plan a two-train journey</h2>
+            <h2 className="font-display text-2xl font-semibold tracking-tight">Your two trains</h2>
             <p id="planner-help" className="mt-1 max-w-xl text-sm text-steel">
-              Delhi–Patna corridor, changing at Kanpur, Lucknow, Prayagraj or Varanasi. Journeys can be checked up to {MAX_DAYS_AHEAD} days ahead; past journeys live in the Replay Lab.
+              Delhi to Patna line, up to {MAX_DAYS_AHEAD} days ahead.
             </p>
           </div>
           <div className="flex gap-2">
@@ -122,7 +122,7 @@ export function Planner() {
             <fieldset className="rounded-xl border border-line bg-graphite p-4 lg:p-5">
               <legend className="px-1 text-xs font-semibold uppercase tracking-[0.14em] text-steel">Route</legend>
               <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-end">
-                <Combobox label="From" value={draft.from} onChange={(v) => setDraft({ from: v })} options={stationOpts()} placeholder="Station or code" emptyText="No corridor station matches. This version covers Delhi–Patna only." invalid={errorFor("corridor")} />
+                <Combobox label="From" value={draft.from} onChange={(v) => setDraft({ from: v })} options={stationOpts()} placeholder="Station or code" emptyText="Only Delhi–Patna stations for now." invalid={errorFor("corridor")} />
                 <ArrowRight className="mx-auto mb-3 hidden size-4 text-steel md:block" aria-hidden />
                 <Combobox label="Change at" value={draft.change} onChange={(v) => setDraft({ change: v })} options={stationOpts((c) => !!corridor.stations.find((s) => s.code === c)?.change_station)} placeholder="Change station" emptyText="Changes are supported at Kanpur, Lucknow, Prayagraj and Varanasi." invalid={errorFor("transfer")} />
                 <ArrowRight className="mx-auto mb-3 hidden size-4 text-steel md:block" aria-hidden />
@@ -163,7 +163,7 @@ export function Planner() {
             <IssueList issues={[...issuesFor("corridor"), ...issuesFor("transfer"), ...issuesFor("dates")]} />
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs text-steel">Seat availability is not checked. Fog Mode does not book tickets.</p>
+              <p className="text-xs text-steel">We don’t check seats or book tickets.</p>
               <Button type="submit" size="lg" disabled={!validation?.ok}>
                 Check connection risk <ArrowRight />
               </Button>
@@ -198,7 +198,7 @@ function Summary({ v, draft, complete }: { v: ValidationResult | null; draft: Dr
     return (
       <div className="rounded-xl border border-dashed border-line p-5 text-sm text-steel">
         <SectionLabel>Your journey</SectionLabel>
-        <p className="mt-2">Pick three stations, a date and both trains. Each check runs as you type: operating days, station order, the same-station transfer and full timestamps across midnight.</p>
+        <p className="mt-2">Fill in the form. We check it as you go.</p>
       </div>
     );
   return (

@@ -15,13 +15,13 @@ import { Callout, Skeleton } from "@/components/ui/misc";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 const STATE: Record<SubscriptionStatus["state"], { label: string; tone: "neutral" | "reliable" | "medium" | "disruption" | "signal" | "fog"; text: string }> = {
-  pending: { label: "Pending confirmation", tone: "signal", text: "Confirm the AWS email to start watching. Nothing is sent before that; unconfirmed requests expire after 48 hours." },
-  watching: { label: "Watching", tone: "fog", text: "Confirmed. You will get an email if the risk rises on new evidence." },
-  elevated: { label: "Elevated", tone: "medium", text: "Risk is rising. An alert follows only if a second, distinct observation confirms it." },
+  pending: { label: "Pending confirmation", tone: "signal", text: "Click the link in the email from AWS to start." },
+  watching: { label: "Watching", tone: "fog", text: "We will email you if the risk rises." },
+  elevated: { label: "Worried", tone: "medium", text: "Risk is rising. Waiting for confirmation before emailing." },
   alerted: { label: "Alerted", tone: "disruption", text: "An alert was sent. Consider the alternatives for leg 2." },
-  cleared: { label: "Cleared", tone: "reliable", text: "Risk dropped on two distinct observations; an all-clear was sent." },
-  closed: { label: "Closed", tone: "neutral", text: "No longer watching (journey ended, train cancelled or unsubscribed)." },
-  expired: { label: "Expired", tone: "neutral", text: "The confirmation link was not used within 48 hours, so the request was deleted." },
+  cleared: { label: "All clear", tone: "reliable", text: "Risk dropped. We sent an all-clear." },
+  closed: { label: "Closed", tone: "neutral", text: "No longer watching." },
+  expired: { label: "Expired", tone: "neutral", text: "The email was not confirmed in time." },
 };
 
 export function Monitor() {
@@ -30,19 +30,18 @@ export function Monitor() {
     <div className="mx-auto flex max-w-[960px] flex-col gap-5 p-4 lg:p-6">
       <div>
         <h2 className="font-display text-2xl font-semibold tracking-tight">My Journeys</h2>
-        <p className="mt-1 text-sm text-steel">Journeys you watch from this device. Only the subscription id and unsubscribe token are stored here, never your email address.</p>
+        <p className="mt-1 text-sm text-steel">Journeys you are watching on this device.</p>
       </div>
       {subs.length === 0 ? (
         <div className="rounded-xl border border-dashed border-line p-8 text-center">
           <BellRing className="mx-auto size-8 text-steel" aria-hidden />
           <p className="mt-2 font-medium">You are not watching any journeys</p>
-          <p className="mt-1 text-sm text-steel">Open a journey and choose “Watch this journey” to get email alerts.</p>
-          <Button asChild className="mt-4"><Link href="/journey">Go to Journey Intelligence</Link></Button>
+          <p className="mt-1 text-sm text-steel">Check a journey, then tap “Watch this journey”.</p>
+          <Button asChild className="mt-4"><Link href="/journey">Check a journey</Link></Button>
         </div>
       ) : (
         subs.map((s) => <SubCard key={s.sub_id} sub={s} />)
       )}
-      <p className="text-xs text-steel">Alert policy: an alert needs new evidence (a new live reading or a new forecast issue). Re-checking the same cached data never sends an email. At most three alerts per journey, at least an hour apart. Delivery is at-least-once, so a rare duplicate can arrive; it carries the same alert id.</p>
     </div>
   );
 }
@@ -85,7 +84,7 @@ function SubCard({ sub }: { sub: SavedSub }) {
       {loading && !st && <Skeleton className="mt-3 h-16" />}
       {gone ? (
         <Callout className="mt-3" tone="info" title="This subscription no longer exists" action={<Button size="sm" variant="secondary" onClick={() => remove(sub.sub_id)}>Remove from this device</Button>}>
-          It expired or was closed on the server (for example through the unsubscribe link in an email).
+          It ended, or you unsubscribed from an email.
         </Callout>
       ) : err ? (
         <Callout className="mt-3" tone="error" title={errorCopy(err).title} action={<Button size="sm" variant="secondary" onClick={load}>Retry</Button>}>{errorCopy(err).body}</Callout>
@@ -114,7 +113,6 @@ function SubCard({ sub }: { sub: SavedSub }) {
                 ))}
               </ol>
             )}
-            <p className="mt-2 text-[11px] text-steel">Delivery status shown is what the service recorded; Fog Mode cannot see whether an email reached your inbox.</p>
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             {st.state !== "closed" && st.state !== "expired" && <Button size="sm" variant="danger" onClick={() => setConfirmOpen(true)}><Trash2 /> Unsubscribe</Button>}
@@ -125,7 +123,7 @@ function SubCard({ sub }: { sub: SavedSub }) {
         </>
       )}
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent title="Stop watching this journey?" description="This deletes the alert topic and closes the subscription. You will not receive further emails for it.">
+        <DialogContent title="Stop watching this journey?" description="You will get no more emails for it.">
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setConfirmOpen(false)}>Keep watching</Button>
             <Button variant="danger" onClick={unsubscribe} disabled={busy}>{busy ? "Unsubscribing…" : "Unsubscribe"}</Button>

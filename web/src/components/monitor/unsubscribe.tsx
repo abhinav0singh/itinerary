@@ -33,15 +33,15 @@ export function Unsubscribe() {
           <div className="text-center">
             <CheckCircle2 className="mx-auto size-10 text-reliable" aria-hidden />
             <h2 className="mt-3 font-display text-xl font-semibold">You are unsubscribed</h2>
-            <p className="mt-1 text-sm text-steel">No further emails will be sent for this journey. The alert topic was deleted.</p>
+            <p className="mt-1 text-sm text-steel">No more emails for this journey.</p>
             <Button asChild variant="secondary" className="mt-4"><Link href="/plan">Plan another journey</Link></Button>
           </div>
         ) : !valid ? (
-          <Callout tone="error" title="This unsubscribe link is incomplete">Open the link from your email again, or unsubscribe from My Journeys on the device you subscribed from. SNS&apos;s own unsubscribe link in the email also works.</Callout>
+          <Callout tone="error" title="This unsubscribe link is incomplete">Open the link from your email again.</Callout>
         ) : (
           <>
             <h2 className="font-display text-xl font-semibold">Stop alerts for this journey?</h2>
-            <p className="mt-1 text-sm text-steel">Subscription <span className="font-mono text-xs">{sub}</span></p>
+            
             {err ? <Callout className="mt-3" tone="error" title={errorCopy(err).title}>{errorCopy(err).body}</Callout> : null}
             <Button className="mt-4 w-full" variant="danger" onClick={go} disabled={state === "busy"}>{state === "busy" ? "Unsubscribing…" : "Unsubscribe"}</Button>
           </>
