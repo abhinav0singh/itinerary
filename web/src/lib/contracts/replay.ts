@@ -95,6 +95,7 @@ export type Frame = z.infer<typeof Frame>;
 export const ReplayStop = z.object({
   leg: LegNo,
   station: StationCode,
+  name: z.string().nullable().optional(),
   sched_arr: IsoTime.nullable(),
   sched_dep: IsoTime.nullable(),
 });

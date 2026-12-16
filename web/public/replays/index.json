@@ -3,7 +3,7 @@
  "replays": [
   {
    "replay_id": "rp_1fc4971a619a",
-   "title": "LTT to INDB via BSB",
+   "title": "PRYJ to CNB via BSB",
    "window": "development",
    "pair_id": "BSB-11061-20413",
    "service_date": "2026-01-08",
@@ -19,7 +19,7 @@
   },
   {
    "replay_id": "rp_6849cf2a163b",
-   "title": "LTT to INDB via BSB",
+   "title": "PRYJ to CNB via BSB",
    "window": "development",
    "pair_id": "BSB-11061-20413",
    "service_date": "2026-01-13",
@@ -35,7 +35,7 @@
   },
   {
    "replay_id": "rp_07c5c6434965",
-   "title": "LTT to INDB via BSB",
+   "title": "PRYJ to CNB via BSB",
    "window": "development",
    "pair_id": "BSB-11061-20413",
    "service_date": "2026-01-15",
@@ -51,7 +51,7 @@
   },
   {
    "replay_id": "rp_6a20474ef660",
-   "title": "LTT to RNC via BSB",
+   "title": "PRYJ to DDU via BSB",
    "window": "development",
    "pair_id": "BSB-11061-20888",
    "service_date": "2026-01-10",
@@ -67,7 +67,7 @@
   },
   {
    "replay_id": "rp_b7858dc533f0",
-   "title": "LTT to RNC via BSB",
+   "title": "PRYJ to DDU via BSB",
    "window": "development",
    "pair_id": "BSB-11061-20888",
    "service_date": "2026-01-11",
@@ -83,7 +83,7 @@
   },
   {
    "replay_id": "rp_950ef13645b8",
-   "title": "LTT to NDLS via BSB",
+   "title": "PRYJ to NDLS via BSB",
    "window": "development",
    "pair_id": "BSB-11061-22435",
    "service_date": "2026-01-10",

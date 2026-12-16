@@ -66,7 +66,7 @@ export function ObservedLane({ replay, snap }: { replay: ReplayResponse; snap: R
               <span className={cn("mt-1.5 size-2.5 rounded-full border", o ? "border-winter bg-winter" : past ? "border-steel/60 bg-transparent" : "border-line bg-graphite-2")} aria-hidden />
               <div className="min-w-0">
                 <p className="truncate text-sm">
-                  {stationName(s.station)}
+                  {s.name ?? stationName(s.station)}
                 </p>
                 <p className="text-[11px] text-steel tabular">
                   due {istTime(sched)}
