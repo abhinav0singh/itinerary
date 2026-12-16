@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { ArrowRight, History } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Combobox, type Option } from "@/components/planner/combobox";
@@ -13,12 +13,15 @@ import { cn } from "@/lib/utils";
 
 const FogScene = dynamic(() => import("./fog-scene").then((m) => m.FogScene), { ssr: false });
 
+const noop = () => () => {};
+let glCache: boolean | null = null;
 function webglOk() {
+  if (glCache !== null) return glCache;
   try {
     const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+    return (glCache = !!(c.getContext("webgl2") || c.getContext("webgl")));
   } catch {
-    return false;
+    return (glCache = false);
   }
 }
 
@@ -33,7 +36,7 @@ export function HeroPoster({ animated }: { animated: boolean }) {
   });
   return (
     <div className="absolute inset-0 overflow-hidden" aria-hidden>
-      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
+      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full -translate-y-[24%] md:translate-y-0">
         <defs>
           <radialGradient id="hp-glow" cx="0.5" cy="0.5" r="0.5">
             <stop offset="0" stopColor="#fff7ea" />
@@ -76,9 +79,8 @@ export function HeroPoster({ animated }: { animated: boolean }) {
 export function Hero() {
   const reduced = useReducedMotion();
   const wide = useMediaQuery("(min-width: 768px)");
-  const [gl, setGl] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
-  useEffect(() => setGl(webglOk()), []);
+  const gl = useSyncExternalStore(noop, webglOk, () => false);
   const useScene = gl && wide && !reduced;
 
   return (

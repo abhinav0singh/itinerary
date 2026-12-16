@@ -8,7 +8,7 @@ export function DataSourceBadge() {
   if (API_MODE === "mock")
     return (
       <Badge tone="signal" title="No API configured: every value on screen is a deterministic placeholder, not a prediction.">
-        <FlaskConical className="size-3" aria-hidden /> Synthetic fixture data
+        <FlaskConical className="size-3" aria-hidden /> Synthetic<span className="hidden sm:inline"> fixture data</span>
       </Badge>
     );
   return (

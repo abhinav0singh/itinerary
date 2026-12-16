@@ -3,7 +3,7 @@
  * Journey Planner (R01–R04). Inputs persist across navigation; validation explains every problem
  * in plain language before anything is sent.
  */
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ArrowDown, CircleCheck, CircleAlert, TriangleAlert, Sparkles, RotateCcw, MoonStar } from "lucide-react";
 import { useCorridor } from "@/hooks/use-corridor";
@@ -40,7 +40,7 @@ export function Planner() {
   const router = useRouter();
   const { corridor, error, retry } = useCorridor();
   const { draft, setDraft, resetDraft, submit, setOriginal } = useJourney();
-  const today = istDateKey(Date.now());
+  const [today] = useState(() => istDateKey(Date.now()));
 
   const stationOpts = (filter?: (code: string) => boolean): Option[] =>
     (corridor?.stations ?? [])
