@@ -189,7 +189,10 @@ export async function mockExplain(r: RiskResponse, lang: "en" | "hi"): Promise<E
 /* ----------------------------------------------------------- subscriptions (in-memory mock) */
 
 type MockSub = SubscriptionStatus & { token: string; createdAt: number; label: string };
-const subs = new Map<string, MockSub>();
+// Mock-only persistence so the fixture survives reloads (the real state lives in DynamoDB).
+const SUBS_KEY = "fogmode.mock.subscriptions";
+const subs = new Map<string, MockSub>(typeof window !== "undefined" ? JSON.parse(localStorage.getItem(SUBS_KEY) ?? "[]") : []);
+const saveSubs = () => typeof window !== "undefined" && localStorage.setItem(SUBS_KEY, JSON.stringify([...subs.entries()]));
 
 export async function mockSubscribe(req: JourneyRequest, email: string): Promise<SubscribeResponse> {
   await delay(700);
@@ -199,6 +202,7 @@ export async function mockSubscribe(req: JourneyRequest, email: string): Promise
   const expires = new Date(Date.now() + 48 * 3_600_000).toISOString();
   const journeyId = `j_${fnv1a(JSON.stringify(req))}0000`;
   subs.set(id, { sub_id: id, journey_id: journeyId, state: "pending", alerts_sent: 0, last_alert_at: null, expires_at: expires, alerts: [], token, createdAt: Date.now(), label: `${req.from} → ${req.change} → ${req.to}` });
+  saveSubs();
   return { sub_id: id, journey_id: journeyId, state: "pending", unsubscribe_token: token, expires_at: expires, message: "Check your inbox for an AWS confirmation email. Alerts start only after you confirm." };
 }
 
@@ -206,6 +210,7 @@ export async function mockSubscribe(req: JourneyRequest, email: string): Promise
 export function mockConfirm(id: string) {
   const s = subs.get(id);
   if (s && s.state === "pending") s.state = "watching";
+  saveSubs();
 }
 
 /** Mock-only: walk a subscription through elevated → alerted → cleared to preview states. */
@@ -222,6 +227,7 @@ export function mockAdvance(id: string) {
     if (next === "alerted") { s.alerts_sent += 1; s.last_alert_at = at; }
   }
   s.state = next;
+  saveSubs();
 }
 
 export async function mockGetSubscription(id: string, token: string): Promise<SubscriptionStatus> {
@@ -241,6 +247,7 @@ export async function mockUnsubscribe(id: string, token: string): Promise<Subscr
   if (s.token !== token) throw new ApiError("forbidden", "The unsubscribe token does not match.", 403);
   s.state = "closed";
   s.closed_reason = "unsubscribed";
+  saveSubs();
   const { token: _t, createdAt: _c, label: _l, ...status } = s;
   return status;
 }
