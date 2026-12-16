@@ -41,11 +41,11 @@ const E: Edge[] = [
 ];
 
 const FLOWS: Record<string, { label: string; text: string; path: string[] }> = {
-  risk: { label: "Check a journey", text: "The browser calls API Gateway; the Risk Lambda reads the pinned model from S3 and cached live and forecast data from DynamoDB, then answers with its evidence level and data ages.", path: ["user", "amplify", "apigw", "risk", "ddb", "s3"] },
-  poll: { label: "15-minute poll", text: "EventBridge wakes the poller. A conditional DynamoDB update reserves quota before every RailRadar call; readings land in live_status with their report time.", path: ["eb15", "poller", "ddb", "rail"] },
-  alert: { label: "Send an alert", text: "On new evidence the poller steps each subscription's state machine; a conditional write records the alert id before SNS publishes to that subscription's own topic.", path: ["eb15", "poller", "ddb", "sns", "email"] },
-  forecast: { label: "Forecast refresh", text: "Every 3 hours the ingest fetches 48 hours for six corridor points; partial refreshes are stored as partial and the previous complete one is used.", path: ["eb3", "fc", "meteo", "ddb"] },
-  subscribe: { label: "Subscribe", text: "The Subscriptions Lambda creates a topic, subscribes the email and stores a salted hash. SNS sends its own confirmation email.", path: ["user", "amplify", "apigw", "subs", "sns", "email"] },
+  risk: { label: "Check a journey", text: "Lambda reads the model from S3 and cached train and weather data from DynamoDB. No outside calls.", path: ["user", "amplify", "apigw", "risk", "ddb", "s3"] },
+  poll: { label: "15-minute poll", text: "Every 15 min, EventBridge wakes a Lambda that fetches live train positions within a set budget.", path: ["eb15", "poller", "ddb", "rail"] },
+  alert: { label: "Send an alert", text: "When new data changes the picture, a Lambda records the alert and SNS emails it.", path: ["eb15", "poller", "ddb", "sns", "email"] },
+  forecast: { label: "Forecast refresh", text: "Every 3 hours, a Lambda stores the fog forecast for six points on the line.", path: ["eb3", "fc", "meteo", "ddb"] },
+  subscribe: { label: "Subscribe", text: "A Lambda creates an SNS topic for you; SNS sends the confirmation email.", path: ["user", "amplify", "apigw", "subs", "sns", "email"] },
 };
 
 const W = 1180, H = 680, NW = 170, NH = 58;
@@ -77,8 +77,8 @@ export function Architecture() {
   return (
     <section aria-labelledby="arch-h" className="flex flex-col gap-4">
       <div>
-        <h2 id="arch-h" className="font-display text-2xl font-semibold tracking-tight">Under the hood: built on AWS</h2>
-        <p className="mt-1 max-w-2xl text-sm text-steel">No passenger request calls an external service. Two schedules keep the caches fresh; the API only reads them. Trace a flow, or select a service.</p>
+        <h2 id="arch-h" className="font-display text-2xl font-semibold tracking-tight">Built on AWS</h2>
+        <p className="mt-1 text-sm text-steel">Pick a flow, or tap a service.</p>
       </div>
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Flow to trace">
         {Object.entries(FLOWS).map(([k, f]) => (
