@@ -1,4 +1,5 @@
 "use client";
+import { More } from "@/components/ui/misc";
 import { useEffect, useRef } from "react";
 import { animate } from "animejs";
 import { Mail, ShieldCheck, ArrowRight } from "lucide-react";
@@ -10,9 +11,9 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 const RAIL: { id: SubscriptionState; label: string }[] = [
   { id: "watching", label: "Watching" },
-  { id: "elevated", label: "Elevated" },
-  { id: "alerted", label: "Alerted" },
-  { id: "cleared", label: "Cleared" },
+  { id: "elevated", label: "Worried" },
+  { id: "alerted", label: "Emailed" },
+  { id: "cleared", label: "All clear" },
   { id: "closed", label: "Closed" },
 ];
 const STATE_TONE: Partial<Record<SubscriptionState, string>> = {
@@ -39,7 +40,7 @@ export function AlertStateRail({ state }: { state: SubscriptionState }) {
 
   return (
     <section aria-label="Alert state" className="rounded-xl border border-line bg-graphite p-4">
-      <h3 className="font-display text-sm font-semibold">Alert state machine</h3>
+      <h3 className="font-display text-sm font-semibold">Email alerts</h3>
       <div ref={ref} className="mt-3 flex flex-wrap items-center gap-1.5">
         {RAIL.map((r, i) => (
           <div key={r.id} className="flex items-center gap-1.5">
@@ -57,12 +58,15 @@ export function AlertStateRail({ state }: { state: SubscriptionState }) {
           </div>
         ))}
       </div>
-      <p className="mt-3 text-[11px] leading-relaxed text-steel">
-        Alerts need two distinct observations at p ≥ 0.6 (or one new, fresh live reading at p ≥ 0.8). Re-reading the same cached data is not new evidence and moves nothing.
-      </p>
+      <More className="mt-3">
+        <p>An email goes out only after new evidence, never for the same data read twice. At most three per journey.</p>
+      </More>
     </section>
   );
 }
+
+const stateText = (t: string) =>
+  t.split(/->|→/).map((x) => RAIL.find((r) => r.id === x)?.label ?? x).join(" → ");
 
 /** Chronological log of alert actions up to τ. Emails here are simulated by the replay. */
 export function AlertLog({ history }: { history: Frame[] }) {
@@ -72,13 +76,13 @@ export function AlertLog({ history }: { history: Frame[] }) {
   return (
     <section aria-label="Alert log" className="flex-1 rounded-xl border border-line bg-graphite p-4">
       <div className="flex items-center justify-between">
-        <h3 className="font-display text-sm font-semibold">Alert log</h3>
-        <p className="text-[11px] text-steel tabular">
-          {holds} ticks with no new evidence · {stale} stale holds
+        <h3 className="font-display text-sm font-semibold">What happened to alerts</h3>
+        <p className="text-[11px] text-steel tabular" title={`${holds} checks with nothing new, ${stale} with old data`}>
+          {holds + stale} quiet checks
         </p>
       </div>
       {events.length === 0 ? (
-        <p className="mt-3 text-sm text-steel">No state changes yet.</p>
+        <p className="mt-3 text-sm text-steel">Nothing yet.</p>
       ) : (
         <ol className="mt-3 max-h-56 space-y-2 overflow-auto pr-1">
           {events.map((f) => (
@@ -86,11 +90,9 @@ export function AlertLog({ history }: { history: Frame[] }) {
               {f.alert.action === "alert" ? <Mail className="mt-0.5 size-4 shrink-0 text-disruption" aria-hidden /> : f.alert.action === "all_clear" ? <ShieldCheck className="mt-0.5 size-4 shrink-0 text-reliable" aria-hidden /> : <ArrowRight className="mt-0.5 size-4 shrink-0 text-steel" aria-hidden />}
               <div className="min-w-0 text-sm">
                 <p>
-                  <span className="font-medium">{f.alert.action === "alert" ? "Alert email (simulated)" : f.alert.action === "all_clear" ? "All-clear email (simulated)" : f.alert.transition ?? f.alert.action}</span>
+                  <span className="font-medium">{f.alert.action === "alert" ? "Alert email sent" : f.alert.action === "all_clear" ? "All-clear email sent" : stateText(f.alert.transition ?? f.alert.action)}</span>
                   <span className="text-steel"> · {istStamp(f.t)}</span>
                 </p>
-                {f.alert.reason && <p className="text-xs text-steel">{f.alert.reason}</p>}
-                {f.alert.alert_id && <p className="font-mono text-[10.5px] text-steel">alert_id {f.alert.alert_id}</p>}
               </div>
             </li>
           ))}

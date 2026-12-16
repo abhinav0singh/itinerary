@@ -27,7 +27,7 @@ export function RiskTimeline({ replay, snap, connectionMs }: { replay: ReplayRes
         itemStyle: { color: f.alert.action === "alert" ? CHART.disruption : f.alert.action === "all_clear" ? CHART.reliable : CHART.medium },
       }));
     const vlines: object[] = [{ xAxis: snap.tau, lineStyle: { color: CHART.signal, width: 1.5, type: "solid" }, label: { formatter: "now", color: CHART.signal, position: "insideEndTop" } }];
-    if (connectionMs) vlines.push({ xAxis: connectionMs, lineStyle: { color: CHART.winter, type: "dashed", opacity: 0.5 }, label: { formatter: "connection", color: CHART.text, position: "insideEndBottom" } });
+    if (connectionMs) vlines.push({ xAxis: connectionMs, lineStyle: { color: CHART.winter, type: "dashed", opacity: 0.5 }, label: { formatter: "change", color: CHART.text, position: "insideEndBottom" } });
 
     return {
       grid: { left: 44, right: 48, top: 24, bottom: 32 },
@@ -48,12 +48,12 @@ export function RiskTimeline({ replay, snap, connectionMs }: { replay: ReplayRes
         axisLabel: { ...baseAxis.axisLabel, formatter: (v: number) => istTime(new Date(v).toISOString()) },
       },
       yAxis: [
-        { type: "value", min: 0, max: 1, name: "miss p", nameTextStyle: { color: CHART.text, fontSize: 10 }, ...baseAxis, axisLabel: { ...baseAxis.axisLabel, formatter: (v: number) => `${Math.round(v * 100)}%` } },
-        { type: "value", name: "leg 1 delay", nameTextStyle: { color: CHART.text, fontSize: 10 }, ...baseAxis, splitLine: { show: false }, axisLabel: { ...baseAxis.axisLabel, formatter: "{value}m" } },
+        { type: "value", min: 0, max: 1, name: "", nameTextStyle: { color: CHART.text, fontSize: 10 }, ...baseAxis, axisLabel: { ...baseAxis.axisLabel, formatter: (v: number) => `${Math.round(v * 100)}%` } },
+        { type: "value", name: "delay", nameTextStyle: { color: CHART.text, fontSize: 10 }, ...baseAxis, splitLine: { show: false }, axisLabel: { ...baseAxis.axisLabel, formatter: "{value}m" } },
       ],
       series: [
         {
-          name: "Miss probability",
+          name: "Chance of missing",
           type: "line",
           data: prob,
           showSymbol: false,
@@ -64,13 +64,13 @@ export function RiskTimeline({ replay, snap, connectionMs }: { replay: ReplayRes
             symbol: "none",
             silent: true,
             data: [
-              { yAxis: 0.6, lineStyle: { color: CHART.disruption, type: "dotted", opacity: 0.6 }, label: { formatter: "alert 0.6", color: CHART.disruption, fontSize: 10, position: "insideStartTop" } },
-              { yAxis: 0.3, lineStyle: { color: CHART.reliable, type: "dotted", opacity: 0.6 }, label: { formatter: "clear 0.3", color: CHART.reliable, fontSize: 10, position: "insideStartTop" } },
+              { yAxis: 0.6, lineStyle: { color: CHART.disruption, type: "dotted", opacity: 0.6 }, label: { formatter: "email", color: CHART.disruption, fontSize: 10, position: "insideStartTop" } },
+              { yAxis: 0.3, lineStyle: { color: CHART.reliable, type: "dotted", opacity: 0.6 }, label: { formatter: "all clear", color: CHART.reliable, fontSize: 10, position: "insideStartTop" } },
               ...vlines,
             ],
           },
         },
-        { name: "Leg 1 reported delay (feed)", type: "line", yAxisIndex: 1, data: delay, step: "end", showSymbol: false, connectNulls: false, lineStyle: { color: CHART.fog, width: 1.25, type: "dashed" } },
+        { name: "First train delay", type: "line", yAxisIndex: 1, data: delay, step: "end", showSymbol: false, connectNulls: false, lineStyle: { color: CHART.fog, width: 1.25, type: "dashed" } },
         { name: "Alert events", type: "scatter", data: alerts, symbolSize: 11, z: 5, tooltip: { formatter: (p: { name: string }) => p.name } },
       ],
       legend: { show: false },
@@ -84,8 +84,8 @@ export function RiskTimeline({ replay, snap, connectionMs }: { replay: ReplayRes
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-display text-sm font-semibold">Risk over time</h3>
         <ul className="flex flex-wrap gap-3 text-[11px] text-steel">
-          <li className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-signal" />miss probability</li>
-          <li className="flex items-center gap-1.5"><span className="h-0 w-4 border-t border-dashed border-fog" />leg 1 reported delay</li>
+          <li className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-signal" />chance of missing</li>
+          <li className="flex items-center gap-1.5"><span className="h-0 w-4 border-t border-dashed border-fog" />first train delay</li>
           <li className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-disruption" />alert</li>
           <li className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-reliable" />all clear</li>
         </ul>
@@ -106,7 +106,6 @@ export function RiskTimeline({ replay, snap, connectionMs }: { replay: ReplayRes
           );
         })}
       </div>
-      <p className="mt-1 text-[11px] text-steel">Band strip: green low, yellow medium, red high. Empty to the right of the playhead because nothing later is known yet.</p>
     </section>
   );
 }

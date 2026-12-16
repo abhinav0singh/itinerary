@@ -12,7 +12,7 @@ import { bounds, snapshotAt } from "@/lib/replay/snapshot";
 import { istDateLong, istStamp, istTime, toMs, humanAge } from "@/lib/time";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Callout, Skeleton, Kbd } from "@/components/ui/misc";
+import { Callout, Skeleton } from "@/components/ui/misc";
 import { errorCopy } from "@/lib/api/errors";
 import { ObservedLane, FeedLane, FareLane } from "./lanes";
 import { RiskTimeline } from "./risk-timeline";
@@ -21,10 +21,10 @@ import { OutcomeCard } from "./outcome-card";
 import { cn } from "@/lib/utils";
 
 const SCENARIOS: { id: ScenarioId; label: string; hint: string }[] = [
-  { id: "base", label: "Base", hint: "Reporting latency 5–30 min, measured missing share" },
-  { id: "slow", label: "Slow feed", hint: "Latency 15–60 min" },
-  { id: "patchy", label: "Patchy", hint: "Missing share +0.2" },
-  { id: "degraded", label: "Degraded", hint: "Latency 15–60 min, half the reports missing" },
+  { id: "base", label: "Normal", hint: "Updates arrive 5–30 min late" },
+  { id: "slow", label: "Slow updates", hint: "Updates arrive 15–60 min late" },
+  { id: "patchy", label: "Patchy", hint: "More updates missing" },
+  { id: "degraded", label: "Poor", hint: "Slow and half missing" },
 ];
 const SPEEDS = [1, 4, 12] as const; // replay steps per second
 
@@ -144,8 +144,7 @@ export function ReplayLab() {
           </h2>
           {replay && (
             <p className="mt-1 text-sm text-steel">
-              {replay.journey.legs.map((l) => `${l.train_name !== l.train ? `${l.train} ${l.train_name}` : l.train} (${l.from}→${l.to})`).join("  ·  ")} · change at {replay.journey.change} with {Math.round(replay.journey.scheduled_slack_min)} min scheduled, {replay.journey.min_connection_min} min minimum
-              {" · "}service date {replay.journey.service_date}
+              {Math.round(replay.journey.scheduled_slack_min)} min to change at {replay.journey.change} · {replay.journey.service_date}
             </p>
           )}
         </div>
@@ -191,7 +190,7 @@ export function ReplayLab() {
             </TabsList>
           </Tabs>
           {replay?.scenario_params && (
-            <p className="text-xs text-steel">
+            <p className="sr-only">
               Reporting latency{" "}
               {replay.scenario_params.latency_min.min !== null ? `${replay.scenario_params.latency_min.min}–${replay.scenario_params.latency_min.max} min` : "empirical (E2)"}
               {replay.scenario_params.latency_source === "placeholder" && " (placeholder until measured)"} · missing reports {Math.round(replay.scenario_params.missing_share * 100)}% · seed {replay.seed}
@@ -253,9 +252,7 @@ export function ReplayLab() {
             </p>
           </div>
         </div>
-        <p className="mt-2 hidden text-[11px] text-steel lg:block">
-          <Kbd>Space</Kbd> play or pause · <Kbd>←</Kbd> <Kbd>→</Kbd> step 15 min (<Kbd>Shift</Kbd> for 1 h) · <Kbd>Home</Kbd> reset. The screen never shows anything reported after the playhead.
-        </p>
+        <p className="sr-only">Space plays or pauses. Arrow keys step 15 minutes, with Shift one hour. Home resets.</p>
       </section>
 
       {loading && !replay && <Skeleton className="h-96 w-full" />}
@@ -287,8 +284,8 @@ function ScrubMarks({ replay, b, connectionMs }: { replay: ReplayResponse; b: { 
   const pos = (ms: number) => `${((ms - b.start) / (b.end - b.start)) * 100}%`;
   const dep = replay.stops?.find((s) => s.leg === 1 && s.sched_dep)?.sched_dep;
   const marks = [
-    dep ? { at: toMs(dep), label: "Leg 1 departs (sched.)" } : null,
-    connectionMs ? { at: connectionMs, label: "Connection (sched.)" } : null,
+    dep ? { at: toMs(dep), label: "Departs" } : null,
+    connectionMs ? { at: connectionMs, label: "Change" } : null,
   ].filter(Boolean) as { at: number; label: string }[];
   return (
     <div className="relative h-4 text-[10px] text-steel" aria-hidden>
