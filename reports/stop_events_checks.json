@@ -1,0 +1,23 @@
+{
+  "rows_in": 1119371,
+  "runs_in": 50729,
+  "fail_duplicate_key_rows": 0,
+  "fail_arr_delay_min_range_rows": 252,
+  "fail_dep_delay_min_range_rows": 121,
+  "fail_actual_backwards_runs": 56,
+  "fail_sched_backwards_runs": 188,
+  "runs_dropped": 258,
+  "rows_out": 1106928,
+  "runs_out": 50471,
+  "by_source": {
+    "kaggle": {
+      "runs": 32990,
+      "rows": 678800
+    },
+    "ntes": {
+      "runs": 17481,
+      "rows": 428128
+    }
+  },
+  "corridor_trains": 609
+}

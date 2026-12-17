@@ -1,0 +1,38 @@
+{
+  "variables": [
+    "relative_humidity_2m",
+    "dew_point_2m",
+    "temperature_2m",
+    "wind_speed_10m",
+    "cloud_cover_low",
+    "weather_code"
+  ],
+  "lead_days": [
+    0,
+    1,
+    2
+  ],
+  "run_time_exposed": false,
+  "rows_by_point_lead": {
+    "delhi|0": 12264,
+    "delhi|1": 12264,
+    "delhi|2": 12264,
+    "kanpur|0": 12264,
+    "kanpur|1": 12264,
+    "kanpur|2": 12264,
+    "lucknow|0": 12264,
+    "lucknow|1": 12264,
+    "lucknow|2": 12264,
+    "patna|0": 12264,
+    "patna|1": 12264,
+    "patna|2": 12264,
+    "prayagraj|0": 12264,
+    "prayagraj|1": 12264,
+    "prayagraj|2": 12264,
+    "varanasi|0": 12264,
+    "varanasi|1": 12264,
+    "varanasi|2": 12264
+  },
+  "valid_time_min": "2024-12-01 00:00:00+00:00",
+  "valid_time_max": "2026-12-16 23:00:00+00:00"
+}

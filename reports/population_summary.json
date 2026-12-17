@@ -1,0 +1,14 @@
+{
+  "pairs": 10551,
+  "by_station": {
+    "BSB": 2236,
+    "CNB": 3876,
+    "LJN": 4,
+    "LKO": 1383,
+    "PRYJ": 3052
+  },
+  "by_label_quality": {
+    "approximate": 9740,
+    "exact": 811
+  }
+}

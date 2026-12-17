@@ -1,0 +1,25 @@
+{
+  "trains_per_code": {
+    "kaggle": {
+      "PNBE": 151,
+      "NDLS": 174,
+      "CNB": 214,
+      "LKO": 144,
+      "PRYJ": 73,
+      "LJN": 28,
+      "DDU": 154,
+      "BSB": 102
+    },
+    "ntes": {
+      "LJN": 48,
+      "PRYJ": 357,
+      "CNB": 478,
+      "NDLS": 376,
+      "LKO": 322,
+      "BSB": 336,
+      "DDU": 511,
+      "PNBE": 366
+    }
+  },
+  "missing": []
+}

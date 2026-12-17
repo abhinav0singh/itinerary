@@ -1,0 +1,7 @@
+{
+  "timetable_version": "ntes-2026-12-15-779d70128372",
+  "trains": 564,
+  "verified": 493,
+  "stops": 13170,
+  "day_offset_heuristic_disagreements": 0
+}

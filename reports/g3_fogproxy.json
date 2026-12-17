@@ -1,0 +1,58 @@
+{
+  "train_nights": 253,
+  "train_fog_rate": 0.4901185770750988,
+  "check_nights": 138,
+  "check_fog_rate": 0.6666666666666666,
+  "brier_proxy": 0.1526869816878248,
+  "brier_climatology": 0.2136587058980858,
+  "brier_skill": 0.2853697159400761,
+  "train_scores_at_threshold": {
+    "threshold": 0.45,
+    "hits": 107,
+    "misses": 17,
+    "false_alarms": 30,
+    "hit_rate": 0.8629032258064516,
+    "far": 0.21897810218978103,
+    "csi": 0.6948051948051948
+  },
+  "check_scores": {
+    "threshold": 0.45,
+    "hits": 77,
+    "misses": 15,
+    "false_alarms": 12,
+    "hit_rate": 0.8369565217391305,
+    "far": 0.1348314606741573,
+    "csi": 0.7403846153846154
+  },
+  "by_station_check": {
+    "INI0000VEPT": {
+      "n": 46,
+      "fog_rate": 0.6086956521739131,
+      "brier": 0.19330376182821438
+    },
+    "INI0000VIDP": {
+      "n": 46,
+      "fog_rate": 0.6739130434782609,
+      "brier": 0.17366192644804695
+    },
+    "INI0000VILK": {
+      "n": 46,
+      "fog_rate": 0.717391304347826,
+      "brier": 0.09109525678721302
+    }
+  },
+  "skill_rule_pass": true,
+  "E3_missing_inputs_at_lead1": [
+    "low_cloud_max"
+  ],
+  "features_used": [
+    "dewpoint_spread_min",
+    "rh_max",
+    "wind_min",
+    "fog_code_any"
+  ],
+  "E3_deviation_accepted_by_owner": true,
+  "G3_pass": true,
+  "G3_note": "E3 failed: spec inputs missing from the archive at lead 1: low_cloud_max; the project owner accepted the reduced-input proxy; G3 is judged on the skill rule.",
+  "rule": "Brier skill vs climatology > 0, hit rate >= 0.6, FAR <= 0.5 on 2025-12-01..2026-01-15 nights"
+}

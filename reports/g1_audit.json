@@ -1,0 +1,65 @@
+{
+  "thresholds": {
+    "pairs_min": 20,
+    "test_dates_min": 10,
+    "cal_dates_min": 8,
+    "test_pair_days_min": 400,
+    "cal_miss_min": 25,
+    "exact_share_min": 0.3,
+    "exact_days_min": 120
+  },
+  "pooled_all_labels": {
+    "1_pairs_with_10_test_and_8_cal_dates": {
+      "value": 169,
+      "pass": true
+    },
+    "2_labelled_test_pair_days": {
+      "value": 7082,
+      "pass": true
+    },
+    "3_cal_window_missed_events": {
+      "value": 832,
+      "pass": true,
+      "note": "test-window event count (>=40) deferred until eval-freeze"
+    },
+    "4_exact_labels": {
+      "exact_test_pair_days": 990,
+      "exact_share": 0.1398,
+      "pass": true
+    }
+  },
+  "exact_pairs_only": {
+    "1_pairs_with_10_test_and_8_cal_dates": {
+      "value": 34,
+      "pass": true
+    },
+    "2_labelled_test_pair_days": {
+      "value": 990,
+      "pass": true
+    },
+    "3_cal_window_missed_events": {
+      "value": 215,
+      "pass": true,
+      "note": "test-window event count (>=40) deferred until eval-freeze"
+    }
+  },
+  "dev_window": {
+    "labelled_pair_days": 109487,
+    "missed": 15056,
+    "exact_pair_days": 15000,
+    "exact_missed": 3363
+  },
+  "pair_days_by_source_split": {
+    "kaggle/calibration": 4596,
+    "kaggle/residual_fold_1": 4446,
+    "kaggle/residual_fold_2": 3693,
+    "kaggle/test": 7130,
+    "kaggle/training": 97741,
+    "ntes/holdout_2026": 29182,
+    "ntes/other": 127607
+  },
+  "population_pairs": 10551,
+  "pairs_with_any_kaggle_labels": 1180,
+  "slack_drift_abs_gt_30_share": 0.001348421071812533,
+  "G1_pass": true
+}
