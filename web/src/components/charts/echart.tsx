@@ -2,13 +2,13 @@
 /** Tree-shaken ECharts v6 wrapper: resizes, disposes, respects reduced motion (frontend-studio recipe 5). */
 import { useEffect, useRef } from "react";
 import * as echarts from "echarts/core";
-import { LineChart, BarChart, ScatterChart, CustomChart } from "echarts/charts";
+import { LineChart, BarChart, ScatterChart, CustomChart, GaugeChart } from "echarts/charts";
 import { GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, MarkAreaComponent, MarkPointComponent, DatasetComponent } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 import type { EChartsCoreOption } from "echarts/core";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
-echarts.use([LineChart, BarChart, ScatterChart, CustomChart, GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, MarkAreaComponent, MarkPointComponent, DatasetComponent, CanvasRenderer]);
+echarts.use([GaugeChart, LineChart, BarChart, ScatterChart, CustomChart, GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, MarkAreaComponent, MarkPointComponent, DatasetComponent, CanvasRenderer]);
 
 export const CHART = {
   text: "#545B63",
@@ -21,6 +21,13 @@ export const CHART = {
   medium: "#8E6420",
   font: "var(--font-inter), Inter, sans-serif",
 };
+
+/** Canvas can't read CSS variables, so resolve the next/font family names at runtime. */
+export function cssFont(varName: string, fallback = "sans-serif"): string {
+  if (typeof window === "undefined") return fallback;
+  const v = getComputedStyle(document.body).getPropertyValue(varName).trim();
+  return v ? `${v}, ${fallback}` : fallback;
+}
 
 export const baseAxis = {
   axisLine: { lineStyle: { color: CHART.line } },
@@ -49,7 +56,7 @@ export function EChart({ option, className = "h-72 w-full", ariaLabel, notMerge 
 
   useEffect(() => {
     chart.current?.setOption(
-      { backgroundColor: "transparent", textStyle: { fontFamily: CHART.font, color: CHART.text }, animation: !reduced, animationDuration: 300, ...option },
+      { backgroundColor: "transparent", textStyle: { fontFamily: cssFont("--font-inter"), color: CHART.text }, animation: !reduced, animationDuration: 300, ...option },
       { notMerge },
     );
   }, [option, reduced, notMerge]);

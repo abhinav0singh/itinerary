@@ -52,6 +52,49 @@ export function CorridorMap({
     };
   }, [legKey, reduced, animateRoute]);
 
+  useEffect(() => {
+    const svgEl = ref.current;
+    if (!svgEl || reduced) return;
+    const route = svgEl.querySelector<SVGPathElement>('[data-leg="leg1"]');
+    const train = svgEl.querySelector<SVGGElement>("[data-map-train]");
+    const anims: { revert: () => unknown }[] = [];
+    if (route && train) {
+      const len = route.getTotalLength();
+      const st = { p: 0 };
+      train.setAttribute("opacity", "1");
+      anims.push(
+        animate(st, {
+          p: [0, 1],
+          duration: 9000,
+          delay: 1200,
+          ease: "inOutSine",
+          loop: true,
+          onUpdate: () => {
+            const a = route.getPointAtLength(st.p * len);
+            const b = route.getPointAtLength(Math.min(len, st.p * len + 2));
+            const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+            train.setAttribute("transform", `translate(${a.x} ${a.y}) rotate(${ang})`);
+          },
+        }),
+      );
+    }
+    svgEl.querySelectorAll<SVGGElement>("[data-cloud]").forEach((c, i) => {
+      const base = c.getAttribute("transform") ?? "";
+      const st = { x: 0 };
+      anims.push(
+        animate(st, {
+          x: [-18, 18],
+          duration: 7000 + i * 1300,
+          ease: "inOutSine",
+          alternate: true,
+          loop: true,
+          onUpdate: () => c.setAttribute("transform", `${base} translate(${st.x} 0)`),
+        }),
+      );
+    });
+    return () => anims.forEach((a) => a.revert());
+  }, [legKey, reduced]);
+
   const labelled = new Set([...CORRIDOR_LINE.filter((c) => stations.find((s) => s.code === c)?.change_station), "NDLS", "PNBE", ...legs.flatMap((l) => [l.codes[0], l.codes[l.codes.length - 1]])]);
 
   return (
@@ -72,35 +115,39 @@ export function CorridorMap({
           <stop offset="0" stopColor="#8A97A8" stopOpacity="0.12" />
           <stop offset="1" stopColor="#8A97A8" stopOpacity="0" />
         </radialGradient>
+        <filter id="map-fog" x="-50%" y="-100%" width="200%" height="300%">
+          <feGaussianBlur stdDeviation="14" />
+        </filter>
       </defs>
-      <rect width={W} height={H} fill="url(#grid)" />
-      {/* Latitude references */}
-      {[26, 27, 28].map((lat) => {
-        const y = project(lat, 77).y;
-        return (
-          <g key={lat}>
-            <line x1="0" x2={W} y1={y} y2={y} stroke="#D9D0BC" strokeDasharray="2 6" />
-            <text x="8" y={y - 6} fill="#545B63" fillOpacity="0.5" fontSize="13">
-              {lat}°N
-            </text>
-          </g>
-        );
-      })}
       {/* Base network */}
-      <path d={path(CORRIDOR_LINE)} fill="none" stroke="#BDB4A0" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />
-      <path d={path(LUCKNOW_SPUR)} fill="none" stroke="#BDB4A0" strokeWidth="3" strokeDasharray="1 0" strokeLinejoin="round" />
+      <path d={path(CORRIDOR_LINE)} fill="none" stroke="#D9D0BC" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+      <path d={path(LUCKNOW_SPUR)} fill="none" stroke="#D9D0BC" strokeWidth="2.5" strokeDasharray="1 0" strokeLinejoin="round" />
 
       {/* Fog proxy only where the API names a point */}
       {fogAt?.map((f) => {
         const p = pos(f.code);
         if (!p) return null;
-        return <circle key={f.code} cx={p.x} cy={p.y} r={f.band === "high" ? 110 : f.band === "medium" ? 80 : 55} fill={`url(#fog-${f.band})`} />;
+        const k = f.band === "high" ? 1.5 : f.band === "medium" ? 1.1 : 0.75;
+        const o = f.band === "high" ? 0.6 : f.band === "medium" ? 0.42 : 0.26;
+        return (
+          <g key={f.code} data-cloud transform={`translate(${p.x} ${p.y})`} filter="url(#map-fog)" fill="#8A97A8" opacity={o}>
+            <ellipse cx={-30 * k} cy={-6 * k} rx={70 * k} ry={22 * k} />
+            <ellipse cx={34 * k} cy={4 * k} rx={64 * k} ry={20 * k} />
+            <ellipse cx={0} cy={18 * k} rx={90 * k} ry={18 * k} />
+          </g>
+        );
       })}
 
       {/* Selected legs */}
+      {legs.map((l, i) =>
+        l.tone === "alt" ? null : (
+          <path key={`s${i}`} d={path(l.codes)} fill="none" stroke="#BDB4A0" strokeWidth="16" strokeDasharray="2.5 6" strokeLinejoin="round" />
+        ),
+      )}
       {legs.map((l, i) => (
         <path
           key={i}
+          data-leg={l.tone}
           className="route-draw"
           d={path(l.codes)}
           fill="none"
@@ -111,6 +158,15 @@ export function CorridorMap({
           strokeLinejoin="round"
         />
       ))}
+
+      {/* Your first train, running along leg 1 (decorative). */}
+      {legs.some((l) => l.tone === "leg1") && (
+        <g data-map-train opacity="0">
+          <rect x="-22" y="-7" width="44" height="14" rx="4" fill="#A9402B" stroke="#F3EEE2" strokeWidth="2" />
+          <rect x="6" y="-4" width="10" height="8" rx="1.5" fill="#F6EFDC" />
+          <rect x="-16" y="-1.5" width="18" height="3" fill="#F6EFDC" opacity="0.8" />
+        </g>
+      )}
 
       {/* Stations */}
       {stations.map((s) => {
