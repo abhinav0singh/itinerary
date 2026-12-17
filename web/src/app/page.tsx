@@ -8,6 +8,7 @@ import { ScrollTrain } from "@/components/landing/scroll-train";
 import { cn } from "@/lib/utils";
 import { FogScene, WaveScene } from "@/components/landing/scenes";
 import { FogParticles } from "@/components/landing/fog-particles";
+import { RevealOnScroll } from "@/components/motion/reveal";
 
 const BENEFITS = [
   { icon: Radar, h: "Will it hold?", t: "A clear answer for your change." },
@@ -21,6 +22,7 @@ export default function Home() {
   return (
     <div id="landing" className="relative min-h-dvh overflow-x-clip">
       <FogParticles />
+      <RevealOnScroll />
       <ScrollTrain rootId="landing" />
       <div className="relative z-[1]">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 md:px-8">
@@ -58,9 +60,9 @@ export default function Home() {
         </section>
 
         {/* Benefits row, as on every railway site: icon, one bold line, one plain line. */}
-        <section className="mx-auto grid max-w-6xl gap-6 px-5 py-14 sm:grid-cols-2 md:grid-cols-4 md:px-8" aria-label="What you get" data-fog>
+        <section className="mx-auto grid max-w-6xl gap-6 px-5 py-14 sm:grid-cols-2 md:grid-cols-4 md:px-8" aria-label="What you get" data-fog data-reveal-group>
           {BENEFITS.map(({ icon: Icon, h, t }) => (
-            <div key={h} className="flex gap-3">
+            <div key={h} data-reveal className="flex gap-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-signal/10 text-signal">
                 <Icon className="size-5" aria-hidden />
               </span>
@@ -75,8 +77,8 @@ export default function Home() {
         {/* How it works: the one idea, shown not told. */}
         <div data-cross aria-hidden />
         <section className="border-y border-line bg-graphite" aria-labelledby="how-h" data-station="Kanpur|कानपुर">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:items-center md:px-8 md:py-24">
-            <div>
+          <div data-reveal-group className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:items-center md:px-8 md:py-24">
+            <div data-reveal>
               <h2 id="how-h" className="font-serif text-4xl leading-tight md:text-5xl">
                 Fog eats your
                 <br />
@@ -84,17 +86,19 @@ export default function Home() {
               </h2>
               <p className="mt-4 max-w-sm text-steel">We watch the first train and the fog, and tell you early if the change is slipping away.</p>
             </div>
-            <ConnectionDemo />
+            <div data-reveal>
+              <ConnectionDemo />
+            </div>
           </div>
         </section>
         <div data-cross aria-hidden />
 
         {/* Replay: try it on a real past night. */}
-        <section className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-2 md:items-center md:px-8 md:py-24" aria-labelledby="replay-h" data-station="Varanasi|वाराणसी" data-fog>
-          <div className="overflow-hidden rounded-xl">
+        <section className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-2 md:items-center md:px-8 md:py-24" aria-labelledby="replay-h" data-station="Varanasi|वाराणसी" data-fog data-reveal-group>
+          <div data-reveal className="overflow-hidden rounded-xl">
             <WaveScene className="h-auto w-full" />
           </div>
-          <div>
+          <div data-reveal>
             <h2 id="replay-h" className="font-serif text-4xl leading-tight md:text-5xl">Relive a fog night from last winter.</h2>
             <p className="mt-4 max-w-md text-steel">Play back a real journey minute by minute and see when Fog Mode would have warned you.</p>
             <Link href="/replay" className={cn(buttonVariants({ size: "lg" }), "mt-8")}>
