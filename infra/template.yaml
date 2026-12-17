@@ -580,3 +580,5 @@ Outputs:
     Value: !Ref TimetableTable
   LedgerTableName:
     Value: !Ref LedgerTable
+  ForecastIngestFunctionName:
+    Value: !Ref ForecastIngestFunction

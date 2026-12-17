@@ -32,22 +32,35 @@ pip install -r requirements-dev.txt
 pytest            # unit + moto integration + contract tests
 ```
 
-## Deploy (after the AWS account is ready)
-1. One-time secrets (never in a file):
-   ```
-   aws ssm put-parameter --region ap-south-1 --type SecureString --name /fog-mode/railradar/api-key --value '<key>'
-   aws ssm put-parameter --region ap-south-1 --type SecureString --name /fog-mode/app-secret --value "$(openssl rand -hex 32)"
-   ```
-2. Bedrock: in the console, enable model access for Anthropic Claude Haiku 4.5 (ap-south-1).
-3. Docker must be running (SAM builds the serving image). `make -C infra deploy PARAMS="OpsEmail=<you> WebBaseUrl=<amplify url> RailRadarPlan=free"`
-   (add `ReservedConcurrency=5` only if the account's concurrency quota is above 50).
-4. Upload the model: `aws s3 cp models/baseline-v1/ s3://<DataBucketName>/models/baseline-v1/ --recursive`
-   (manifest.json + baseline.json, format in `services/common/fogcommon/engine.py`).
-5. Load the timetable: `python tools/load_timetable.py timetable.json --table <TimetableTableName> --ledger <LedgerTableName>`.
-6. Upload replays: `aws s3 sync replays/ s3://<DataBucketName>/replays/`.
-7. Confirm the OpsEmail SNS subscription; check `GET <ApiUrl>/v1/health`.
-8. A8 alert demo: subscribe, click the SNS confirmation link, wait one tick (or invoke the poller), then
-   `aws lambda invoke --function-name fog-mode-poller-demo --payload '{"replay_drive":{"sub_id":"<id>","replay_id":"<dev replay>","scenario":"base"}}' out.json`.
+## Local check against the frontend
+```
+python tools/mock_api.py --port 3001                       # synthetic 9xxxx trains, real handlers on moto
+python tools/mock_api.py --port 3001 --real <models dir>   # real fare-v1 + timetable + engine replays
+cd web && NEXT_PUBLIC_API_BASE_URL=http://localhost:3001 npx tsx scripts/smoke-api.ts
+```
+`scripts/smoke-api.ts` drives the frontend's own API client (zod contracts) through every route.
+With `--real`, use a journey that runs within 7 days, for example
+`SMOKE_DATE=<next Tue/Thu> SMOKE_FROM=PRYJ SMOKE_CHANGE=BSB SMOKE_TO=CNB SMOKE_LEG1=11061 SMOKE_LEG2=20413`.
 
-The FARE code (fare/serving.py and its modules) and data/corridor.yaml must be in the repo before the image is built.
-Switching to FARE after the freeze: upload `models/fare-v1/` and redeploy with `ModelVersion=fare-v1`.
+## Deploy
+Before you start:
+- Bedrock: enable model access for Anthropic Claude Haiku 4.5 in ap-south-1 (console, Bedrock, Model access).
+  Without it, explanations fall back to the deterministic template.
+- Docker running, SAM CLI, AWS credentials for ap-south-1.
+
+Then run one command (all inputs come from the environment; the key is stored in SSM, never in a file):
+```
+OPS_EMAIL=<alarm email> WEB_BASE_URL=<amplify url> RAILRADAR_API_KEY=<key> \
+MODELS_DIR=<dir with baseline-v1/ and fare-v1/> ./infra/deploy.sh
+```
+It stores the RailRadar key and creates the app secret in SSM, builds and deploys the stack, uploads the
+models, loads the timetable and the engine's replays, runs a first forecast ingest and poller tick, and
+smoke-tests every route with the frontend's client. Re-run with `SKIP_BUILD=1` to reseed only.
+Without local Docker, `infra/buildspec.yml` runs the same script in AWS CodeBuild (ARM, privileged).
+
+After the deploy:
+1. Confirm the OpsEmail SNS subscription (alarms and budget).
+2. Set `NEXT_PUBLIC_API_BASE_URL=<ApiUrl>` in Amplify and redeploy the frontend; then redeploy the
+   backend with `CORS_ORIGIN=<amplify url>`.
+3. A8 alert demo: subscribe, click the SNS confirmation link, then
+   `aws lambda invoke --function-name fog-mode-poller-demo --payload '{"replay_drive":{"sub_id":"<id>","replay_id":"<dev replay>","scenario":"base"}}' out.json`.

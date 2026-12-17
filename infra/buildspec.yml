@@ -1,0 +1,17 @@
+# AWS CodeBuild: deploy from the public GitHub repo without a local Docker.
+# Project settings: ARM_CONTAINER, image aws/codebuild/amazonlinux2-aarch64-standard:3.0,
+# privileged mode on (Docker), service role allowed to deploy the stack.
+# Environment variables: OPS_EMAIL, WEB_BASE_URL, CORS_ORIGIN, MODEL_VERSION (plain);
+# the RailRadar key goes into SSM separately and is never passed here.
+version: 0.2
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+      nodejs: 20
+    commands:
+      - pip install --quiet aws-sam-cli cfn-lint boto3
+      - cd web && npm ci --no-audit --no-fund && cd ..
+  build:
+    commands:
+      - ./infra/deploy.sh
