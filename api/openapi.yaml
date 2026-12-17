@@ -1,0 +1,603 @@
+openapi: 3.1.0
+info:
+  title: Fog Mode API (FARE)
+  version: 1.0.0
+  description: |
+    Connection-risk API for two-train winter journeys on the Delhi–Patna corridor.
+
+    Rules every response follows (V4 + V4.1):
+    * Every risk result states its `evidence_level` (`probability` > `band` > `facts`),
+      the `model_version`, and the age of every input it used, with the age definition
+      (`age_basis`) per A5.
+    * `miss_probability` is null unless `evidence_level` is `probability`;
+      `risk_band` is null when the level is `facts`.
+    * All timestamps are ISO 8601 with an explicit offset. The API returns IST
+      (`+05:30`) for display fields; stored times are UTC.
+    * No passenger request calls an external service; ages tell you how old the cache is.
+    * Errors use the `Error` schema. Throttle: 5 req/s, burst 10 (HTTP 429).
+servers:
+  - url: https://{apiId}.execute-api.ap-south-1.amazonaws.com/demo
+    variables:
+      apiId:
+        default: REPLACE_ME
+  - url: http://localhost:3001
+    description: Local mock (`python -m services.mock_api`) for frontend development
+
+paths:
+  /v1/journeys/risk:
+    post:
+      operationId: getJourneyRisk
+      summary: Risk for a two-leg journey (R1–R4, R7)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/JourneyRequest' }
+            example:
+              date: '2026-12-18'
+              from: NDLS
+              change: CNB
+              to: BSB
+              leg1_train: '12302'
+              leg2_train: '15017'
+      responses:
+        '200':
+          description: Risk result on the evidence ladder
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RiskResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /v1/journeys/explain:
+    post:
+      operationId: explainJourneyRisk
+      summary: Plain-language explanation in English or Hindi (R8, Bedrock with deterministic fallback)
+      description: |
+        Recomputes the risk server-side (the client cannot inject fields) and rewords only the
+        response fields. If Bedrock is unavailable or its answer fails the number check, a
+        deterministic template is returned and `source` is `template`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/JourneyRequest'
+                - type: object
+                  properties:
+                    lang: { type: string, enum: [en, hi], default: en }
+      responses:
+        '200':
+          description: Explanation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Explanation' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /v1/subscriptions:
+    post:
+      operationId: subscribe
+      summary: Subscribe an email to a journey's alerts (R5, A6)
+      description: |
+        Creates one SNS topic for this subscription and subscribes the email. SNS sends its
+        own confirmation email; the state stays `pending` until the link is clicked. The
+        `unsubscribe_token` is returned **once**; the UI must show/store it (it is also in
+        every alert email's unsubscribe link). Delivery is at-least-once: duplicates are
+        rare and recognisable by the alert id printed in each email.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SubscribeRequest' }
+      responses:
+        '201':
+          description: Subscription created, awaiting confirmation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SubscribeResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /v1/subscriptions/{sub_id}:
+    parameters:
+      - name: sub_id
+        in: path
+        required: true
+        schema: { type: string, pattern: '^sub_[a-z0-9]{12,40}$' }
+      - name: X-Subscription-Token
+        in: header
+        required: true
+        schema: { type: string, minLength: 20, maxLength: 128 }
+    get:
+      operationId: getSubscription
+      summary: Subscription status (for My Journeys)
+      responses:
+        '200':
+          description: Status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SubscriptionStatus' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      operationId: unsubscribe
+      summary: Unsubscribe (deletes the SNS topic and closes the record)
+      responses:
+        '200':
+          description: Closed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SubscriptionStatus' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/replays:
+    get:
+      operationId: listReplays
+      summary: Pre-declared historical replays available (R6)
+      responses:
+        '200':
+          description: Replay index
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReplayIndex' }
+
+  /v1/replays/{replay_id}:
+    get:
+      operationId: getReplay
+      summary: Replay frame at time t, or the whole replay when t is omitted
+      parameters:
+        - name: replay_id
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[A-Za-z0-9_-]{1,80}$' }
+        - name: t
+          in: query
+          required: false
+          description: Simulated wall-clock time (ISO 8601 with offset). The latest frame at or before t is returned.
+          schema: { type: string, format: date-time }
+        - name: scenario
+          in: query
+          required: false
+          schema: { type: string, enum: [base, slow, patchy, degraded], default: base }
+      responses:
+        '200':
+          description: Replay (banner text is mandatory in the UI)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReplayResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/corridor:
+    get:
+      operationId: getCorridor
+      summary: Stations and trains the planner may offer (from the verified timetable)
+      responses:
+        '200':
+          description: Corridor
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Corridor' }
+
+  /v1/health:
+    get:
+      operationId: getHealth
+      summary: Feed ages and model version (freshness banner)
+      responses:
+        '200':
+          description: Health (status may be degraded; the endpoint itself answers 200)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+
+components:
+  responses:
+    BadRequest:
+      description: Malformed request
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Unprocessable:
+      description: Well-formed but not a valid journey (unknown station, train not stopping, date outside 7 days, cancelled run…)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Forbidden:
+      description: Token missing or wrong
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    NotFound:
+      description: Not found
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Throttled:
+      description: Rate limit (5 req/s, burst 10)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Unavailable:
+      description: Model file missing or invalid. Never a guessed value.
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+  schemas:
+    StationCode:
+      type: string
+      pattern: '^[A-Z]{1,5}$'
+    TrainNumber:
+      type: string
+      pattern: '^[0-9]{5}$'
+    IsoTime:
+      type: string
+      format: date-time
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?([+-]\d{2}:\d{2}|Z)$'
+    NullableIsoTime:
+      oneOf:
+        - { $ref: '#/components/schemas/IsoTime' }
+        - { type: 'null' }
+    Band:
+      type: string
+      enum: [low, medium, high]
+    AgeBasis:
+      type: string
+      enum: [since_report, since_received, since_issued, since_fetched, unknown]
+
+    Error:
+      type: object
+      required: [error]
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              enum: [bad_request, invalid_station, invalid_train, invalid_date, not_running,
+                     cancelled, no_connection, forbidden, not_found, throttled,
+                     model_unavailable, internal]
+            message: { type: string }
+            details: { type: object }
+
+    JourneyRequest:
+      type: object
+      required: [date, from, change, to, leg1_train, leg2_train]
+      additionalProperties: false
+      properties:
+        date:
+          type: string
+          format: date
+          description: Boarding date of leg 1 at `from`, IST. Today to today + 7 days.
+        from: { $ref: '#/components/schemas/StationCode' }
+        change:
+          allOf: [{ $ref: '#/components/schemas/StationCode' }]
+          description: Change station; same station code for both legs (A7).
+        to: { $ref: '#/components/schemas/StationCode' }
+        leg1_train: { $ref: '#/components/schemas/TrainNumber' }
+        leg2_train: { $ref: '#/components/schemas/TrainNumber' }
+        leg2_date:
+          type: string
+          format: date
+          description: Optional departure date of leg 2 from `change` (IST). Default is the first leg-2 departure after leg 1's scheduled arrival.
+        lang: { type: string, enum: [en, hi], default: en }
+
+    LiveReading:
+      type: object
+      required: [delay_min, reported_at, received_at, age_min, age_basis, fresh, last_station]
+      additionalProperties: false
+      properties:
+        delay_min: { type: [integer, 'null'] }
+        last_station: { type: [string, 'null'] }
+        reported_at: { $ref: '#/components/schemas/NullableIsoTime' }
+        received_at: { $ref: '#/components/schemas/NullableIsoTime' }
+        age_min: { type: [number, 'null'] }
+        age_basis: { $ref: '#/components/schemas/AgeBasis' }
+        fresh: { type: boolean }
+        deadline_min:
+          type: [integer, 'null']
+          description: A4 hard freshness deadline that `fresh` was judged against.
+
+    Leg:
+      type: object
+      required: [leg, train, from, to, at, event, scheduled, delay_p10, delay_p50, delay_p90,
+                 label_quality, live, timetable]
+      additionalProperties: false
+      properties:
+        leg: { type: integer, enum: [1, 2] }
+        train: { $ref: '#/components/schemas/TrainNumber' }
+        train_name: { type: [string, 'null'] }
+        start_date: { type: string, format: date, description: Run start date at the train's origin }
+        from: { $ref: '#/components/schemas/StationCode' }
+        to: { $ref: '#/components/schemas/StationCode' }
+        at: { $ref: '#/components/schemas/StationCode' }
+        event: { type: string, enum: [arrival, departure] }
+        scheduled: { $ref: '#/components/schemas/IsoTime' }
+        delay_p10: { type: [number, 'null'] }
+        delay_p50: { type: [number, 'null'] }
+        delay_p90: { type: [number, 'null'] }
+        label_quality: { type: string, enum: [exact, approximate, insufficient] }
+        run_status:
+          type: string
+          enum: [scheduled, running, cancelled, diverted, unknown]
+          description: From RailRadar exceptions/status for this run; 'unknown' when no same-day reading exists (cancellation status unknown).
+        live: { $ref: '#/components/schemas/LiveReading' }
+        timetable:
+          type: object
+          required: [version, verified, latest_observed_run]
+          additionalProperties: false
+          properties:
+            version: { type: string }
+            verified: { type: boolean }
+            latest_observed_run: { type: [string, 'null'], format: date }
+
+    FogRisk:
+      type: object
+      description: A proxy (estimated chance that visibility drops below 1 km overnight). Never a visibility forecast.
+      required: [band, kind, forecast_fetched_at, forecast_issued_at, age_min, age_basis, freshness, driver]
+      additionalProperties: false
+      properties:
+        band: { $ref: '#/components/schemas/Band' }
+        kind: { type: string, const: proxy }
+        forecast_fetched_at: { $ref: '#/components/schemas/NullableIsoTime' }
+        forecast_issued_at: { $ref: '#/components/schemas/NullableIsoTime' }
+        age_min: { type: [number, 'null'] }
+        age_basis: { $ref: '#/components/schemas/AgeBasis' }
+        freshness: { type: string, enum: [fresh, aging] }
+        driver: { type: [string, 'null'], description: 'Station and night driving the risk, e.g. "Lucknow, night of 18 Dec"' }
+
+    Alternative:
+      type: object
+      required: [leg2_train, depart, arrive, slack_min, risk_band, seat_availability_checked]
+      additionalProperties: false
+      properties:
+        leg2_train: { $ref: '#/components/schemas/TrainNumber' }
+        train_name: { type: [string, 'null'] }
+        depart: { $ref: '#/components/schemas/IsoTime' }
+        arrive: { $ref: '#/components/schemas/IsoTime' }
+        slack_min: { type: integer }
+        risk_band:
+          oneOf: [{ $ref: '#/components/schemas/Band' }, { type: 'null' }]
+        miss_probability: { type: [number, 'null'], minimum: 0, maximum: 1 }
+        seat_availability_checked: { type: boolean, const: false }
+
+    RiskResponse:
+      type: object
+      required: [journey_id, predicted_at, horizon, evidence_level, evidence_reason,
+                 miss_probability, risk_band, scheduled_slack_min, legs, fog_risk,
+                 alternatives, warnings, model_version, timetable_version]
+      additionalProperties: false
+      properties:
+        journey_id: { type: string, pattern: '^j_[a-f0-9]{12}$' }
+        predicted_at: { $ref: '#/components/schemas/IsoTime' }
+        horizon:
+          type: string
+          enum: [H0, H1, H3]
+          description: H0 same day (live state may be used), H1 1–2 days, H3 3+ days.
+        evidence_level: { type: string, enum: [probability, band, facts] }
+        evidence_reason:
+          type: string
+          description: Why this level (e.g. "calibration_passed", "calibration_failed_bands_only", "approximate_label", "timetable_unverified", "live_stale").
+        miss_probability: { type: [number, 'null'], minimum: 0, maximum: 1 }
+        risk_band:
+          oneOf: [{ $ref: '#/components/schemas/Band' }, { type: 'null' }]
+        scheduled_slack_min: { type: integer }
+        min_connection_min: { type: integer, const: 30 }
+        legs:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items: { $ref: '#/components/schemas/Leg' }
+        fog_risk:
+          oneOf: [{ $ref: '#/components/schemas/FogRisk' }, { type: 'null' }]
+          description: null when hidden (G3 failed) or the forecast is stale/missing (see warnings).
+        alternatives:
+          type: array
+          items: { $ref: '#/components/schemas/Alternative' }
+        warnings:
+          type: array
+          items:
+            type: string
+            enum: [cancellation_not_modelled, approximate_departure_label, no_history_for_pair,
+                   live_data_unavailable, live_data_stale, weather_unavailable, forecast_aging,
+                   timetable_unverified, cancellation_status_unknown, baseline_engine,
+                   departure_assumed_equal_arrival_delay, train_cancelled]
+        model_version: { type: string }
+        timetable_version: { type: string }
+        refresh_requested:
+          type: boolean
+          description: True when a background live refresh was queued (same-day only); re-query in ~30 s.
+
+    Explanation:
+      type: object
+      required: [journey_id, lang, text, source, model_version, evidence_level]
+      additionalProperties: false
+      properties:
+        journey_id: { type: string }
+        lang: { type: string, enum: [en, hi] }
+        text: { type: string, maxLength: 1200 }
+        source: { type: string, enum: [bedrock, template] }
+        bedrock_model: { type: [string, 'null'] }
+        model_version: { type: string }
+        evidence_level: { type: string, enum: [probability, band, facts] }
+
+    SubscribeRequest:
+      type: object
+      required: [journey, email]
+      additionalProperties: false
+      properties:
+        journey: { $ref: '#/components/schemas/JourneyRequest' }
+        email: { type: string, format: email, maxLength: 254 }
+        lang: { type: string, enum: [en, hi], default: en }
+
+    SubscribeResponse:
+      type: object
+      required: [sub_id, journey_id, state, unsubscribe_token, expires_at, message]
+      additionalProperties: false
+      properties:
+        sub_id: { type: string }
+        journey_id: { type: string }
+        state: { type: string, const: pending }
+        unsubscribe_token: { type: string, description: Shown once. Store it client-side. }
+        expires_at: { $ref: '#/components/schemas/IsoTime' }
+        message: { type: string }
+
+    SubscriptionStatus:
+      type: object
+      required: [sub_id, journey_id, state, alerts_sent, last_alert_at, expires_at]
+      additionalProperties: false
+      properties:
+        sub_id: { type: string }
+        journey_id: { type: string }
+        state: { type: string, enum: [pending, watching, elevated, alerted, cleared, closed, expired] }
+        closed_reason: { type: [string, 'null'] }
+        alerts_sent: { type: integer }
+        last_alert_at: { $ref: '#/components/schemas/NullableIsoTime' }
+        last_p: { type: [number, 'null'] }
+        last_band:
+          oneOf: [{ $ref: '#/components/schemas/Band' }, { type: 'null' }]
+        expires_at: { $ref: '#/components/schemas/IsoTime' }
+        alerts:
+          type: array
+          description: Emails sent for this subscription, oldest first (alert, re-alert, all-clear).
+          items:
+            type: object
+            required: [alert_id, at, transition, kind]
+            properties:
+              alert_id: { type: string }
+              at: { $ref: '#/components/schemas/IsoTime' }
+              transition: { type: string }
+              kind: { type: string, enum: [alert, all_clear] }
+              evidence_key: { type: [string, 'null'] }
+              p: { type: [number, 'null'] }
+              band:
+                oneOf: [{ $ref: '#/components/schemas/Band' }, { type: 'null' }]
+
+    ReplayIndex:
+      type: object
+      required: [replays]
+      properties:
+        replays:
+          type: array
+          items:
+            type: object
+            required: [replay_id, title, window, scenarios]
+            properties:
+              replay_id: { type: string }
+              title: { type: string }
+              window: { type: string, enum: [test, holdout_dec2026, development] }
+              outcome: { type: [string, 'null'], enum: [missed, connected, null] }
+              scenarios: { type: array, items: { type: string } }
+              chosen_at: { type: [string, 'null'] }
+
+    ReplayResponse:
+      type: object
+      description: Produced by the replay engine (S3 replays/). The API passes frames through unchanged apart from selecting t.
+      required: [replay_id, banner, scenario, seed, frames]
+      properties:
+        replay_id: { type: string }
+        banner: { type: string, const: 'Historical replay: simulated feed, not live data' }
+        scenario: { type: string }
+        seed: { type: integer }
+        journey: { type: object }
+        frames:
+          type: array
+          items: { type: object, required: [t], properties: { t: { $ref: '#/components/schemas/IsoTime' } } }
+
+    Corridor:
+      type: object
+      required: [stations, change_stations, trains, timetable_version]
+      additionalProperties: false
+      properties:
+        timetable_version: { type: string }
+        stations:
+          type: array
+          items:
+            type: object
+            required: [code, name]
+            properties:
+              code: { $ref: '#/components/schemas/StationCode' }
+              name: { type: string }
+              name_hi: { type: [string, 'null'] }
+              lat: { type: [number, 'null'] }
+              lon: { type: [number, 'null'] }
+        change_stations: { type: array, items: { $ref: '#/components/schemas/StationCode' } }
+        trains:
+          type: array
+          items:
+            type: object
+            required: [number, name, verified, stops]
+            properties:
+              number: { $ref: '#/components/schemas/TrainNumber' }
+              name: { type: string }
+              verified: { type: boolean }
+              running_days: { type: array, items: { type: string, enum: [mon, tue, wed, thu, fri, sat, sun] } }
+              stops: { type: array, items: { $ref: '#/components/schemas/StationCode' } }
+              origin: { $ref: '#/components/schemas/StationCode' }
+              times:
+                type: array
+                description: Scheduled times (IST, HH:MM) per corridor stop in seq order; day_offset counts days from the run's start date.
+                items:
+                  type: object
+                  required: [station, arr, dep, day_offset]
+                  properties:
+                    station: { $ref: '#/components/schemas/StationCode' }
+                    seq: { type: integer }
+                    arr: { type: [string, 'null'], pattern: '^\d{2}:\d{2}$' }
+                    dep: { type: [string, 'null'], pattern: '^\d{2}:\d{2}$' }
+                    day_offset: { type: integer, minimum: 0 }
+
+    Health:
+      type: object
+      required: [status, now, model_version, model_loaded, deploy_commit, feeds]
+      additionalProperties: false
+      properties:
+        status: { type: string, enum: [ok, degraded, down] }
+        now: { $ref: '#/components/schemas/IsoTime' }
+        model_version: { type: string }
+        model_loaded: { type: boolean }
+        evidence_cap: { type: string, enum: [probability, band, facts], description: Highest evidence level the gates allow }
+        deploy_commit: { type: string }
+        feeds:
+          type: object
+          required: [railradar, forecast, timetable]
+          additionalProperties: false
+          properties:
+            railradar:
+              type: object
+              required: [status, last_success_at, age_min, quota]
+              additionalProperties: false
+              properties:
+                status: { type: string, enum: [ok, stale, unavailable, not_configured] }
+                last_success_at: { $ref: '#/components/schemas/NullableIsoTime' }
+                age_min: { type: [number, 'null'] }
+                consecutive_failures: { type: integer }
+                quota:
+                  type: object
+                  required: [date, used_scheduled, limit_scheduled, used_ondemand, limit_ondemand]
+                  properties:
+                    date: { type: string, format: date }
+                    used_scheduled: { type: integer }
+                    limit_scheduled: { type: integer }
+                    used_ondemand: { type: integer }
+                    limit_ondemand: { type: integer }
+                    month_used: { type: integer }
+                    month_limit: { type: integer }
+            forecast:
+              type: object
+              required: [status, last_complete_refresh_at, age_min, age_basis, freshness, points]
+              additionalProperties: false
+              properties:
+                status: { type: string, enum: [ok, partial, stale, unavailable] }
+                last_complete_refresh_at: { $ref: '#/components/schemas/NullableIsoTime' }
+                age_min: { type: [number, 'null'] }
+                age_basis: { $ref: '#/components/schemas/AgeBasis' }
+                freshness: { type: string, enum: [fresh, aging, stale] }
+                points: { type: integer }
+                content_hash: { type: [string, 'null'] }
+            timetable:
+              type: object
+              required: [version, loaded_at]
+              additionalProperties: false
+              properties:
+                version: { type: [string, 'null'] }
+                loaded_at: { $ref: '#/components/schemas/NullableIsoTime' }
