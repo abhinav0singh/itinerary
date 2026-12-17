@@ -1,0 +1,582 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Fog Mode / FARE backend (ap-south-1). API Gateway + Lambda serve risk from stored models
+  and DynamoDB caches; two EventBridge schedules keep the caches fresh (15-min poller,
+  3-hour forecast ingest); one SNS topic per email subscription; Bedrock rewords answers;
+  CloudWatch alarms, a dashboard and AWS Budgets watch it all.
+
+Parameters:
+  Stage:
+    Type: String
+    Default: demo
+  ModelVersion:
+    Type: String
+    Default: baseline-v1
+    Description: Pinned model version (s3://<bucket>/models/<version>/manifest.json)
+  DeployCommit:
+    Type: String
+    Default: dev
+  RailRadarPlan:
+    Type: String
+    AllowedValues: [free, developer]
+    Default: free
+  RailRadarMonthlyLimit:
+    Type: Number
+    Default: 500
+  RailRadarDailyLimit:
+    Type: Number
+    Default: 0
+    Description: Developer plan daily cap (0 = derive from the monthly limit)
+  RailRadarParam:
+    Type: String
+    Default: /fog-mode/railradar/api-key
+    Description: SSM SecureString holding the RailRadar key (create it by hand; never in the repo)
+  AppSecretParam:
+    Type: String
+    Default: /fog-mode/app-secret
+    Description: SSM SecureString used to hash emails and sign unsubscribe tokens
+  WebBaseUrl:
+    Type: String
+    Default: http://localhost:3000
+    Description: Amplify URL of the UI (unsubscribe links point here)
+  CorsOrigin:
+    Type: String
+    Default: '*'
+  OpsEmail:
+    Type: String
+    Default: ''
+    Description: Email for CloudWatch alarms and AWS Budgets (empty = no notifications)
+  BedrockModelId:
+    Type: String
+    Default: global.anthropic.claude-haiku-4-5-20251001-v1:0
+    Description: Bedrock inference profile for explanations (empty disables Bedrock; template fallback serves)
+  AlertsEnabled:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'true'
+  ReservedConcurrency:
+    Type: Number
+    Default: 0
+    Description: Reserved concurrency per function (spec says 5; 0 = unreserved, for new accounts with a low concurrency quota)
+  TopicPrefix:
+    Type: String
+    Default: fog-
+
+Conditions:
+  HasOpsEmail: !Not [!Equals [!Ref OpsEmail, '']]
+  HasReserved: !Not [!Equals [!Ref ReservedConcurrency, 0]]
+
+Globals:
+  Function:
+    Architectures: [arm64]
+    Timeout: 15
+    MemorySize: 512
+    Tracing: Active
+    ReservedConcurrentExecutions: !If [HasReserved, !Ref ReservedConcurrency, !Ref AWS::NoValue]
+    LoggingConfig:
+      LogFormat: Text
+    Environment:
+      Variables:
+        TABLE_LIVE: !Ref LiveStatusTable
+        TABLE_FORECAST: !Ref ForecastCacheTable
+        TABLE_TRACKED: !Ref TrackedTrainsTable
+        TABLE_SUBS: !Ref SubscriptionsTable
+        TABLE_TIMETABLE: !Ref TimetableTable
+        TABLE_LEDGER: !Ref LedgerTable
+        BUCKET: !Ref DataBucket
+        MODEL_VERSION: !Ref ModelVersion
+        DEPLOY_COMMIT: !Ref DeployCommit
+        RAILRADAR_PARAM: !Ref RailRadarParam
+        RAILRADAR_PLAN: !Ref RailRadarPlan
+        RAILRADAR_MONTHLY_LIMIT: !Ref RailRadarMonthlyLimit
+        RAILRADAR_DAILY_LIMIT: !Ref RailRadarDailyLimit
+        EMAIL_SALT_PARAM: !Ref AppSecretParam
+        WEB_BASE_URL: !Ref WebBaseUrl
+        CORS_ORIGIN: !Ref CorsOrigin
+        TOPIC_PREFIX: !Ref TopicPrefix
+        ALERTS_ENABLED: !Ref AlertsEnabled
+    Tags:
+      app: fog-mode
+      commit: !Ref DeployCommit
+
+Resources:
+  # ------------------------------------------------------------------ storage
+  DataBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration: { Status: Enabled }
+      LifecycleConfiguration:
+        Rules:
+          - Id: raw-downloads-30d
+            Status: Enabled
+            Prefix: raw/
+            ExpirationInDays: 30
+          - Id: old-versions-30d
+            Status: Enabled
+            NoncurrentVersionExpirationInDays: 30
+      Tags: [{ Key: app, Value: fog-mode }]
+
+  LiveStatusTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: train_date, AttributeType: S }
+        - { AttributeName: received_at, AttributeType: S }
+      KeySchema:
+        - { AttributeName: train_date, KeyType: HASH }
+        - { AttributeName: received_at, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+      Tags: [{ Key: app, Value: fog-mode }]
+
+  ForecastCacheTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: point_id, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: point_id, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+      Tags: [{ Key: app, Value: fog-mode }]
+
+  TrackedTrainsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: train_date, AttributeType: S }
+      KeySchema:
+        - { AttributeName: train_date, KeyType: HASH }
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+      Tags: [{ Key: app, Value: fog-mode }]
+
+  SubscriptionsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: sub_id, AttributeType: S }
+      KeySchema:
+        - { AttributeName: sub_id, KeyType: HASH }
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+      SSESpecification: { SSEEnabled: true }
+      Tags: [{ Key: app, Value: fog-mode }]
+
+  TimetableTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: train, AttributeType: S }
+        - { AttributeName: seq, AttributeType: N }
+      KeySchema:
+        - { AttributeName: train, KeyType: HASH }
+        - { AttributeName: seq, KeyType: RANGE }
+      Tags: [{ Key: app, Value: fog-mode }]
+
+  # quota counters (A4), alert ledger (A6), feed status
+  LedgerTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+      Tags: [{ Key: app, Value: fog-mode }]
+
+  # ------------------------------------------------------------------ code
+  SharedLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: !Sub fog-mode-shared-${Stage}
+      Description: fare pure modules (alerts, evidence, ladder, polling, timesem) + fogcommon
+      ContentUri: ../.build/layer
+      CompatibleRuntimes: [python3.12]
+      CompatibleArchitectures: [arm64]
+      RetentionPolicy: Delete
+
+  Api:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: !Sub fog-mode-${Stage}
+      StageName: !Ref Stage
+      TracingEnabled: true
+      Cors:
+        AllowOrigin: !Sub "'${CorsOrigin}'"
+        AllowHeaders: "'Content-Type,X-Subscription-Token'"
+        AllowMethods: "'GET,POST,DELETE,OPTIONS'"
+      MethodSettings:
+        - ResourcePath: '/*'
+          HttpMethod: '*'
+          ThrottlingRateLimit: 5
+          ThrottlingBurstLimit: 10
+          MetricsEnabled: true
+      GatewayResponses:
+        THROTTLED:
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: !Sub "'${CorsOrigin}'"
+          ResponseTemplates:
+            application/json: '{"error":{"code":"throttled","message":"Too many requests; try again in a moment"}}'
+        DEFAULT_4XX:
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: !Sub "'${CorsOrigin}'"
+        DEFAULT_5XX:
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: !Sub "'${CorsOrigin}'"
+
+  RiskFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub fog-mode-risk-${Stage}
+      Description: FARE risk on the evidence ladder, replay frames, corridor, health
+      PackageType: Image
+      ImageConfig:
+        Command: ["app.handler"]
+      MemorySize: 1024
+      Environment:
+        Variables:
+          POLLER_FUNCTION: !Sub fog-mode-poller-${Stage}
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref LiveStatusTable }
+        - DynamoDBReadPolicy: { TableName: !Ref ForecastCacheTable }
+        - DynamoDBReadPolicy: { TableName: !Ref TimetableTable }
+        - DynamoDBReadPolicy: { TableName: !Ref LedgerTable }
+        - Statement:
+            - Effect: Allow
+              Action: [s3:GetObject]
+              Resource:
+                - !Sub '${DataBucket.Arn}/models/*'
+                - !Sub '${DataBucket.Arn}/replays/*'
+            - Effect: Allow
+              Action: [s3:ListBucket]
+              Resource: !GetAtt DataBucket.Arn
+            - Effect: Allow
+              Action: [lambda:InvokeFunction]
+              Resource: !Sub 'arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:fog-mode-poller-${Stage}'
+      Events:
+        Risk: { Type: Api, Properties: { RestApiId: !Ref Api, Path: /v1/journeys/risk, Method: post } }
+        Replays: { Type: Api, Properties: { RestApiId: !Ref Api, Path: /v1/replays, Method: get } }
+        Replay: { Type: Api, Properties: { RestApiId: !Ref Api, Path: '/v1/replays/{replay_id}', Method: get } }
+        Corridor: { Type: Api, Properties: { RestApiId: !Ref Api, Path: /v1/corridor, Method: get } }
+        Health: { Type: Api, Properties: { RestApiId: !Ref Api, Path: /v1/health, Method: get } }
+    Metadata:
+      Dockerfile: infra/Dockerfile.serving
+      DockerContext: ..
+      DockerTag: serving
+
+  ExplainFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub fog-mode-explain-${Stage}
+      Description: Plain-language explanation (Bedrock Converse) with deterministic fallback
+      PackageType: Image
+      ImageConfig:
+        Command: ["explain.handler"]
+      MemorySize: 1024
+      Timeout: 20
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          BEDROCK_REGION: !Ref AWS::Region
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref LiveStatusTable }
+        - DynamoDBReadPolicy: { TableName: !Ref ForecastCacheTable }
+        - DynamoDBReadPolicy: { TableName: !Ref TimetableTable }
+        - DynamoDBReadPolicy: { TableName: !Ref LedgerTable }
+        - Statement:
+            - Effect: Allow
+              Action: [s3:GetObject]
+              Resource: !Sub '${DataBucket.Arn}/models/*'
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+              Resource:
+                - !Sub 'arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*'
+                - 'arn:aws:bedrock:*::foundation-model/anthropic.claude-*'
+                - 'arn:aws:bedrock:::foundation-model/anthropic.claude-*'
+      Events:
+        Explain: { Type: Api, Properties: { RestApiId: !Ref Api, Path: /v1/journeys/explain, Method: post } }
+    Metadata:
+      Dockerfile: infra/Dockerfile.serving
+      DockerContext: ..
+      DockerTag: serving
+
+  SubscriptionsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub fog-mode-subscriptions-${Stage}
+      Description: Email subscriptions, one SNS topic each (A6)
+      CodeUri: ../services/subscriptions
+      Handler: app.handler
+      Runtime: python3.12
+      Layers: [!Ref SharedLayer]
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref SubscriptionsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref TrackedTrainsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref TimetableTable }
+        - Statement:
+            - Effect: Allow
+              Action: [ssm:GetParameter]
+              Resource: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${AppSecretParam}'
+            - Effect: Allow
+              Action: [sns:CreateTopic, sns:Subscribe, sns:Unsubscribe, sns:DeleteTopic, sns:TagResource, sns:ListSubscriptionsByTopic]
+              Resource: !Sub 'arn:aws:sns:${AWS::Region}:${AWS::AccountId}:${TopicPrefix}*'
+            - Effect: Allow
+              Action: [sns:Unsubscribe]
+              Resource: '*'
+      Events:
+        Create: { Type: Api, Properties: { RestApiId: !Ref Api, Path: /v1/subscriptions, Method: post } }
+        Get: { Type: Api, Properties: { RestApiId: !Ref Api, Path: '/v1/subscriptions/{sub_id}', Method: get } }
+        Delete: { Type: Api, Properties: { RestApiId: !Ref Api, Path: '/v1/subscriptions/{sub_id}', Method: delete } }
+
+  PollerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub fog-mode-poller-${Stage}
+      Description: Quota-guarded RailRadar polling, subscription reconcile, alert state machine
+      PackageType: Image
+      ImageConfig:
+        Command: ["poller_app.handler"]
+      MemorySize: 1024
+      Timeout: 180
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref LiveStatusTable }
+        - DynamoDBReadPolicy: { TableName: !Ref ForecastCacheTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref TrackedTrainsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref SubscriptionsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref TimetableTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref LedgerTable }
+        - Statement:
+            - Effect: Allow
+              Action: [ssm:GetParameter]
+              Resource:
+                - !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${RailRadarParam}'
+                - !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${AppSecretParam}'
+            - Effect: Allow
+              Action: [s3:GetObject]
+              Resource:
+                - !Sub '${DataBucket.Arn}/models/*'
+                - !Sub '${DataBucket.Arn}/replays/*'
+            - Effect: Allow
+              Action: [sns:Publish, sns:ListSubscriptionsByTopic, sns:DeleteTopic, sns:Unsubscribe]
+              Resource: !Sub 'arn:aws:sns:${AWS::Region}:${AWS::AccountId}:${TopicPrefix}*'
+            - Effect: Allow
+              Action: [sns:Unsubscribe]
+              Resource: '*'
+      Events:
+        Tick:
+          Type: Schedule
+          Properties:
+            Name: !Sub fog-mode-poll-15min-${Stage}
+            Description: '15-minute tick - reconcile, poll due trains, evaluate alerts'
+            Schedule: rate(15 minutes)
+        Maintenance:
+          Type: Schedule
+          Properties:
+            Name: !Sub fog-mode-cleanup-hourly-${Stage}
+            Description: Delete subscriptions and topics 48 h after the journey
+            Schedule: rate(1 hour)
+            Input: '{"maintenance": true}'
+    Metadata:
+      Dockerfile: infra/Dockerfile.serving
+      DockerContext: ..
+      DockerTag: serving
+
+  ForecastIngestFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub fog-mode-forecast-ingest-${Stage}
+      Description: Open-Meteo forecast for six corridor points into forecast_cache (A7)
+      CodeUri: ../services/forecast_ingest
+      Handler: app.handler
+      Runtime: python3.12
+      Layers: [!Ref SharedLayer]
+      Timeout: 90
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref ForecastCacheTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref LedgerTable }
+      Events:
+        Every3h:
+          Type: Schedule
+          Properties:
+            Name: !Sub fog-mode-forecast-3h-${Stage}
+            Description: Refresh corridor forecasts every 3 hours
+            Schedule: rate(3 hours)
+
+  # ------------------------------------------------------------------ operations
+  OpsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub fog-mode-ops-${Stage}
+      Subscription: !If
+        - HasOpsEmail
+        - [{ Endpoint: !Ref OpsEmail, Protocol: email }]
+        - !Ref AWS::NoValue
+
+  PollerFailuresAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub fog-mode-poller-failing-${Stage}
+      AlarmDescription: Poller errored on 3 ticks in a row
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{ Name: FunctionName, Value: !Ref PollerFunction }]
+      Statistic: Sum
+      Period: 900
+      EvaluationPeriods: 3
+      DatapointsToAlarm: 3
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref OpsTopic]
+
+  RailRadarFailuresAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub fog-mode-railradar-no-success-${Stage}
+      AlarmDescription: RailRadar calls made but none succeeded for 3 ticks (feed outage; FARE falls back to H1)
+      Metrics:
+        - Id: fails
+          ReturnData: false
+          MetricStat:
+            Metric: { Namespace: FogMode, MetricName: RailRadarFailure }
+            Period: 900
+            Stat: Sum
+        - Id: ok
+          ReturnData: false
+          MetricStat:
+            Metric: { Namespace: FogMode, MetricName: RailRadarSuccess }
+            Period: 900
+            Stat: Sum
+        - Id: failing
+          Expression: IF(fails > 0 AND ok == 0, 1, 0)
+          ReturnData: true
+      EvaluationPeriods: 3
+      DatapointsToAlarm: 3
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref OpsTopic]
+
+  ForecastFailuresAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub fog-mode-forecast-ingest-failing-${Stage}
+      AlarmDescription: Forecast ingest failed (or was partial) 3 runs in a row
+      Namespace: FogMode
+      MetricName: ForecastIngestFailure
+      Statistic: Sum
+      Period: 10800
+      EvaluationPeriods: 3
+      DatapointsToAlarm: 3
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref OpsTopic]
+
+  Api5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub fog-mode-api-5xx-rate-${Stage}
+      AlarmDescription: API 5xx rate above 5 % over 5 minutes
+      Metrics:
+        - Id: errors
+          ReturnData: false
+          MetricStat:
+            Metric: { Namespace: AWS/ApiGateway, MetricName: 5XXError, Dimensions: [{ Name: ApiName, Value: !Sub 'fog-mode-${Stage}' }, { Name: Stage, Value: !Ref Stage }] }
+            Period: 300
+            Stat: Sum
+        - Id: count
+          ReturnData: false
+          MetricStat:
+            Metric: { Namespace: AWS/ApiGateway, MetricName: Count, Dimensions: [{ Name: ApiName, Value: !Sub 'fog-mode-${Stage}' }, { Name: Stage, Value: !Ref Stage }] }
+            Period: 300
+            Stat: Sum
+        - Id: rate
+          Expression: IF(count > 0, 100 * errors / count, 0)
+          ReturnData: true
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref OpsTopic]
+
+  ModelUnavailableAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub fog-mode-model-unavailable-${Stage}
+      AlarmDescription: The pinned model could not be loaded (API is answering 503)
+      Namespace: FogMode
+      MetricName: ModelUnavailable
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref OpsTopic]
+
+  Budget:
+    Type: AWS::Budgets::Budget
+    Condition: HasOpsEmail
+    Properties:
+      Budget:
+        BudgetName: !Sub fog-mode-${Stage}
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: { Amount: 20, Unit: USD }
+      NotificationsWithSubscribers:
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 50, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref OpsEmail }]
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref OpsEmail }]
+        - Notification: { NotificationType: FORECASTED, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref OpsEmail }]
+
+  Dashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub fog-mode-${Stage}
+      DashboardBody: !Sub |
+        {"widgets":[
+         {"type":"text","x":0,"y":0,"width":24,"height":2,"properties":{"markdown":"# Fog Mode / FARE — ${Stage} · model ${ModelVersion} · commit ${DeployCommit}"}},
+         {"type":"metric","x":0,"y":2,"width":8,"height":6,"properties":{"title":"API requests and 5xx","region":"${AWS::Region}","stat":"Sum","period":300,"metrics":[["AWS/ApiGateway","Count","ApiName","fog-mode-${Stage}","Stage","${Stage}"],[".","5XXError",".",".",".","."],[".","4XXError",".",".",".","."]]}},
+         {"type":"metric","x":8,"y":2,"width":8,"height":6,"properties":{"title":"Risk latency (p95, ms)","region":"${AWS::Region}","stat":"p95","period":300,"metrics":[["AWS/Lambda","Duration","FunctionName","${RiskFunction}"],["...","${ExplainFunction}"]]}},
+         {"type":"metric","x":16,"y":2,"width":8,"height":6,"properties":{"title":"Evidence level served","region":"${AWS::Region}","stat":"Sum","period":3600,"metrics":[["FogMode","RiskRequests","Level","probability"],["...","band"],["...","facts"]]}},
+         {"type":"metric","x":0,"y":8,"width":8,"height":6,"properties":{"title":"RailRadar calls vs quota denials","region":"${AWS::Region}","stat":"Sum","period":900,"metrics":[["FogMode","RailRadarCalls","Bucket","scheduled"],["...","ondemand"],["FogMode","QuotaDenied","Bucket","scheduled"],["...","ondemand"]]}},
+         {"type":"metric","x":8,"y":8,"width":8,"height":6,"properties":{"title":"Alerts and subscriptions","region":"${AWS::Region}","stat":"Sum","period":3600,"metrics":[["FogMode","AlertPublished","Kind","alert"],["...","all_clear"],["FogMode","SubscriptionCreated"],["FogMode","SubscriptionConfirmed"]]}},
+         {"type":"metric","x":16,"y":8,"width":8,"height":6,"properties":{"title":"Schedulers","region":"${AWS::Region}","stat":"Sum","period":900,"metrics":[["FogMode","PollerTickSuccess"],["FogMode","PollerTickFailure"],["FogMode","ForecastIngestSuccess"],["FogMode","ForecastIngestFailure"]]}},
+         {"type":"metric","x":0,"y":14,"width":12,"height":6,"properties":{"title":"Explanations: Bedrock vs template","region":"${AWS::Region}","stat":"Sum","period":3600,"metrics":[["FogMode","ExplainSource","Source","bedrock"],["...","template"]]}},
+         {"type":"alarm","x":12,"y":14,"width":12,"height":6,"properties":{"title":"Alarms","alarms":["${PollerFailuresAlarm.Arn}","${RailRadarFailuresAlarm.Arn}","${ForecastFailuresAlarm.Arn}","${Api5xxAlarm.Arn}","${ModelUnavailableAlarm.Arn}"]}}
+        ]}
+
+Outputs:
+  ApiUrl:
+    Description: Base URL for NEXT_PUBLIC_API_BASE_URL
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.amazonaws.com/${Stage}'
+  DataBucketName:
+    Value: !Ref DataBucket
+  DashboardUrl:
+    Value: !Sub 'https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards:name=fog-mode-${Stage}'
+  PollerFunctionName:
+    Value: !Ref PollerFunction
+  TimetableTableName:
+    Value: !Ref TimetableTable
+  LedgerTableName:
+    Value: !Ref LedgerTable

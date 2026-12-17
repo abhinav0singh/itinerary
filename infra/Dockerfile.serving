@@ -1,0 +1,19 @@
+# Serving image for the Lambdas that run the prediction engine (risk, explain, poller).
+# The FARE engine needs LightGBM, pandas, pyarrow and scikit-learn, which exceed the zip
+# limit, so these functions ship as one container image (V4: "Risk Lambda container image").
+# Build context: repository root.
+FROM public.ecr.aws/lambda/python:3.12-arm64
+
+RUN (dnf install -y libgomp || microdnf install -y libgomp) && (dnf clean all || microdnf clean all || true)
+
+COPY services/requirements-serving.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+
+# fare package (pure modules + FARE engine), its corridor config, shared runtime, handlers
+COPY fare/ ${LAMBDA_TASK_ROOT}/fare/
+COPY data/corridor.yaml ${LAMBDA_TASK_ROOT}/data/corridor.yaml
+COPY services/common/fogcommon/ ${LAMBDA_TASK_ROOT}/fogcommon/
+COPY services/risk/app.py services/risk/explain.py ${LAMBDA_TASK_ROOT}/
+COPY services/poller/app.py ${LAMBDA_TASK_ROOT}/poller_app.py
+
+CMD ["app.handler"]

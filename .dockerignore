@@ -1,0 +1,8 @@
+*
+!fare/
+!data/corridor.yaml
+!services/common/fogcommon/
+!services/risk/
+!services/poller/
+!services/requirements-serving.txt
+**/__pycache__
