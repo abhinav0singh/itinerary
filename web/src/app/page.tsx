@@ -5,6 +5,7 @@ import { Logo } from "@/components/shell/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { ConnectionDemo } from "@/components/landing/connection-demo";
 import { SearchCard } from "@/components/landing/search-card";
+import { ScrollTrain } from "@/components/landing/scroll-train";
 import { cn } from "@/lib/utils";
 import wanderer from "../../public/art/wanderer.jpg";
 import wave from "../../public/art/great-wave.jpg";
@@ -22,7 +23,9 @@ function Caption({ children }: { children: React.ReactNode }) {
 
 export default function Home() {
   return (
-    <div className="min-h-dvh">
+    <div id="landing" className="relative min-h-dvh overflow-x-clip">
+      <ScrollTrain rootId="landing" />
+      <div className="relative z-[1]">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 md:px-8">
         <Link href="/" className="flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight">
           <Logo className="h-8 w-8" /> Fog Mode
@@ -37,7 +40,7 @@ export default function Home() {
 
       <main id="main">
         {/* Hero: headline beside the painting, search card across the bottom edge. */}
-        <section className="relative" aria-labelledby="hero-h">
+        <section className="relative" aria-labelledby="hero-h" data-station="New Delhi|नई दिल्ली">
           <div className="mx-auto grid max-w-6xl items-end gap-8 px-5 pt-4 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12 md:px-8 md:pt-10">
             <div className="order-2 pb-10 md:order-1 md:pb-28">
               <p className="text-xs uppercase tracking-[0.22em] text-fog">Delhi – Patna · winter trains</p>
@@ -61,7 +64,7 @@ export default function Home() {
         </section>
 
         {/* Benefits row, as on every railway site: icon, one bold line, one plain line. */}
-        <section className="mx-auto grid max-w-6xl gap-6 px-5 py-14 sm:grid-cols-2 md:grid-cols-4 md:px-8" aria-label="What you get">
+        <section className="mx-auto grid max-w-6xl gap-6 px-5 py-14 sm:grid-cols-2 md:grid-cols-4 md:px-8" aria-label="What you get" data-fog>
           {BENEFITS.map(({ icon: Icon, h, t }) => (
             <div key={h} className="flex gap-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-signal/10 text-signal">
@@ -76,7 +79,8 @@ export default function Home() {
         </section>
 
         {/* How it works: the one idea, shown not told. */}
-        <section className="border-y border-line bg-graphite" aria-labelledby="how-h">
+        <div data-cross aria-hidden />
+        <section className="border-y border-line bg-graphite" aria-labelledby="how-h" data-station="Kanpur|कानपुर">
           <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:items-center md:px-8 md:py-24">
             <div>
               <h2 id="how-h" className="font-serif text-4xl leading-tight md:text-5xl">
@@ -89,9 +93,10 @@ export default function Home() {
             <ConnectionDemo />
           </div>
         </section>
+        <div data-cross aria-hidden />
 
         {/* Replay: try it on a real past night. */}
-        <section className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-2 md:items-center md:px-8 md:py-24" aria-labelledby="replay-h">
+        <section className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-2 md:items-center md:px-8 md:py-24" aria-labelledby="replay-h" data-station="Varanasi|वाराणसी" data-fog>
           <figure>
             <div className="overflow-hidden rounded-xl">
               <Image src={wave} alt="A great wave curls over boats, with Mount Fuji small in the distance" placeholder="blur" sizes="(min-width: 768px) 540px, 100vw" className="h-auto w-full" />
@@ -107,7 +112,8 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="border-t border-line" aria-label="Built on AWS">
+        <div data-cross aria-hidden />
+        <section className="border-t border-line" aria-label="Built on AWS" data-station="Patna Jn|पटना जं.">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-steel md:px-8">
             <p>
               <span className="font-medium text-winter">Built on AWS</span> · Lambda · API Gateway · DynamoDB · S3 · SNS · EventBridge · Amplify
@@ -125,6 +131,7 @@ export default function Home() {
           <span>Paintings: public domain.</span>
         </div>
       </footer>
+      </div>
     </div>
   );
 }
