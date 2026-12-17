@@ -1,0 +1,24 @@
+{
+  "_comment": "Forecast points and station->point mapping. Station codes must be confirmed against the data (data/corridor.yaml is the authority once it exists; keep these in sync).",
+  "points": [
+    {"point_id": "DEL", "name": "Delhi", "lat": 28.6139, "lon": 77.2090},
+    {"point_id": "KNP", "name": "Kanpur", "lat": 26.4499, "lon": 80.3319},
+    {"point_id": "LKO", "name": "Lucknow", "lat": 26.8467, "lon": 80.9462},
+    {"point_id": "PRY", "name": "Prayagraj", "lat": 25.4358, "lon": 81.8463},
+    {"point_id": "VNS", "name": "Varanasi", "lat": 25.3176, "lon": 82.9739},
+    {"point_id": "PAT", "name": "Patna", "lat": 25.5941, "lon": 85.1376}
+  ],
+  "station_point": {
+    "NDLS": "DEL", "DLI": "DEL", "ANVT": "DEL", "NZM": "DEL",
+    "CNB": "KNP",
+    "LKO": "LKO", "LJN": "LKO",
+    "PRYJ": "PRY", "ALD": "PRY",
+    "BSB": "VNS", "BSBS": "VNS", "DDU": "VNS",
+    "PNBE": "PAT", "RJPB": "PAT", "PPTA": "PAT"
+  },
+  "change_stations": ["CNB", "LKO", "LJN", "PRYJ", "BSB"],
+  "station_names_hi": {
+    "NDLS": "नई दिल्ली", "CNB": "कानपुर सेंट्रल", "LKO": "लखनऊ चारबाग", "LJN": "लखनऊ जंक्शन",
+    "PRYJ": "प्रयागराज जंक्शन", "BSB": "वाराणसी जंक्शन", "DDU": "पं. दीन दयाल उपाध्याय जंक्शन", "PNBE": "पटना जंक्शन"
+  }
+}
