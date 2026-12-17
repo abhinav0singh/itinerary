@@ -17,6 +17,8 @@ import { errorCopy } from "@/lib/api/errors";
 import { ObservedLane, FeedLane, FareLane } from "./lanes";
 import { RiskTimeline } from "./risk-timeline";
 import { AlertLog, AlertStateRail } from "./alert-log";
+import { stationName } from "@/lib/mock/reference";
+import { LiveLine } from "./live-line";
 import { OutcomeCard } from "./outcome-card";
 import { cn } from "@/lib/utils";
 
@@ -144,30 +146,31 @@ export function ReplayLab() {
           </h2>
           {replay && (
             <p className="mt-1 text-sm text-steel">
-              {Math.round(replay.journey.scheduled_slack_min)} min to change at {replay.journey.change} · {replay.journey.service_date}
+              {Math.round(replay.journey.scheduled_slack_min)} min to change at {stationName(replay.journey.change)} · {replay.journey.service_date}
             </p>
           )}
         </div>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Replay journey">
-          {index?.replays.map((r) => (
-            <button
-              key={r.replay_id}
-              role="radio"
-              aria-checked={r.replay_id === replayId}
-              onClick={() => setReplayId(r.replay_id)}
-              className={cn(
-                "rounded-lg border px-3 py-2 text-left text-sm transition-colors",
-                r.replay_id === replayId ? "border-signal bg-signal/10 text-winter" : "border-line text-steel hover:text-winter",
-              )}
+        <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor="pick-journey" className="text-sm text-steel">
+            Journey
+          </label>
+          {index ? (
+            <select
+              id="pick-journey"
+              value={replayId ?? ""}
+              onChange={(e) => setReplayId(e.target.value)}
+              className="h-10 max-w-full rounded-lg border border-line bg-graphite px-3 text-sm text-winter"
             >
-              <span className="block font-medium">{r.title.replace(/^SYNTHETIC:\s*/, "")}</span>
-              <span className="block text-xs text-steel">
-                {r.service_date ?? r.window}
-                {r.synthetic ? " · synthetic" : ` · ${r.window} window`}
-              </span>
-            </button>
-          ))}
-          {!index && !error && <Skeleton className="h-14 w-72" />}
+              {index.replays.map((r) => (
+                <option key={r.replay_id} value={r.replay_id}>
+                  {r.title.replace(/^SYNTHETIC:\s*/, "")} · {r.service_date ?? r.window}
+                  {r.synthetic ? " · synthetic" : ""}
+                </option>
+              ))}
+            </select>
+          ) : (
+            !error && <Skeleton className="h-10 w-72" />
+          )}
         </div>
       </section>
 
@@ -261,6 +264,8 @@ export function ReplayLab() {
         <>
           {snap.ended && snap.frame?.outcome && <OutcomeCard replay={replay} snap={snap} />}
 
+          <LiveLine replay={replay} snap={snap} />
+
           <div className="grid gap-4 xl:grid-cols-[1.35fr_1fr]">
             <RiskTimeline replay={replay} snap={snap} connectionMs={connectionMs} />
             <div className="flex flex-col gap-4">
@@ -269,11 +274,17 @@ export function ReplayLab() {
             </div>
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-3">
-            <ObservedLane replay={replay} snap={snap} />
-            <FeedLane replay={replay} snap={snap} />
-            <FareLane replay={replay} snap={snap} />
-          </div>
+          <details className="group rounded-xl border border-line bg-graphite">
+            <summary className="cursor-pointer list-none px-5 py-4 text-sm font-medium text-winter">
+              <span className="mr-2 inline-block transition-transform group-open:rotate-90">›</span>
+              Step by step: what happened, what the app saw, what it said
+            </summary>
+            <div className="grid gap-4 p-4 pt-0 lg:grid-cols-3">
+              <ObservedLane replay={replay} snap={snap} />
+              <FeedLane replay={replay} snap={snap} />
+              <FareLane replay={replay} snap={snap} />
+            </div>
+          </details>
         </>
       )}
     </div>

@@ -37,7 +37,7 @@ function Grain({ id }: { id: string }) {
 }
 
 /** Small side-view Indian train: red engine leading to the right, blue coaches. */
-function MiniTrain({ y, coaches = 3 }: { y: number; coaches?: number }) {
+export function MiniTrain({ y, coaches = 3 }: { y: number; coaches?: number }) {
   const cars = [];
   for (let i = 0; i < coaches; i++) {
     const x = -((i + 1) * 33);
