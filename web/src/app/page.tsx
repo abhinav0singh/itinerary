@@ -7,6 +7,7 @@ import { SearchCard } from "@/components/landing/search-card";
 import { ScrollTrain } from "@/components/landing/scroll-train";
 import { cn } from "@/lib/utils";
 import { FogScene, WaveScene } from "@/components/landing/scenes";
+import { FogParticles } from "@/components/landing/fog-particles";
 
 const BENEFITS = [
   { icon: Radar, h: "Will it hold?", t: "A clear answer for your change." },
@@ -19,6 +20,7 @@ const BENEFITS = [
 export default function Home() {
   return (
     <div id="landing" className="relative min-h-dvh overflow-x-clip">
+      <FogParticles />
       <ScrollTrain rootId="landing" />
       <div className="relative z-[1]">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 md:px-8">
