@@ -37,7 +37,7 @@ function Grain({ id }: { id: string }) {
 }
 
 /** Small side-view Indian train: red engine leading to the right, blue coaches. */
-export function MiniTrain({ y, coaches = 3 }: { y: number; coaches?: number }) {
+export function MiniTrain({ y, coaches = 3, headlight = true }: { y: number; coaches?: number; headlight?: boolean }) {
   const cars = [];
   for (let i = 0; i < coaches; i++) {
     const x = -((i + 1) * 33);
@@ -48,6 +48,7 @@ export function MiniTrain({ y, coaches = 3 }: { y: number; coaches?: number }) {
         {[4, 11, 18, 25].map((wx) => (
           <rect key={wx} x={wx} y="5.5" width="3.6" height="3" rx="0.6" fill={CREAM} />
         ))}
+        {[6, 25].map((wx) => <TrainWheel key={wx} x={wx} y={12} />)}
       </g>,
     );
   }
@@ -59,8 +60,18 @@ export function MiniTrain({ y, coaches = 3 }: { y: number; coaches?: number }) {
         <rect y="4.5" width="35" height="1.6" fill={CREAM} />
         <rect x="24" y="1.5" width="6" height="3.5" rx="0.6" fill={CREAM} opacity="0.9" />
         <circle cx="35" cy="9" r="1.4" fill="#ffe7a3" />
+        {[7, 27].map((wx) => <TrainWheel key={wx} x={wx} y={12} />)}
       </g>
-      <ellipse cx="62" cy={y + 9} rx="26" ry="7" fill="url(#beam)" />
+      {headlight && <ellipse cx="62" cy={y + 9} rx="26" ry="7" fill="url(#beam)" />}
+    </g>
+  );
+}
+
+function TrainWheel({ x, y }: { x: number; y: number }) {
+  return (
+    <g data-train-wheel data-x={x} data-y={y} transform={`rotate(0 ${x} ${y})`}>
+      <circle cx={x} cy={y} r="2.4" fill={INK} />
+      <circle cx={x} cy={y} r="0.75" fill={CREAM} />
     </g>
   );
 }
@@ -168,11 +179,22 @@ export function FogScene({ className }: { className?: string }) {
 
 function waveLoops(svg: SVGSVGElement) {
     const q = (s: string) => Array.from(svg.querySelectorAll<SVGElement>(s));
+    const train = svg.querySelector<SVGGElement>("[data-train]");
+    const state = { x: -150 };
+    const rollWheels = () => {
+      const degrees = (((state.x + 150) / 2.4) * 180 / Math.PI) % 360;
+      q("[data-train-wheel]").forEach((wheel) => {
+        wheel.setAttribute("transform", `rotate(${degrees} ${wheel.getAttribute("data-x")} ${wheel.getAttribute("data-y")})`);
+      });
+    };
     return [
-      animate(q("[data-wave]"), { rotate: [-1.6, 1.4], translateY: [2, -3], duration: 4200, ease: "inOutSine", alternate: true, loop: true }),
-      animate(q("[data-wave2]"), { translateX: [-10, 10], duration: 5200, ease: "inOutSine", alternate: true, loop: true }),
-      animate(q("[data-foam]"), { scale: [0.85, 1.1], duration: 1600, delay: stagger(90), ease: "inOutSine", alternate: true, loop: true }),
-      animate(q("[data-train]"), { translateX: [-120, 660], duration: 11000, ease: "linear", loop: true }),
+      animate(q("[data-wave]"), { rotate: [-0.55, 0.55], translateY: [0, -1], duration: 8200, ease: "inOutSine", alternate: true, loop: true }),
+      animate(q("[data-wave2]"), { translateX: [-5, 5], duration: 7000, ease: "inOutSine", alternate: true, loop: true }),
+      animate(q("[data-foam]"), { scale: [0.96, 1.04], duration: 2600, delay: stagger(120), ease: "inOutSine", alternate: true, loop: true }),
+      animate(state, { x: [-150, 600], duration: 14000, ease: "linear", loop: true, onUpdate: () => {
+        train?.setAttribute("transform", `translate(${state.x} 0)`);
+        rollWheels();
+      } }),
     ];
 }
 

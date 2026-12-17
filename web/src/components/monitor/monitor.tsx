@@ -27,16 +27,26 @@ const STATE: Record<SubscriptionStatus["state"], { label: string; tone: "neutral
 export function Monitor() {
   const subs = useSubs((s) => s.subs);
   return (
-    <div className="mx-auto flex max-w-[960px] flex-col gap-5 p-4 lg:p-6">
-      <div>
-        <h2 className="font-display text-2xl font-semibold tracking-tight">My Journeys</h2>
-        <p className="mt-1 text-sm text-steel">Journeys you are watching on this device.</p>
-      </div>
+    <div className="mx-auto flex max-w-[1080px] flex-col gap-6 p-4 lg:p-8">
+      <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0d1419] p-5 md:p-7" aria-labelledby="monitor-title">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_88%_35%,rgba(119,215,208,.12),transparent_34%)]" />
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p className="mb-3 flex items-center gap-2 font-mono text-[10px] tracking-[.2em] text-[#c8f36d]"><BellRing className="size-3.5" /> JOURNEY WATCH / 03</p>
+            <h2 id="monitor-title" className="font-display text-3xl font-medium tracking-[-.035em] text-white md:text-4xl">Stay ahead of a change.</h2>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-[#9aa6ad]">Only journeys saved on this device appear here. Alerts are sent when new evidence changes the picture.</p>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-black/20 px-5 py-3">
+            <p className="font-mono text-[9px] tracking-[.15em] text-white/40">WATCHING</p>
+            <p className="mt-1 font-display text-2xl tabular-nums text-white">{String(subs.length).padStart(2, "0")} <span className="text-sm text-white/45">journeys</span></p>
+          </div>
+        </div>
+      </section>
       {subs.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-line p-8 text-center">
-          <BellRing className="mx-auto size-8 text-steel" aria-hidden />
-          <p className="mt-2 font-medium">You are not watching any journeys</p>
-          <p className="mt-1 text-sm text-steel">Check a journey, then tap “Watch this journey”.</p>
+        <div className="rounded-3xl border border-white/10 bg-[#10171d] p-8 text-center md:p-12">
+          <span className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-[#c8f36d]/20 bg-[#c8f36d]/[.07]"><BellRing className="size-6 text-[#c8f36d]" aria-hidden /></span>
+          <p className="mt-4 font-display text-xl font-medium text-white">No journeys on watch.</p>
+          <p className="mt-2 text-sm text-[#9aa6ad]">Check a connection, then choose “Watch this journey” to get notified when the risk changes.</p>
           <Button asChild className="mt-4"><Link href="/journey">Check a journey</Link></Button>
         </div>
       ) : (

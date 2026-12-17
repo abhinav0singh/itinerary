@@ -124,21 +124,11 @@ export function LiveLine({ replay, snap }: { replay: ReplayResponse; snap: Repla
       </div>
 
       <svg viewBox={`0 0 ${W} 140`} className="mt-2 block w-full" role="img" aria-label={`First train ${d1 === null ? "has no report yet" : `${d1} min late`}. Second train ${before2 ? `waiting at ${changeName}` : "on its way"}.`}>
-        <defs>
-          <radialGradient id="beam">
-            <stop offset="0" stopColor="#ffe7a3" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#ffe7a3" stopOpacity="0" />
-          </radialGradient>
-          <filter id="ll-blur" x="-20%" y="-80%" width="140%" height="260%">
-            <feGaussianBlur stdDeviation="10" />
-          </filter>
-        </defs>
-
         {/* Track: sleepers + rails, change platform between the legs. */}
-        <line x1={20} x2={W - 20} y1={TRACK_Y + 12} y2={TRACK_Y + 12} stroke="#d3c8b0" strokeWidth="13" strokeDasharray="2.5 6" />
-        <line x1={20} x2={W - 20} y1={TRACK_Y + 8.5} y2={TRACK_Y + 8.5} stroke="#545b63" strokeWidth="1.6" />
-        <line x1={20} x2={W - 20} y1={TRACK_Y + 15.5} y2={TRACK_Y + 15.5} stroke="#545b63" strokeWidth="1.6" />
-        <rect x={LEG1[1] - 6} y={TRACK_Y + 21} width={LEG2[0] - LEG1[1] + 12} height="7" rx="1.5" fill="#d9d0bc" />
+        <line x1={20} x2={W - 20} y1={TRACK_Y + 12} y2={TRACK_Y + 12} stroke="#34414b" strokeWidth="4" strokeDasharray="2 8" strokeLinecap="round" />
+        <line x1={20} x2={W - 20} y1={TRACK_Y + 8.5} y2={TRACK_Y + 8.5} stroke="#73808a" strokeWidth="1.4" />
+        <line x1={20} x2={W - 20} y1={TRACK_Y + 15.5} y2={TRACK_Y + 15.5} stroke="#73808a" strokeWidth="1.4" />
+        <rect x={LEG1[1] - 6} y={TRACK_Y + 21} width={LEG2[0] - LEG1[1] + 12} height="6" rx="2" fill="#28343d" stroke="#64737c" strokeWidth=".8" />
 
         {[...s1, ...s2].map((p) => (
           <g key={`${p.leg}${p.code}`}>
@@ -148,42 +138,36 @@ export function LiveLine({ replay, snap }: { replay: ReplayResponse; snap: Repla
           </g>
         ))}
         {ends.map((p, i) => (
-          <text key={i} x={i === 1 ? (LEG1[1] + LEG2[0]) / 2 : p.x} y={TRACK_Y + 44} textAnchor={i === 0 ? "start" : i === 2 ? "end" : "middle"} fontSize="15" fill="#1a1c22" fontWeight="500">
+          <text key={i} x={i === 1 ? (LEG1[1] + LEG2[0]) / 2 : p.x} y={TRACK_Y + 45} textAnchor={i === 0 ? "start" : i === 2 ? "end" : "middle"} fontSize="15" fill="#f3f5ef" fontWeight="600" paintOrder="stroke" stroke="#11181e" strokeWidth="6" strokeLinejoin="round">
             {p.name}
           </text>
         ))}
-        <text x={(LEG1[1] + LEG2[0]) / 2} y={TRACK_Y + 62} textAnchor="middle" fontSize="12" fill="#545b63">
+        <text x={(LEG1[1] + LEG2[0]) / 2} y={TRACK_Y + 65} textAnchor="middle" fontSize="12" fill="#aab6bd" fontWeight="500" paintOrder="stroke" stroke="#11181e" strokeWidth="5" strokeLinejoin="round">
           {t("line.changeHere")}
         </text>
-
-        {/* Fog drifting over the line. */}
-        <g filter="url(#ll-blur)" fill="#c9ced8" opacity="0.55">
-          <ellipse cx="260" cy={TRACK_Y + 4} rx="180" ry="18">
-            <animate attributeName="cx" values="220;300;220" dur="14s" repeatCount="indefinite" />
-          </ellipse>
-          <ellipse cx="740" cy={TRACK_Y + 8} rx="160" ry="16">
-            <animate attributeName="cx" values="780;700;780" dur="17s" repeatCount="indefinite" />
-          </ellipse>
-        </g>
 
         <g ref={g2}>
           <g transform={`translate(0 ${TRACK_Y - 12})`}>
             <g transform="scale(1.25) translate(-35 0)">
-              <MiniTrain y={0} coaches={2} />
+              <MiniTrain y={0} coaches={2} headlight={false} />
             </g>
           </g>
-          <text x={-6} y={TRACK_Y - 22} textAnchor="end" fontSize="12" fill="#436a83" fontWeight="600">
-            2 · {replay.journey.legs.find((l) => l.leg === 2)?.train}
+          <rect x={-164} y={TRACK_Y - 40} width="154" height="23" rx="7" fill="#11181e" stroke="#33414b" />
+          <circle cx={-152} cy={TRACK_Y - 28.5} r="3" fill="#91b1c2" />
+          <text x={-144} y={TRACK_Y - 25} textAnchor="start" fontSize="10.5" fill="#d9e3e5" fontWeight="500" letterSpacing=".3">
+            TRAIN {replay.journey.legs.find((l) => l.leg === 2)?.train ?? "2"}
           </text>
         </g>
         <g ref={g1}>
           <g transform={`translate(0 ${TRACK_Y - 12})`}>
             <g transform="scale(1.25) translate(-35 0)">
-              <MiniTrain y={0} coaches={2} />
+              <MiniTrain y={0} coaches={2} headlight={false} />
             </g>
           </g>
-          <text x={-6} y={TRACK_Y - 22} textAnchor="end" fontSize="12" fill="#a9402b" fontWeight="600">
-            1 · {d1 === null ? t("line.noReport") : d1 > 0 ? t("line.late", { n: d1 }) : t("line.onTime")}
+          <rect x={-164} y={TRACK_Y - 40} width="154" height="23" rx="7" fill="#11181e" stroke="#33414b" />
+          <circle cx={-152} cy={TRACK_Y - 28.5} r="3" fill="#e3a38d" />
+          <text x={-144} y={TRACK_Y - 25} textAnchor="start" fontSize="10.5" fill="#f0ddd6" fontWeight="500" letterSpacing=".3">
+            {replay.journey.legs.find((l) => l.leg === 1)?.train ?? "1"} · {d1 === null ? t("line.noReport") : d1 > 0 ? t("line.late", { n: d1 }) : t("line.onTime")}
           </text>
         </g>
       </svg>

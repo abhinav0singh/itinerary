@@ -43,10 +43,10 @@ export function T({ k, vars }: { k: Key; vars?: Record<string, string | number> 
   return <>{t(k, vars)}</>;
 }
 
-export function LangToggle({ className }: { className?: string }) {
+export function LangToggle({ className, dark = false }: { className?: string; dark?: boolean }) {
   const [lang, setLang] = useLang();
   return (
-    <div role="radiogroup" aria-label="Language / भाषा" className={cn("flex rounded-full border border-line bg-graphite p-0.5 text-xs", className)}>
+    <div role="radiogroup" aria-label="Language / भाषा" className={cn("flex rounded-full border p-0.5 text-xs", dark ? "border-white/10 bg-white/[.04]" : "border-line bg-graphite", className)}>
       {(["en", "hi"] as const).map((l) => (
         <button
           key={l}
@@ -54,7 +54,7 @@ export function LangToggle({ className }: { className?: string }) {
           aria-checked={lang === l}
           onClick={() => setLang(l)}
           lang={l}
-          className={cn("rounded-full px-2.5 py-1 font-medium transition-colors", lang === l ? "bg-signal text-[#fbf8f0]" : "text-steel hover:text-winter")}
+          className={cn("rounded-full px-2.5 py-1 font-medium transition-colors", lang === l ? dark ? "bg-[#c8f36d] text-[#101510]" : "bg-signal text-[#fbf8f0]" : dark ? "text-white/55 hover:text-white" : "text-steel hover:text-winter")}
         >
           {l === "en" ? "EN" : "हिं"}
         </button>

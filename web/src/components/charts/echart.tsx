@@ -11,14 +11,14 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 echarts.use([GaugeChart, LineChart, BarChart, ScatterChart, CustomChart, GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, MarkAreaComponent, MarkPointComponent, DatasetComponent, CanvasRenderer]);
 
 export const CHART = {
-  text: "#545B63",
-  winter: "#1A1C22",
-  line: "#D9D0BC",
-  signal: "#213A51",
-  reliable: "#3F6F57",
-  disruption: "#A9402B",
-  fog: "#5B6F82",
-  medium: "#8E6420",
+  text: "#9AA6AD",
+  winter: "#F3F5EF",
+  line: "#2A353D",
+  signal: "#C8F36D",
+  reliable: "#8ED6AE",
+  disruption: "#FF735F",
+  fog: "#9DB8C9",
+  medium: "#FFC66D",
   font: "var(--font-inter), Inter, sans-serif",
 };
 

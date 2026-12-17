@@ -52,18 +52,28 @@ export function Compare() {
   const isAltActive = submitted && submitted.leg2_train !== base.leg2_train;
 
   return (
-    <div className="mx-auto flex max-w-[1100px] flex-col gap-5 p-4 lg:p-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="font-display text-2xl font-semibold tracking-tight">What else can I take?</h2>
-          <p className="mt-1 text-sm text-steel">
-            Later trains from {stationName(base.change)} to {stationName(base.to)}. Seats not checked.
-          </p>
-        </div>
+    <div className="mx-auto flex max-w-[1180px] flex-col gap-6 p-4 lg:p-8">
+      <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0d1419] p-5 md:p-7" aria-labelledby="compare-title">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_87%_45%,rgba(200,243,109,.1),transparent_32%),linear-gradient(120deg,transparent_52%,rgba(119,215,208,.04))]" />
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p className="mb-3 flex items-center gap-2 font-mono text-[10px] tracking-[.2em] text-[#77d7d0]"><GitCompareArrows className="size-3.5" /> CONNECTION OPTIONS / 02</p>
+            <h2 id="compare-title" className="font-display text-3xl font-medium tracking-[-.035em] text-white md:text-4xl">Find a better margin.</h2>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-[#9aa6ad]">
+              Later trains from {stationName(base.change)} to {stationName(base.to)}. Compare the time you gain before changing.
+            </p>
+          </div>
         {isAltActive && (
           <Button variant="secondary" size="sm" onClick={restore}><Undo2 /> Back to my original journey</Button>
         )}
-      </div>
+        </div>
+        <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[9px] tracking-[.14em] text-white/40">
+          <span className="rounded-full border border-white/10 bg-black/15 px-3 py-1.5">YOUR CURRENT TRAIN</span>
+          <ArrowRight className="size-3 text-white/25" />
+          <span className="rounded-full border border-[#c8f36d]/25 bg-[#c8f36d]/[.06] px-3 py-1.5 text-[#c8f36d]">LATER DEPARTURES</span>
+          <span className="ml-auto text-white/30">SEATS NOT CHECKED</span>
+        </div>
+      </section>
 
       {err ? (
         <Callout tone="error" title={errorCopy(err).title} action={<Button size="sm" variant="secondary" onClick={() => setNonce((n) => n + 1)}>Retry</Button>}>{errorCopy(err).body}</Callout>

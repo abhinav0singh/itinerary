@@ -25,16 +25,45 @@ export function Results() {
   const shown = report ?? (preview ? PREVIEW_REPORT : null);
 
   return (
-    <section aria-labelledby="results-h" className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <section aria-labelledby="results-h" className="flex flex-col gap-7">
+      <div className="relative isolate overflow-hidden rounded-[2rem] border border-white/10 bg-[#0d1419] px-6 py-7 md:px-10 md:py-10">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_82%_40%,rgba(200,243,109,.12),transparent_34%),linear-gradient(115deg,transparent_45%,rgba(119,215,208,.05))]" />
+        <div className="grid gap-8 lg:grid-cols-[1.1fr_.9fr] lg:items-end">
+          <div>
+            <div className="mb-6 flex items-center gap-3 font-mono text-[10px] tracking-[.2em] text-[#c8f36d]">
+              <span className="size-2 rounded-full bg-[#c8f36d] shadow-[0_0_14px_rgba(200,243,109,.7)]" /> FARE / MODEL EVALUATION
+            </div>
+            <h2 id="results-h" className="max-w-3xl font-display text-4xl font-medium leading-[1.04] tracking-[-.045em] text-white md:text-6xl">Does the signal<br className="hidden sm:block" /> hold up?</h2>
+            <p className="mt-5 max-w-xl text-sm leading-6 text-[#a2adb3] md:text-base">We compare connection-risk predictions with simple baselines on held-out winter journeys. Every score stays traceable to its evaluation report.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 lg:max-w-xl lg:justify-self-end">
+            <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
+              <p className="font-mono text-[9px] tracking-[.15em] text-white/40">REPORT STATUS</p>
+              <p className="mt-2 text-lg font-medium text-[#ffc66d]">{report === undefined ? "Checking…" : report ? "Published" : "Pending"}</p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
+              <p className="font-mono text-[9px] tracking-[.15em] text-white/40">EVALUATION WINDOW</p>
+              <p className="mt-2 text-lg font-medium text-white">Winter 2026</p>
+            </div>
+            <div className="col-span-2 flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-black/20 p-4">
+              <span className="text-sm text-white/55">Connection quality · delay error · alert value</span>
+              {!report && report !== undefined && (
+                <Button variant={preview ? "secondary" : "outline"} size="sm" onClick={() => setPreview((p) => !p)} aria-pressed={preview} className="shrink-0 border-white/15 text-white hover:bg-white/10">
+                  {preview ? <EyeOff /> : <Eye />} {preview ? "Hide preview" : "Preview layout"}
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-4">
         <div>
-          <h2 id="results-h" className="font-display text-2xl font-semibold tracking-tight">How well it works</h2>
-          <p className="mt-1 text-sm text-steel">Tested once, on winter days it never saw.</p>
+          <p className="font-mono text-[10px] tracking-[.18em] text-[#77d7d0]">BENCHMARK REPORT</p>
+          <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight text-white">Results &amp; methodology</h3>
         </div>
         {!report && report !== undefined && (
-          <Button variant={preview ? "secondary" : "outline"} size="sm" onClick={() => setPreview((p) => !p)} aria-pressed={preview}>
-            {preview ? <EyeOff /> : <Eye />} {preview ? "Hide preview" : "Preview layout"}
-          </Button>
+          <span className="font-mono text-[10px] tracking-[.12em] text-white/35">NO SCORES RELEASED</span>
         )}
       </div>
 
@@ -42,16 +71,26 @@ export function Results() {
       {err ? <Callout tone="error" title="The evaluation report could not be read">{err instanceof Error ? err.message : "Unknown error"}</Callout> : null}
 
       {report === null && !preview && (
-        <div className="rounded-xl border border-dashed border-line p-6">
-          <div className="flex items-start gap-3">
-            <FileWarning className="mt-0.5 size-5 text-signal" aria-hidden />
-            <div>
-              <p className="font-medium">Results not available yet</p>
-              <p className="mt-1 text-sm text-steel">Coming on 19 Dec. No numbers until they are measured.</p>
-              <More className="mt-2">
-                <p>The test is scored once, by script, after the model is frozen. Expected at <span className="font-mono">{EVAL_URL}</span>.</p>
-              </More>
+        <div className="grid gap-0 overflow-hidden rounded-3xl border border-white/10 bg-[#10171d] lg:grid-cols-[.85fr_1.15fr]">
+          <div className="border-b border-white/10 p-6 md:p-8 lg:border-b-0 lg:border-r">
+            <div className="flex items-center gap-2 font-mono text-[10px] tracking-[.16em] text-white/45"><FileWarning className="size-4 text-[#ffc66d]" aria-hidden /> REPORT NOT PUBLISHED</div>
+            <p className="mt-6 font-display text-3xl font-medium tracking-tight text-white">No score yet.</p>
+            <p className="mt-3 max-w-md text-sm leading-6 text-[#9aa6ad]">The benchmark is scored once the model is frozen. We’ll show measured values here; there are no placeholder numbers.</p>
+            <div className="mt-6 flex items-center gap-3 text-xs text-white/40"><span className="h-px w-9 bg-[#ffc66d]" /> Expected 19 Dec · held-out winter data</div>
+          </div>
+          <div className="p-6 md:p-8">
+            <p className="font-mono text-[10px] tracking-[.16em] text-[#77d7d0]">WHAT GETS SCORED</p>
+            <div className="mt-4 divide-y divide-white/10">
+              {[["01", "Connection risk", "Brier score · lower is better"], ["02", "Arrival delay", "Mean absolute error · minutes"], ["03", "Early warnings", "Lead time, misses & false alerts"]].map(([n, title, detail]) => (
+                <div key={n} className="grid grid-cols-[2rem_1fr] gap-3 py-3 first:pt-0 last:pb-0">
+                  <span className="font-mono text-[10px] text-white/30">{n}</span>
+                  <div><p className="text-sm font-medium text-white">{title}</p><p className="mt-1 text-xs text-[#89959c]">{detail}</p></div>
+                </div>
+              ))}
             </div>
+            <More className="mt-5 border-t border-white/10 pt-4 text-sm text-white/65">
+              <p>The test is scored once, by script, after the model is frozen. Expected at <span className="font-mono text-[#77d7d0]">{EVAL_URL}</span>.</p>
+            </More>
           </div>
         </div>
       )}
@@ -202,11 +241,11 @@ function BrierChart({ r }: { r: EvalReport }) {
     const rows = r.connection_brier;
     return {
       grid: { left: 150, right: 30, top: 10, bottom: 30 },
-      tooltip: { trigger: "item", backgroundColor: "#FBF8F0", borderColor: CHART.line, textStyle: { color: CHART.winter } },
+      tooltip: { trigger: "item", backgroundColor: "#11181e", borderColor: CHART.line, textStyle: { color: CHART.winter } },
       xAxis: { type: "value", min: 0, max: Math.ceil(Math.max(...rows.map((x) => x.ci?.high ?? x.brier)) * 125) / 100, ...baseAxis, name: "error (lower is better)", nameLocation: "middle", nameGap: 22, nameTextStyle: { color: CHART.text, fontSize: 11 } },
       yAxis: { type: "category", data: rows.map((x) => PLAIN[x.model] ?? x.label), inverse: true, ...baseAxis, splitLine: { show: false } },
       series: [
-        { type: "bar", data: rows.map((x) => ({ value: x.brier, itemStyle: { color: x.model === "fare" ? CHART.signal : "#BDB4A0", borderRadius: 3 } })), barWidth: 16, label: { show: true, position: "right", color: CHART.winter, formatter: (p: { value: number }) => p.value.toFixed(3) } },
+        { type: "bar", data: rows.map((x) => ({ value: x.brier, itemStyle: { color: x.model === "fare" ? CHART.signal : "#60717a", borderRadius: 3 } })), barWidth: 16, label: { show: true, position: "right", color: CHART.winter, formatter: (p: { value: number }) => p.value.toFixed(3) } },
         {
           type: "custom",
           name: "95% interval",
@@ -240,7 +279,7 @@ function BrierChart({ r }: { r: EvalReport }) {
 function ReliabilityChart({ r }: { r: EvalReport }) {
   const option = useMemo(() => ({
     grid: { left: 48, right: 20, top: 16, bottom: 40 },
-    tooltip: { trigger: "item", backgroundColor: "#FBF8F0", borderColor: CHART.line, textStyle: { color: CHART.winter } },
+    tooltip: { trigger: "item", backgroundColor: "#11181e", borderColor: CHART.line, textStyle: { color: CHART.winter } },
     xAxis: { type: "value", min: 0, max: 1, ...baseAxis, name: "predicted", nameLocation: "middle", nameGap: 26, nameTextStyle: { color: CHART.text, fontSize: 11 } },
     yAxis: { type: "value", min: 0, max: 1, ...baseAxis, name: "actually missed", nameTextStyle: { color: CHART.text, fontSize: 11 } },
     series: [

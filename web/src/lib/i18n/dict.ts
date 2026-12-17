@@ -16,10 +16,10 @@ export const DICT = {
   "nav.compareLong": { en: "Compare Alternatives", hi: "दूसरी ट्रेनें" },
   "nav.monitorLong": { en: "My Journeys", hi: "मेरी यात्राएँ" },
   "nav.replayLong": { en: "Replay Lab", hi: "रीप्ले लैब" },
-  "nav.resultsLong": { en: "How well it works", hi: "यह कितना सही है" },
+  "nav.resultsLong": { en: "Model Intelligence", hi: "मॉडल इंटेलिजेंस" },
   "nav.businessLong": { en: "For Business", hi: "बिज़नेस के लिए" },
 
-  "hero.kicker": { en: "Delhi – Patna · winter trains", hi: "दिल्ली – पटना · सर्दियों की ट्रेनें" },
+  "hero.kicker": { en: "Delhi – Kanpur – Varanasi · winter trains", hi: "दिल्ली – कानपुर – वाराणसी · सर्दियों की ट्रेनें" },
   "hero.title1": { en: "See beyond", hi: "कोहरे के" },
   "hero.title2": { en: "the fog.", hi: "पार देखें।" },
   "hero.sub": { en: "Changing trains on a foggy night? Know if your second train will still be there.", hi: "कोहरे की रात में ट्रेन बदलनी है? पहले से जानिए कि दूसरी ट्रेन मिलेगी या नहीं।" },

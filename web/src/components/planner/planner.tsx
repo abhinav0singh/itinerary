@@ -96,15 +96,18 @@ export function Planner() {
     );
 
   return (
-    <div className="mx-auto grid max-w-[1200px] gap-6 p-4 lg:grid-cols-[1fr_380px] lg:p-6">
+    <div className="mx-auto grid max-w-[1320px] gap-6 p-4 lg:grid-cols-[1fr_380px] lg:p-8">
       <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate aria-describedby="planner-help">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="font-display text-2xl font-semibold tracking-tight">Your two trains</h2>
-            <p id="planner-help" className="mt-1 max-w-xl text-sm text-steel">
-              Delhi to Patna line, up to {MAX_DAYS_AHEAD} days ahead.
-            </p>
-          </div>
+        <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0d1419] p-5 md:p-7" aria-labelledby="planner-title">
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_88%_28%,rgba(119,215,208,.1),transparent_34%),linear-gradient(120deg,transparent_50%,rgba(200,243,109,.035))]" />
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <div>
+              <p className="mb-3 flex items-center gap-2 font-mono text-[10px] tracking-[.2em] text-[#c8f36d]"><span className="size-1.5 rounded-full bg-[#c8f36d]" /> JOURNEY BUILDER / 01</p>
+              <h2 id="planner-title" className="font-display text-3xl font-medium tracking-[-.035em] text-white md:text-4xl">Plan the connection.</h2>
+              <p id="planner-help" className="mt-2 max-w-xl text-sm leading-6 text-[#9aa6ad]">
+                Set both trains and your change station. We’ll check the transfer window before you travel.
+              </p>
+            </div>
           <div className="flex gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={resetDraft}>
               <RotateCcw /> Clear
@@ -113,7 +116,15 @@ export function Planner() {
               <Sparkles /> Fill an example
             </Button>
           </div>
-        </div>
+          </div>
+          <div className="mt-7 hidden max-w-[620px] grid-cols-[auto_1fr_auto_1fr_auto] items-center gap-3 md:grid" aria-hidden="true">
+            <RoutePoint label="ORIGIN" active />
+            <span className="h-px bg-gradient-to-r from-[#c8f36d]/80 to-[#77d7d0]/50" />
+            <RoutePoint label="CHANGE" active />
+            <span className="h-px bg-gradient-to-r from-[#77d7d0]/50 to-white/15" />
+            <RoutePoint label="ARRIVAL" />
+          </div>
+        </section>
 
         {!corridor ? (
           <Skeleton className="h-96" />
@@ -175,6 +186,17 @@ export function Planner() {
       <aside aria-label="Validation summary" className="lg:sticky lg:top-20 lg:self-start">
         <Summary v={validation} draft={draft} complete={!!req} />
       </aside>
+    </div>
+  );
+}
+
+function RoutePoint({ label, active = false }: { label: string; active?: boolean }) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <span className={cn("flex size-3 items-center justify-center rounded-full border", active ? "border-[#c8f36d] bg-[#c8f36d]/15" : "border-white/30")}>
+        {active && <span className="size-1 rounded-full bg-[#c8f36d]" />}
+      </span>
+      <span className="font-mono text-[9px] tracking-[.15em] text-white/45">{label}</span>
     </div>
   );
 }

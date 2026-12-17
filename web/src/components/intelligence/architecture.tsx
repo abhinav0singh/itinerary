@@ -76,28 +76,29 @@ export function Architecture() {
   const selected = nodeById(sel);
   return (
     <section aria-labelledby="arch-h" className="flex flex-col gap-4">
-      <div>
-        <h2 id="arch-h" className="font-display text-2xl font-semibold tracking-tight">Built on AWS</h2>
-        <p className="mt-1 text-sm text-steel">Pick a flow, or tap a service.</p>
+      <div className="max-w-2xl">
+        <p className="font-mono text-[10px] tracking-[.18em] text-[#77d7d0]">SYSTEM MAP / INTERACTIVE</p>
+        <h2 id="arch-h" className="mt-2 font-display text-3xl font-semibold tracking-tight text-white md:text-4xl">How a journey becomes a signal</h2>
+        <p className="mt-2 text-sm leading-6 text-[#9aa6ad]">Trace the evidence from train and weather feeds through the model to the passenger alert.</p>
       </div>
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Flow to trace">
         {Object.entries(FLOWS).map(([k, f]) => (
-          <button key={k} role="radio" aria-checked={flow === k} onClick={() => setFlow(k as keyof typeof FLOWS)} className={cn("rounded-full border px-3 py-1.5 text-sm", flow === k ? "border-signal bg-signal/10 text-winter" : "border-line text-steel hover:text-winter")}>
+          <button key={k} role="radio" aria-checked={flow === k} onClick={() => setFlow(k as keyof typeof FLOWS)} className={cn("rounded-full border px-3 py-1.5 text-sm transition-colors", flow === k ? "border-signal/50 bg-signal/10 text-signal" : "border-line text-steel hover:border-white/20 hover:text-winter")}>
             {f.label}
           </button>
         ))}
       </div>
       <p className="text-sm text-winter/90" aria-live="polite">{FLOWS[flow].text}</p>
       <div className="grid gap-4 xl:grid-cols-[1fr_300px]">
-        <div className="overflow-x-auto rounded-xl border border-line bg-obsidian p-2">
+        <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#0c1217] p-3 shadow-[0_28px_80px_-55px_rgba(0,0,0,.9)]">
           <svg ref={svgRef} viewBox={`-10 -20 ${W + 30} ${H + 40}`} className="min-w-[860px]" role="img" aria-label="AWS architecture diagram of Fog Mode">
             {edges.map((e, i) => {
               const on = onPath(e);
               const d = `M${e.a.x},${e.a.y} C${(e.a.x + e.b.x) / 2},${e.a.y} ${(e.a.x + e.b.x) / 2},${e.b.y} ${e.b.x},${e.b.y}`;
               return (
                 <g key={i}>
-                  <path d={d} fill="none" stroke={on ? "#213A51" : "#D9D0BC"} strokeOpacity={on ? 0.45 : 1} strokeWidth={on ? 2.5 : 1.5} />
-                  {on && <path className="flow-pulse" d={d} fill="none" stroke="#213A51" strokeWidth="3" strokeDasharray="14 106" strokeLinecap="round" />}
+              <path d={d} fill="none" stroke={on ? "#375364" : "#2a353d"} strokeOpacity={on ? 0.75 : 1} strokeWidth={on ? 2.5 : 1.5} />
+              {on && <path className="flow-pulse" d={d} fill="none" stroke="#c8f36d" strokeWidth="3" strokeDasharray="14 106" strokeLinecap="round" />}
                 </g>
               );
             })}
@@ -106,10 +107,10 @@ export function Architecture() {
               const w = n.w ?? NW;
               return (
                 <g key={n.id} transform={`translate(${n.x},${n.y})`} className={cn("cursor-pointer", on && "node-on")} onClick={() => setSel(n.id)} role="button" tabIndex={0} aria-label={`${n.label}: ${n.sub}`} aria-pressed={sel === n.id} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setSel(n.id)}>
-                  <rect width={w} height={NH} rx="10" fill={n.kind === "ext" ? "#F3EEE2" : "#FBF8F0"} stroke={sel === n.id ? "#1A1C22" : on ? "#213A51" : n.kind === "ext" ? "#BDB4A0" : "#D9D0BC"} strokeDasharray={n.kind === "ext" ? "5 4" : undefined} strokeWidth={sel === n.id ? 2 : 1.5} />
-                  {n.kind === "aws" && <rect x="10" y="12" width="4" height="34" rx="2" fill="#213A51" opacity={on ? 1 : 0.35} />}
-                  <text x={n.kind === "aws" ? 22 : 12} y="25" fill="#1A1C22" fontSize="13.5" fontWeight="600">{n.label}</text>
-                  <text x={n.kind === "aws" ? 22 : 12} y="43" fill="#545B63" fontSize="11.5">{n.sub}</text>
+                  <rect width={w} height={NH} rx="10" fill={n.kind === "ext" ? "#172129" : "#111a20"} stroke={sel === n.id ? "#c8f36d" : on ? "#77d7d0" : "#2a353d"} strokeDasharray={n.kind === "ext" ? "5 4" : undefined} strokeWidth={sel === n.id ? 2 : 1.5} />
+                  {n.kind === "aws" && <rect x="10" y="12" width="4" height="34" rx="2" fill={on ? "#c8f36d" : "#436a83"} opacity={on ? 1 : 0.65} />}
+                  <text x={n.kind === "aws" ? 22 : 12} y="25" fill="#f3f5ef" fontSize="13.5" fontWeight="600">{n.label}</text>
+                  <text x={n.kind === "aws" ? 22 : 12} y="43" fill="#9aa6ad" fontSize="11.5">{n.sub}</text>
                 </g>
               );
             })}

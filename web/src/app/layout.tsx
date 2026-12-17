@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk, Instrument_Serif, Noto_Sans_Devanagari, Noto_Serif_Devanagari } from "next/font/google";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
+import { MuiProvider } from "@/components/providers/mui-provider";
+import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -21,10 +24,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${inter.variable} ${grotesk.variable} ${serif.variable} ${deva.variable} ${devaSerif.variable}`}>
       <body className="min-h-dvh bg-obsidian text-winter antialiased">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-signal focus:px-3 focus:py-2 focus:text-obsidian">
-          Skip to content
-        </a>
-        {children}
+        <AppRouterCacheProvider options={{ enableCssLayer: true }}>
+          <MuiProvider>
+            <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-signal focus:px-3 focus:py-2 focus:text-obsidian">
+              Skip to content
+            </a>
+            {children}
+          </MuiProvider>
+        </AppRouterCacheProvider>
       </body>
     </html>
   );

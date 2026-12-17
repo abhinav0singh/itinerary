@@ -4,8 +4,9 @@
  * right panel and a chronological timeline. Every result states its evidence level and data ages.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { RefreshCw, ArrowRight, BellPlus, CloudFog, Languages, Map as MapIcon, Route } from "lucide-react";
+import { RefreshCw, ArrowRight, BellPlus, CloudFog, Map as MapIcon, Route } from "lucide-react";
 import { api } from "@/lib/api";
 import type { RiskResponse } from "@/lib/contracts";
 import { useJourney } from "@/lib/store";
@@ -17,13 +18,15 @@ import { stationName } from "@/lib/mock/reference";
 import { Button } from "@/components/ui/button";
 import { Callout, Skeleton, SectionLabel, More } from "@/components/ui/misc";
 import { Badge } from "@/components/ui/badge";
-import { CorridorMap, type MapLeg } from "@/components/map/corridor-map";
+import type { MapLeg } from "@/components/map/corridor-map";
 import { EvidenceCard } from "./evidence-card";
 import { LegCard } from "./leg-card";
 import { SubscribeDialog } from "./subscribe-dialog";
 import { Explanation } from "./explanation";
 import { SyntheticTag } from "@/components/shell/data-source-badge";
 import { cn } from "@/lib/utils";
+
+const CorridorMap = dynamic(() => import("@/components/map/corridor-map").then((m) => m.CorridorMap), { ssr: false, loading: () => <div className="h-full animate-pulse rounded-2xl bg-graphite" /> });
 
 export function JourneyWorkspace() {
   const { submitted, setRisk } = useJourney();
@@ -112,22 +115,19 @@ export function JourneyWorkspace() {
               <p className="truncate font-display text-lg font-semibold">
                 {stationName(submitted.from)} → {stationName(submitted.change)} → {stationName(submitted.to)}
               </p>
-              <p className="text-xs text-steel">
-                Boarding {submitted.date} · trains {submitted.leg1_train} and {submitted.leg2_train}
-              </p>
+              <p className="text-xs text-steel">{new Date(`${submitted.date}T12:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })} <span className="mx-1 text-white/20">·</span> 2 trains <span className="mx-1 text-white/20">·</span> change at {stationName(submitted.change)}</p>
             </div>
-            <MapLegend />
+            <div className="hidden shrink-0 items-center gap-3 text-[10px] text-steel sm:flex"><span className="flex items-center gap-1.5"><i className="h-0.5 w-4 rounded bg-winter" />First train</span><span className="flex items-center gap-1.5"><i className="h-0.5 w-4 rounded bg-signal" />Connection</span></div>
           </div>
-          <div className="relative min-h-0 flex-1 bg-obsidian p-4">
+          <div className="relative min-h-0 flex-1 bg-obsidian p-3">
             {corridor ? <CorridorMap stations={corridor.stations} legs={legs} transfer={submitted.change} fogAt={fogAt} selected={selected} onSelect={setSelected} /> : <Skeleton className="h-full" />}
             {selected && corridor && <StationPopover code={selected} risk={risk} onClose={() => setSelected(null)} />}
           </div>
-          {risk && <Timeline risk={risk} />}
         </div>
       </div>
 
       {/* Contextual panel */}
-      <aside aria-label="Journey details" className="flex flex-col gap-4 p-4 lg:p-5">
+      <aside aria-label="Journey details" className="flex flex-col gap-3 p-4 lg:p-5">
         <div className="flex items-center justify-between gap-2">
           <p className="flex items-center gap-2 text-xs text-steel" aria-live="polite">
             <SyntheticTag />
@@ -167,7 +167,6 @@ export function JourneyWorkspace() {
           <>
             <EvidenceCard r={risk} />
             <TransferCard r={risk} />
-            <Warnings r={risk} />
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button className="flex-1" onClick={() => setSubOpen(true)}>
                 <BellPlus /> Watch this journey
@@ -178,15 +177,22 @@ export function JourneyWorkspace() {
                 </Link>
               </Button>
             </div>
-            {risk.legs.map((l) => (
-              <LegCard key={l.leg} leg={l} budget={l.leg === 1 ? budget : undefined} factsOnly={risk.evidence_level === "facts"} />
-            ))}
-            <FogCard r={risk} />
-            <Explanation req={submitted} risk={risk} />
-            <AlternativesPreview r={risk} />
-            <div className="lg:hidden">
-              <Timeline risk={risk} />
-            </div>
+            <TrainAtAGlance r={risk} />
+            <details className="group rounded-2xl border border-line bg-graphite/65">
+              <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 text-sm font-medium marker:hidden [&::-webkit-details-marker]:hidden">
+                <span className="grid size-7 place-items-center rounded-full bg-white/5 text-signal"><Route className="size-4" /></span>
+                More journey detail <span className="text-xs font-normal text-steel">live data, fog, timetable</span>
+                <span className="ml-auto text-steel transition-transform group-open:rotate-180">⌄</span>
+              </summary>
+              <div className="space-y-3 border-t border-line p-3">
+                <Warnings r={risk} />
+                {risk.legs.map((l) => <LegCard key={l.leg} leg={l} budget={l.leg === 1 ? budget : undefined} factsOnly={risk.evidence_level === "facts"} />)}
+                <FogCard r={risk} />
+                <Explanation req={submitted} risk={risk} />
+                <AlternativesPreview r={risk} />
+                <Timeline risk={risk} />
+              </div>
+            </details>
           </>
         )}
       </aside>
@@ -205,13 +211,26 @@ function diffEvidence(a: RiskResponse, b: RiskResponse): string[] {
   return out;
 }
 
-function MapLegend() {
+function TrainAtAGlance({ r }: { r: RiskResponse }) {
   return (
-    <ul className="flex shrink-0 items-center gap-3 text-[11px] text-steel">
-      <li className="flex items-center gap-1.5"><span className="h-1 w-4 rounded bg-winter" />Leg 1</li>
-      <li className="flex items-center gap-1.5"><span className="h-1 w-4 rounded bg-wave" />Leg 2</li>
-      <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-fog/50" />Fog</li>
-    </ul>
+    <section aria-label="Your trains" className="overflow-hidden rounded-2xl border border-line bg-graphite">
+      <div className="flex items-center justify-between px-4 py-3">
+        <SectionLabel>Your trains</SectionLabel>
+        <span className="text-[10px] uppercase tracking-[.14em] text-steel">{r.legs.length} legs</span>
+      </div>
+      <div className="divide-y divide-line">
+        {r.legs.map((leg) => (
+          <div key={leg.leg} className="flex items-center gap-3 px-4 py-3">
+            <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg text-[10px] font-semibold", leg.leg === 1 ? "bg-white/10 text-winter" : "bg-signal/10 text-signal")}>{leg.leg === 1 ? "01" : "02"}</span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm"><span className="font-mono font-semibold">{leg.train}</span> <span className="text-steel">{leg.from} <span className="text-white/25">→</span> {leg.to}</span></p>
+              <p className="mt-0.5 text-xs text-steel">{leg.event === "arrival" ? "Arrives" : "Leaves"} {stationName(leg.at)} · {istStamp(leg.scheduled)}</p>
+            </div>
+            <span className={cn("shrink-0 text-xs tabular-nums", leg.delay_p50 != null && leg.delay_p50 > 0 ? "text-medium" : "text-reliable")}>{leg.delay_p50 != null ? `+${leg.delay_p50} min` : "No estimate"}</span>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -220,7 +239,7 @@ function TransferCard({ r }: { r: RiskResponse }) {
   const leg1 = r.legs[0];
   const est = leg1.delay_p50 !== null ? r.scheduled_slack_min - leg1.delay_p50 : null;
   return (
-    <section aria-label="Transfer window" className="rounded-xl border border-line bg-graphite p-4">
+    <section aria-label="Transfer window" className="rounded-2xl border border-line bg-graphite p-4 shadow-sm">
       <SectionLabel>Time to change at {stationName(leg1.at)}</SectionLabel>
       <div className="mt-3 grid grid-cols-3 gap-3 text-center">
         <div>
@@ -258,7 +277,7 @@ function Warnings({ r }: { r: RiskResponse }) {
 function FogCard({ r }: { r: RiskResponse }) {
   const f = r.fog_risk;
   return (
-    <section aria-label="Fog" className="rounded-xl border border-fog/30 bg-fog/[0.04] p-4">
+    <section aria-label="Fog" className="rounded-2xl border border-fog/30 bg-fog/[0.04] p-4 shadow-sm">
       <p className="flex items-center gap-2 text-sm">
         <CloudFog className="size-4 text-fog" aria-hidden />
         {f ? (
@@ -285,7 +304,7 @@ function FogCard({ r }: { r: RiskResponse }) {
 
 function AlternativesPreview({ r }: { r: RiskResponse }) {
   return (
-    <section aria-label="Alternatives" className="rounded-xl border border-line bg-graphite p-4">
+    <section aria-label="Alternatives" className="rounded-2xl border border-line bg-graphite p-4 shadow-sm">
       <div className="flex items-center justify-between">
         <SectionLabel>Alternatives from {r.legs[1].from}</SectionLabel>
         <Link href="/compare" className="text-xs text-signal hover:underline">

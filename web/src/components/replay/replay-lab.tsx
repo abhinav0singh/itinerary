@@ -139,9 +139,11 @@ export function ReplayLab() {
       </div>
 
       {/* Replay chooser */}
-      <section aria-labelledby="pick" className="flex flex-col gap-3">
+      <section aria-labelledby="pick" className="relative isolate flex flex-col gap-4 overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0d1419] p-5 md:p-7">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_88%_28%,rgba(119,215,208,.1),transparent_34%)]" />
         <div className="min-w-0">
-          <h2 id="pick" className="font-display text-2xl font-semibold tracking-tight">
+          <p className="mb-3 flex items-center gap-2 font-mono text-[10px] tracking-[.2em] text-[#77d7d0]"><History className="size-3.5" /> JOURNEY REPLAY / 04</p>
+          <h2 id="pick" className="font-display text-3xl font-medium tracking-[-.035em] text-white md:text-4xl">
             {(replay?.journey.title ?? selected?.title ?? "Replay Lab").replace(/^SYNTHETIC:\s*/, "")}
           </h2>
           {replay && (

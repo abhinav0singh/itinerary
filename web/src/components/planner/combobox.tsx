@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils";
 export type Option = { value: string; label: string; hint?: string; badge?: string; disabled?: boolean; keywords?: string };
 
 export function Combobox({
-  label, value, onChange, options, placeholder, emptyText = "No matches", invalid, describedBy, compact,
+  label, value, onChange, options, placeholder, emptyText = "No matches", invalid, describedBy, compact, appearance = "default",
 }: {
-  label: string; value: string; onChange: (v: string) => void; options: Option[]; placeholder?: string; emptyText?: string; invalid?: boolean; describedBy?: string; compact?: boolean;
+  label: string; value: string; onChange: (v: string) => void; options: Option[]; placeholder?: string; emptyText?: string; invalid?: boolean; describedBy?: string; compact?: boolean; appearance?: "default" | "dark";
 }) {
   const id = useId();
   const listId = `${id}-list`;
@@ -45,11 +45,11 @@ export function Combobox({
 
   return (
     <div className="relative">
-      <label htmlFor={id} className={cn("mb-1.5 block text-xs font-medium text-steel", compact && "sr-only")}>
+      <label htmlFor={id} className={cn("mb-1.5 block text-xs font-medium", appearance === "dark" ? "text-white/55" : "text-steel", compact && "sr-only")}>
         {label}
       </label>
-      <div className={cn("flex items-center rounded-lg border bg-obsidian/60 transition-colors focus-within:border-signal", invalid ? "border-disruption/70" : "border-line")}>
-        <Search className="ml-3 size-4 shrink-0 text-steel" aria-hidden />
+      <div className={cn("flex items-center rounded-xl border transition-colors", appearance === "dark" ? "bg-white/[.035] focus-within:border-[#c8f36d]" : "bg-obsidian/60 focus-within:border-signal", invalid ? "border-disruption/70" : appearance === "dark" ? "border-white/12" : "border-line")}>
+        <Search className={cn("ml-3 size-4 shrink-0", appearance === "dark" ? "text-white/40" : "text-steel")} aria-hidden />
         <input
           ref={inputRef}
           id={id}
@@ -62,7 +62,7 @@ export function Combobox({
           aria-describedby={describedBy}
           autoComplete="off"
           spellCheck={false}
-          className="h-11 w-full min-w-0 bg-transparent px-2.5 text-sm text-winter placeholder:text-steel/70 focus:outline-none"
+          className={cn("h-11 w-full min-w-0 bg-transparent px-2.5 text-sm focus:outline-none", appearance === "dark" ? "text-white placeholder:text-white/35" : "text-winter placeholder:text-steel/70")}
           placeholder={selected ? "" : placeholder}
           value={open ? query : selected ? `${selected.value} · ${selected.label}` : query}
           onFocus={() => {
@@ -95,15 +95,15 @@ export function Combobox({
           }}
         />
         {value && (
-          <button type="button" className="mr-2 rounded p-1 text-steel hover:text-winter" onClick={() => { onChange(""); inputRef.current?.focus(); }} aria-label={`Clear ${label}`}>
+          <button type="button" className={cn("mr-2 rounded p-1", appearance === "dark" ? "text-white/45 hover:text-white" : "text-steel hover:text-winter")} onClick={() => { onChange(""); inputRef.current?.focus(); }} aria-label={`Clear ${label}`}>
             <X className="size-3.5" />
           </button>
         )}
       </div>
       {open && (
-        <ul id={listId} role="listbox" aria-label={label} className="absolute z-50 mt-1 max-h-72 w-full min-w-[260px] overflow-auto rounded-lg border border-line bg-graphite p-1 shadow-2xl">
+        <ul id={listId} role="listbox" aria-label={label} className={cn("absolute z-50 mt-1 max-h-72 w-full min-w-[260px] overflow-auto rounded-xl border p-1 shadow-2xl", appearance === "dark" ? "border-white/10 bg-[#11171d]" : "border-line bg-graphite")}>
           {filtered.length === 0 ? (
-            <li className="px-3 py-3 text-sm text-steel" role="option" aria-selected={false} aria-disabled>
+            <li className={cn("px-3 py-3 text-sm", appearance === "dark" ? "text-white/45" : "text-steel")} role="option" aria-selected={false} aria-disabled>
               {emptyText}
             </li>
           ) : (
@@ -120,18 +120,18 @@ export function Combobox({
                 }}
                 onMouseEnter={() => setActive(i)}
                 className={cn(
-                  "flex cursor-pointer items-center gap-3 rounded-md px-2.5 py-2 text-sm",
-                  i === active && "bg-graphite-2",
+                  "flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-sm",
+                  i === active && (appearance === "dark" ? "bg-white/10" : "bg-graphite-2"),
                   o.disabled && "cursor-not-allowed opacity-45",
                 )}
               >
-                <span className="w-12 shrink-0 font-mono text-xs text-signal">{o.value}</span>
+                <span className={cn("w-12 shrink-0 font-mono text-xs", appearance === "dark" ? "text-[#c8f36d]" : "text-signal")}>{o.value}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate">{o.label}</span>
-                  {o.hint && <span className="block truncate text-xs text-steel">{o.hint}</span>}
+                  <span className={cn("block truncate", appearance === "dark" ? "text-white/90" : "")}>{o.label}</span>
+                  {o.hint && <span className={cn("block truncate text-xs", appearance === "dark" ? "text-white/45" : "text-steel")}>{o.hint}</span>}
                 </span>
-                {o.badge && <span className="rounded border border-line px-1.5 text-[10px] text-steel">{o.badge}</span>}
-                {o.value === value && <Check className="size-4 text-signal" aria-hidden />}
+                {o.badge && <span className={cn("rounded border px-1.5 text-[10px]", appearance === "dark" ? "border-white/15 text-white/55" : "border-line text-steel")}>{o.badge}</span>}
+                {o.value === value && <Check className={cn("size-4", appearance === "dark" ? "text-[#c8f36d]" : "text-signal")} aria-hidden />}
               </li>
             ))
           )}

@@ -4,8 +4,9 @@
  * The track weaves through the page margins and crosses over between sections, passing
  * yellow station boards on the way (Delhi → Kanpur → Varanasi → Patna). Opaque sections act as tunnels.
  *
- * Scroll progress drives an Anime.js animation (onScroll sync with smoothing); each car is placed
- * on the SVG path with getPointAtLength. Reduced motion: the train stays parked at the first station.
+ * Scroll progress drives an Anime.js animation (1:1 scroll sync); each car is placed on the SVG path
+ * with getPointAtLength. Reduced motion: the train stays parked at the first station. The decoration
+ * is omitted when the viewport is too narrow to give the track room beside the content.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { animate, onScroll } from "animejs";
@@ -72,6 +73,7 @@ function Loco() {
       <rect x="-12" y="-5" width="7" height="3" rx="0.6" fill="#1a1c22" opacity="0.8" />
       <rect x="2" y="-5" width="7" height="3" rx="0.6" fill="#1a1c22" opacity="0.8" />
       <circle cx="22.5" cy="0" r="1.6" fill="#fff6dc" />
+      {[-14, 14].map((x) => <Wheel key={x} x={x} />)}
     </g>
   );
 }
@@ -83,6 +85,16 @@ function Coach() {
       {[-14, -7, 0, 7, 14].map((x) => (
         <rect key={x} x={x - 2} y="-5" width="4" height="2.6" rx="0.5" fill="#f3e7cf" opacity="0.9" />
       ))}
+      {[-13, 13].map((x) => <Wheel key={x} x={x} />)}
+    </g>
+  );
+}
+
+function Wheel({ x }: { x: number }) {
+  return (
+    <g data-wheel data-cx={x} data-cy="6.5" transform={`rotate(0 ${x} 6.5)`}>
+      <circle cx={x} cy="6.5" r="2.6" fill="#1a1c22" />
+      <circle cx={x} cy="6.5" r="0.8" fill="#f3e7cf" />
     </g>
   );
 }
@@ -116,7 +128,7 @@ export function ScrollTrain({ rootId }: { rootId: string }) {
     const root = document.getElementById(rootId);
     if (!geo || !path || !root) return;
     const total = path.getTotalLength();
-    const scale = geo.narrow ? 0.55 : 1.7;
+    const scale = 1.7;
     const trainLen = (CARS.reduce((t, c) => t + c.len + GAP, 0) - GAP) * scale;
     const place = (p: number) => {
       // Head of the train; cars follow behind along the path.
@@ -129,6 +141,12 @@ export function ScrollTrain({ rootId }: { rootId: string }) {
         const c = path.getPointAtLength(l);
         const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
         carRefs.current[i]?.setAttribute("transform", `translate(${c.x} ${c.y}) rotate(${ang}) scale(${scale})`);
+        carRefs.current[i]?.querySelectorAll<SVGGElement>("[data-wheel]").forEach((wheel) => {
+          const cx = Number(wheel.getAttribute("data-cx"));
+          const cy = Number(wheel.getAttribute("data-cy"));
+          const rotation = ((l / 3) * 180 / Math.PI) % 360;
+          wheel.setAttribute("transform", `rotate(${rotation} ${cx} ${cy})`);
+        });
         if (i === 0 && glowRef.current) {
           const r = (ang * Math.PI) / 180;
           glowRef.current.setAttribute("cx", String(c.x + Math.cos(r) * 30 * scale));
@@ -145,14 +163,14 @@ export function ScrollTrain({ rootId }: { rootId: string }) {
       ease: "linear",
       duration: 1000,
       onUpdate: () => place(state.p),
-      autoplay: onScroll({ target: root, enter: { target: "top", container: "top" }, leave: { target: "bottom", container: "bottom" }, sync: 0.12 }),
+      autoplay: onScroll({ target: root, enter: { target: "top", container: "top" }, leave: { target: "bottom", container: "bottom" }, sync: true }),
     });
     return () => {
       a.revert();
     };
   }, [geo, reduced, rootId]);
 
-  if (!geo) return null;
+  if (!geo || geo.narrow) return null;
   return (
     <svg className="pointer-events-none absolute inset-0 z-0" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} aria-hidden>
       <defs>
@@ -166,9 +184,9 @@ export function ScrollTrain({ rootId }: { rootId: string }) {
         </radialGradient>
       </defs>
       {/* track: sleepers, then a double rail drawn as a wide ink stroke with a paper stroke inside */}
-      <path d={geo.path} fill="none" stroke="#d3c8b0" strokeWidth={geo.narrow ? 7 : 24} strokeDasharray={geo.narrow ? "1.5 4" : "3.5 8"} />
-      <path d={geo.path} fill="none" stroke="#545b63" strokeWidth={geo.narrow ? 4.5 : 16} />
-      <path ref={pathRef} d={geo.path} fill="none" stroke="#f3eee2" strokeWidth={geo.narrow ? 2.5 : 12.5} />
+      <path d={geo.path} fill="none" stroke="#d3c8b0" strokeWidth="24" strokeDasharray="3.5 8" />
+      <path d={geo.path} fill="none" stroke="#545b63" strokeWidth="16" />
+      <path ref={pathRef} d={geo.path} fill="none" stroke="#f3eee2" strokeWidth="12.5" />
 
       {!geo.narrow &&
         geo.stations.map((s) => (
@@ -182,14 +200,14 @@ export function ScrollTrain({ rootId }: { rootId: string }) {
           </g>
         ))}
 
-      <circle ref={glowRef} r={geo.narrow ? 10 : 26} fill="url(#st-glow)" />
+      <circle ref={glowRef} r="26" fill="url(#st-glow)" />
       {CARS.map((c, i) => (
         <g key={i} ref={(el) => { carRefs.current[i] = el; }}>
           {c.kind === "loco" ? <Loco /> : <Coach />}
         </g>
       ))}
       {/* fog drifts over the track, so the train runs through it */}
-      {!geo.narrow && geo.fog.map((f, i) => <ellipse key={i} cx={f.x} cy={f.y} rx={f.r} ry={f.r * 0.55} fill="url(#st-fog)" />)}
+      {geo.fog.map((f, i) => <ellipse key={i} cx={f.x} cy={f.y} rx={f.r} ry={f.r * 0.55} fill="url(#st-fog)" />)}
     </svg>
   );
 }

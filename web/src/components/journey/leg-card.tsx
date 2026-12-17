@@ -7,6 +7,7 @@ import { stationName } from "@/lib/mock/reference";
 import { DelayRange } from "./delay-range";
 import { Badge } from "@/components/ui/badge";
 import { More } from "@/components/ui/misc";
+import Paper from "@mui/material/Paper";
 
 const AGE_BASIS: Record<string, string> = {
   since_report: "since the provider's report",
@@ -28,7 +29,7 @@ const RUN: Record<string, { text: string; tone: "neutral" | "reliable" | "disrup
 export function LegCard({ leg, budget, factsOnly }: { leg: Leg; budget?: number; factsOnly?: boolean }) {
   const run = RUN[leg.run_status ?? "scheduled"];
   return (
-    <section aria-label={`Leg ${leg.leg}`} className="rounded-xl border border-line bg-graphite p-4">
+    <Paper component="section" variant="outlined" aria-label={`Leg ${leg.leg}`} className="rounded-2xl border border-line bg-graphite p-4 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-steel">
@@ -80,6 +81,6 @@ export function LegCard({ leg, budget, factsOnly }: { leg: Leg; budget?: number;
           {leg.timetable.latest_observed_run && `, last seen running ${leg.timetable.latest_observed_run}`}.
         </p>
       </More>
-    </section>
+    </Paper>
   );
 }
