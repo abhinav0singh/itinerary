@@ -4,12 +4,12 @@ from pathlib import Path
 
 import pytest
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-for p in (ROOT, os.path.join(ROOT, "services", "common")):
+ROOT = Path(__file__).resolve().parents[1]
+for p in (str(ROOT), os.path.join(str(ROOT), "services", "common")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-PROCESSED = Path(ROOT) / "data" / "processed"
+PROCESSED = ROOT / "data" / "processed"
 
 
 def need(path: Path):
