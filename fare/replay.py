@@ -63,14 +63,19 @@ def window_of(d: date) -> str:
     return "outside_windows"
 
 
-def assert_replay_allowed(journey: Journey, freeze_path: str = "eval/freeze.json", allow_test: bool = False) -> str:
+def assert_replay_allowed(journey: Journey, allow_test: bool = False) -> str:
+    """Test-window and Dec 2026 holdout journeys are protected (CLAUDE.md rule 2): they need
+    allow_test=True and the eval-freeze git tag (fare.guard.require_freeze)."""
+    from .guard import FreezeRequired, protected, require_freeze
     w = window_of(journey.service_date)
-    if w == "test":
+    if protected(journey.service_date):
         if not allow_test:
-            raise TestWindowLocked(f"{journey.pair_id} on {journey.service_date} is in the final test window; "
-                                   "pass allow_test=True only for the single frozen test run")
-        if not os.path.exists(freeze_path):
-            raise TestWindowLocked(f"test-window replay refused: {freeze_path} not found (no eval-freeze yet)")
+            raise TestWindowLocked(f"{journey.pair_id} on {journey.service_date} is in a protected window ({w}); "
+                                   "pass allow_test=True only for the single frozen run")
+        try:
+            require_freeze()
+        except FreezeRequired as e:
+            raise TestWindowLocked(str(e)) from e
     return w
 
 
@@ -85,7 +90,6 @@ class ReplayConfig:
     hard_budget: int | None = None
     alert_cfg: AlertConfig = field(default_factory=AlertConfig)
     sub_id: str = "replay"
-    freeze_path: str = "eval/freeze.json"
     allow_test: bool = False
     synthetic: bool = False
     include_frames: bool = True              # False for bulk alert evaluation (smaller output)
@@ -188,7 +192,7 @@ def _frame(i, tau, journey, polled, deltas, live, fc, out, evidence, state, acts
 def run_replay(journey: Journey, leg1_stops: Sequence[StopEvent], leg2_stops: Sequence[StopEvent],
                history, model: RiskModel, cfg: ReplayConfig,
                forecast: ForecastSource | None = None) -> dict:
-    window = assert_replay_allowed(journey, cfg.freeze_path, cfg.allow_test)
+    window = assert_replay_allowed(journey, cfg.allow_test)
     if not isinstance(history, HistoryIndex):
         history = HistoryIndex(history)
     forecast = forecast or NullForecastSource()

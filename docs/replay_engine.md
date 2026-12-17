@@ -45,8 +45,8 @@ the stops that were never reported.
   not new evidence. Distinct daily forecast issues can alert 12–48 h out.
 - A fixed seed reproduces the replay byte for byte, and different seeds differ. The missing share
   matches q within 1 point on 10,000 stops.
-- Test-window journeys (16 Jan – 7 Feb 2026) raise `TestWindowLocked` unless `allow_test=True` and
-  `eval/freeze.json` exists.
+- Test-window (16 Jan – 7 Feb 2026) and Dec 2026 holdout journeys raise `TestWindowLocked` unless
+  `allow_test=True` and the `eval-freeze` git tag exists (`fare.guard.require_freeze`).
 - Every public frame passes `assert_no_future`: no timestamp is later than the frame's `t`, and
   `outcome` appears only on the last frame. The build refuses to write a file that fails this check.
 

@@ -141,17 +141,18 @@ def test_outcome_label_quality_and_mct():
     assert oc["leg2_departure_basis"] == "recorded_departure"
 
 
-def test_test_window_is_locked_until_freeze(tmp_path):
+def test_test_window_and_holdout_are_locked_until_freeze(monkeypatch):
+    monkeypatch.delenv("FARE_UNIT_TEST_FAKE_FREEZE", raising=False)
+    monkeypatch.setattr("fare.guard.freeze_tag_exists", lambda: False)
+    for d in (date(2026, 1, 20), date(2026, 12, 10)):
+        j, a, b, h = _missed(d)
+        with pytest.raises(TestWindowLocked):
+            run_replay(j, a, b, h, ReferenceModel(), ReplayConfig(SC["base"], 101))
+        with pytest.raises(TestWindowLocked):
+            run_replay(j, a, b, h, ReferenceModel(), ReplayConfig(SC["base"], 101, allow_test=True))
+    monkeypatch.setattr("fare.guard.freeze_tag_exists", lambda: True)
     j, a, b, h = _missed(date(2026, 1, 20))
-    assert window_of(date(2026, 1, 20)) == "test"
-    with pytest.raises(TestWindowLocked):
-        run_replay(j, a, b, h, ReferenceModel(), ReplayConfig(SC["base"], 101))
-    with pytest.raises(TestWindowLocked):
-        run_replay(j, a, b, h, ReferenceModel(),
-                   ReplayConfig(SC["base"], 101, allow_test=True, freeze_path=str(tmp_path / "freeze.json")))
-    (tmp_path / "freeze.json").write_text("{}")
-    doc = run_replay(j, a, b, h, ReferenceModel(),
-                     ReplayConfig(SC["base"], 101, allow_test=True, freeze_path=str(tmp_path / "freeze.json")))
+    doc = run_replay(j, a, b, h, ReferenceModel(), ReplayConfig(SC["base"], 101, allow_test=True))
     assert doc["window"] == "test"
 
 

@@ -7,7 +7,7 @@
   python -m eval.run_replays --stop-events data/processed/stop_events.parquet \
       --population eval/population.parquet --start 2026-01-01 --end 2026-01-15 --out build/replays
 
-  # final test window: refused unless eval/freeze.json exists and --allow-test is given
+  # final test window / Dec 2026 holdout: refused unless the eval-freeze tag exists and --allow-test is given
   python -m eval.run_replays ... --start 2026-01-16 --end 2026-02-07 --allow-test
 
 Writes:
@@ -48,7 +48,7 @@ def _work(task):
     jn, pol, sc_name, seed = task
     j, s1, s2 = _G["inputs"][jn]
     cfg = ReplayConfig(_G["scenarios"][sc_name], seed, policy=pol, synthetic=_G["synthetic"],
-                       allow_test=_G["allow_test"], freeze_path=_G["freeze_path"],
+                       allow_test=_G["allow_test"], 
                        provider_report_time_available=_G["prt"], include_frames=False)
     rec = journey_record(run_replay(j, s1, s2, _G["history"], _G["model"], cfg, _G["forecast"]))
     rec["direction"] = direction(j.leg1.board_station, j.change_station, j.leg2.alight_station)
@@ -89,7 +89,6 @@ def main(argv=None) -> int:
     ap.add_argument("--policies", default="a4,fixed_120")
     ap.add_argument("--frames", default="first-seed", help="which runs are written as UI replay files: 'first-seed' (every scenario, first seed, first policy) or 'none'")
     ap.add_argument("--allow-test", action="store_true")
-    ap.add_argument("--freeze-path", default="eval/freeze.json")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
 
@@ -142,7 +141,7 @@ def main(argv=None) -> int:
     if not isinstance(history, HistoryIndex):
         history = HistoryIndex(history)
     _G.update(inputs=inputs, scenarios=scenarios, synthetic=synthetic, allow_test=a.allow_test,
-              freeze_path=a.freeze_path, prt=not a.no_provider_report_time, history=history, model=model,
+              prt=not a.no_provider_report_time, history=history, model=model,
               forecast=forecast)
     sc_names = a.scenarios.split(",")
     tasks = [(jn, pol, sc, seed) for jn in range(len(inputs)) for pol in policies for sc in sc_names for seed in seeds]
@@ -181,7 +180,7 @@ def main(argv=None) -> int:
             j, s1, s2 = inputs[jn]
             for sc_name in sc_names:
                 cfg = ReplayConfig(scenarios[sc_name], seeds[0], policy=policies[0], synthetic=synthetic,
-                                   allow_test=a.allow_test, freeze_path=a.freeze_path,
+                                   allow_test=a.allow_test,
                                    provider_report_time_available=not a.no_provider_report_time)
                 doc = run_replay(j, s1, s2, history, model, cfg, forecast)
                 title = None
