@@ -26,7 +26,19 @@ const LEG2 = [560, W - 40] as const;
 type Pt = { code: string; name: string; at: number; x: number; leg: 1 | 2 };
 
 function legStops(r: ReplayResponse, leg: 1 | 2, span: readonly [number, number]): Pt[] {
-  const s = (r.stops ?? []).filter((x) => x.leg === leg);
+  let s = (r.stops ?? []).filter((x) => x.leg === leg);
+  // Trim each leg at the change station: leg 1 ends there, leg 2 starts there.
+  const ci = s.findIndex((x) => x.station === r.journey.change);
+  if (ci >= 0) s = leg === 1 ? s.slice(0, ci + 1) : s.slice(ci);
+  const leg1 = r.journey.legs.find((l) => l.leg === leg);
+  if (leg1 && leg === 1) {
+    const fi = s.findIndex((x) => x.station === leg1.from);
+    if (fi > 0) s = s.slice(fi);
+  }
+  if (leg1 && leg === 2) {
+    const ti = s.findIndex((x) => x.station === leg1.to);
+    if (ti >= 0) s = s.slice(0, ti + 1);
+  }
   const times = s.map((x) => toMs((x.sched_dep ?? x.sched_arr)!));
   const t0 = times[0];
   const t1 = times[times.length - 1];

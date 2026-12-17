@@ -75,8 +75,34 @@ export function Planner() {
   const issuesFor = (f: string) => validation?.issues.filter((i) => i.field === f) ?? [];
   const errorFor = (f: string) => issuesFor(f).some((i) => i.severity === "error");
 
-  const example = () =>
-    setDraft({ from: "NDLS", change: "CNB", to: "BSB", date: addDays(today, 1), leg1_train: "12560", leg2_train: "04403", leg2_date: undefined });
+  // Pick an example the current timetable can actually check (fixtures or the live corridor).
+  const example = () => {
+    const fallback: Partial<Draft> = { from: "NDLS", change: "CNB", to: "BSB", date: addDays(today, 1), leg1_train: "12560", leg2_train: "04403", leg2_date: undefined };
+    if (!corridor) return setDraft(fallback);
+    const ctx = { train: (n: string) => corridor.trains.find((t) => t.number === n), station: (c: string) => corridor.stations.find((s) => s.code === c) };
+    const changes = corridor.stations.filter((s) => s.change_station).map((s) => s.code);
+    const prefer = (a: string) => (a === "CNB" ? 0 : 1);
+    for (const change of [...changes].sort((a, b) => prefer(a) - prefer(b))) {
+      for (const t1 of corridor.trains) {
+        const i = t1.stops.findIndex((x) => x.station === change);
+        if (i <= 0) continue;
+        for (const t2 of corridor.trains) {
+          if (t2.number === t1.number) continue;
+          const j = t2.stops.findIndex((x) => x.station === change);
+          if (j < 0 || j === t2.stops.length - 1) continue;
+          const from = t1.stops[0].station;
+          const to = t2.stops[t2.stops.length - 1].station;
+          if (from === to) continue;
+          for (let d = 1; d <= 3; d++) {
+            const cand: Partial<Draft> = { from, change, to, date: addDays(today, d), leg1_train: t1.number, leg2_train: t2.number, leg2_date: undefined };
+            const r = toRequest({ ...draft, ...cand } as Draft);
+            if (r && validateJourney(r, ctx, today).ok) return setDraft(cand);
+          }
+        }
+      }
+    }
+    setDraft(fallback);
+  };
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
