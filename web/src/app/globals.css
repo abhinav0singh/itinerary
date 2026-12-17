@@ -119,3 +119,15 @@ html:lang(hi) * {
   letter-spacing: normal !important;
   text-transform: none !important;
 }
+
+/* Landing hero motion */
+@keyframes hero-kenburns { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.08) translate3d(-1.5%, -1%, 0); } }
+@keyframes hero-breathe { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+@keyframes hero-drift { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+.hero-kenburns { animation: hero-kenburns 28s ease-in-out infinite alternate; will-change: transform; }
+.hero-headlight { animation: hero-breathe 3.6s ease-in-out infinite; mix-blend-mode: screen; }
+.hero-fog-band { animation: hero-drift 18s ease-in-out infinite alternate; }
+.hero-fog-band-2 { animation: hero-drift 24s ease-in-out infinite alternate-reverse; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-kenburns, .hero-headlight, .hero-fog-band, .hero-fog-band-2 { animation: none; }
+}

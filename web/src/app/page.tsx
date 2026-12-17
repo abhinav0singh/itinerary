@@ -8,7 +8,7 @@ import { SearchCard } from "@/components/landing/search-card";
 import { ScrollTrain } from "@/components/landing/scroll-train";
 import { cn } from "@/lib/utils";
 import { WaveScene } from "@/components/landing/scenes";
-import { Hero3DLazy, HeroFog } from "@/components/landing/hero-lazy";
+import { HeroFog, HeroImage } from "@/components/landing/hero-lazy";
 import { RevealOnScroll } from "@/components/motion/reveal";
 
 const BENEFITS: { icon: typeof Radar; h: Key; t: Key }[] = [
@@ -41,24 +41,21 @@ export default function Home() {
       <main id="main">
         {/* Hero: headline beside the drawn fog scene, search card across the bottom edge. */}
         <section className="relative" aria-labelledby="hero-h" data-station="New Delhi|नई दिल्ली">
-          <div className="relative h-[78svh] min-h-[560px] w-full overflow-hidden md:h-[86svh] md:min-h-[640px]">
-            <Hero3DLazy className="absolute inset-0" />
-            {/* Paper wash so the words stay readable over the scene. */}
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/90 via-obsidian/20 to-transparent md:bg-[linear-gradient(90deg,var(--obsidian)_0%,color-mix(in_oklab,var(--obsidian)_75%,transparent)_30%,transparent_55%)]" />
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-obsidian to-transparent" />
+          <div className="relative h-[80svh] min-h-[580px] w-full overflow-hidden bg-[#152238] md:h-[86svh] md:min-h-[640px]">
+            <HeroImage />
             <HeroFog />
-            <div className="relative mx-auto max-w-6xl px-5 pt-6 md:px-8 md:pt-20">
-              <p className="text-xs uppercase tracking-[0.22em] text-fog">
+            <div className="relative mx-auto max-w-6xl px-5 pt-8 md:px-8 md:pt-24">
+              <p className="text-xs uppercase tracking-[0.22em] text-[#c9d3df]">
                 <T k="hero.kicker" />
               </p>
-              <h1 id="hero-h" className="mt-4 font-serif text-6xl leading-[0.95] tracking-tight md:text-8xl">
+              <h1 id="hero-h" className="mt-4 font-serif text-6xl leading-[0.95] tracking-tight text-[#f6f1e6] md:text-8xl">
                 <T k="hero.title1" />
                 <br />
-                <em className="text-signal">
+                <em className="text-[#f2cf8a]">
                   <T k="hero.title2" />
                 </em>
               </h1>
-              <p className="mt-6 max-w-md text-lg text-steel">
+              <p className="mt-6 max-w-md text-lg text-[#d9dfe7]">
                 <T k="hero.sub" />
               </p>
             </div>
