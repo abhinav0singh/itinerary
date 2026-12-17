@@ -34,16 +34,10 @@ def items(doc):
             yield {"train": t["number"], **{k: (Decimal(str(x)) if isinstance(x, float) else x) for k, x in s.items() if x is not None}}
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("path")
-    ap.add_argument("--table", required=True)
-    ap.add_argument("--ledger", required=True)
-    ap.add_argument("--region", default="ap-south-1")
-    a = ap.parse_args()
-    doc = json.load(open(a.path))
-    ddb = boto3.resource("dynamodb", region_name=a.region)
-    t = ddb.Table(a.table)
+def load(doc: dict, table: str, ledger: str, ddb=None) -> int:
+    """Replace the timetable table's contents with one timetable version; returns train count."""
+    ddb = ddb or boto3.resource("dynamodb")
+    t = ddb.Table(table)
     new = list(items(doc))
     keep = {(i["train"], int(i["seq"])) for i in new}
     old = []
@@ -60,10 +54,22 @@ def main():
         for o in old:
             if (o["train"], int(o["seq"])) not in keep:
                 bw.delete_item(Key={"train": o["train"], "seq": o["seq"]})
-    ddb.Table(a.ledger).put_item(Item={"pk": "feed#timetable", "version": doc["timetable_version"],
-                                       "loaded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                                       "trains": len(doc["trains"])})
-    print(f"loaded {len(doc['trains'])} trains, version {doc['timetable_version']}")
+    ddb.Table(ledger).put_item(Item={"pk": "feed#timetable", "version": doc["timetable_version"],
+                                     "loaded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                                     "trains": len(doc["trains"])})
+    return len(doc["trains"])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("path")
+    ap.add_argument("--table", required=True)
+    ap.add_argument("--ledger", required=True)
+    ap.add_argument("--region", default="ap-south-1")
+    a = ap.parse_args()
+    doc = json.load(open(a.path))
+    n = load(doc, a.table, a.ledger, boto3.resource("dynamodb", region_name=a.region))
+    print(f"loaded {n} trains, version {doc['timetable_version']}")
 
 
 if __name__ == "__main__":
