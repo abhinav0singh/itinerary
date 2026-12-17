@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from "react-leaflet";
 import L, { type LatLngExpression } from "leaflet";
 import { LocateFixed, Minus, Plus } from "lucide-react";
@@ -14,9 +14,9 @@ export type MapLeg = { codes: string[]; tone: "leg1" | "leg2" | "alt" };
 const routeColors = { leg1: "#d9dfdd", leg2: "#a8c78d", alt: "#8a82be" };
 const trainIcon = L.divIcon({
   className: "train-marker-shell",
-  html: `<div class="moving-train" aria-hidden="true"><svg viewBox="0 0 28 92" role="presentation"><defs><linearGradient id="train-body" x1="0" x2="1"><stop stop-color="#d8e7e5"/><stop offset=".18" stop-color="#527f88"/><stop offset=".82" stop-color="#31545f"/><stop offset="1" stop-color="#d8e7e5"/></linearGradient></defs><path class="train-shadow" d="M5 9Q5 2 14 2t9 7v73q0 7-9 8T5 82Z"/><path class="train-shell" d="M7 9Q7 4 14 4t7 5v72q0 7-7 7t-7-7Z"/><path class="train-nose" d="M8 12q6-6 12 0v7H8z"/><path class="train-stripe" d="M8 21h12v2H8zM8 77h12v2H8z"/><path class="train-coupler" d="M11 1h6M11 90h6"/><g class="train-windows"><rect x="10" y="26" width="8" height="6" rx="2"/><rect x="10" y="37" width="8" height="6" rx="2"/><rect x="10" y="48" width="8" height="6" rx="2"/><rect x="10" y="59" width="8" height="6" rx="2"/><rect x="10" y="70" width="8" height="5" rx="2"/></g><g class="train-bogies"><path d="M5 23h3v9H5zM20 23h3v9h-3zM5 57h3v9H5zM20 57h3v9h-3z"/><circle cx="6.5" cy="28" r="2"/><circle cx="21.5" cy="28" r="2"/><circle cx="6.5" cy="62" r="2"/><circle cx="21.5" cy="62" r="2"/></g><path class="train-light" d="M11 7q3-2 6 0v2h-6z"/></svg></div>`,
-  iconSize: [30, 94],
-  iconAnchor: [15, 47],
+  html: `<div class="moving-train" aria-hidden="true"><img src="/images/train-marker.svg" alt="" draggable="false" /></div>`,
+  iconSize: [22, 66],
+  iconAnchor: [11, 33],
 });
 
 const INDIA_REGION_BOUNDS: L.LatLngBoundsExpression = [[5, 65], [38.5, 100]];
@@ -31,11 +31,17 @@ function FitRoute({ points }: { points: LatLngExpression[] }) {
 
 function Controls({ points }: { points: LatLngExpression[] }) {
   const map = useMap();
+  const [zoom, setZoom] = useState(map.getZoom());
+  useEffect(() => {
+    const updateZoom = () => setZoom(map.getZoom());
+    map.on("zoomend", updateZoom);
+    return () => { map.off("zoomend", updateZoom); };
+  }, [map]);
   return (
     <div className="absolute right-3 top-3 z-[500] flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#11151dcc] shadow-xl backdrop-blur-md" aria-label="Map controls">
       <IconButton onClick={() => map.zoomIn()} className="!size-10 !text-white" aria-label="Zoom in" title="Zoom in"><Plus className="size-4" /></IconButton>
       <span className="mx-2 border-t border-white/10" />
-      <IconButton onClick={() => map.zoomOut()} className="!size-10 !text-white" aria-label="Zoom out" title="Zoom out"><Minus className="size-4" /></IconButton>
+      <IconButton onClick={() => map.zoomOut()} disabled={zoom <= 6} className="!size-10 !text-white" aria-label="Zoom out" title={zoom <= 6 ? "Minimum regional zoom" : "Zoom out"}><Minus className="size-4" /></IconButton>
       <span className="mx-2 border-t border-white/10" />
       <IconButton onClick={() => points.length > 1 && map.fitBounds(L.latLngBounds(points), { padding: [64, 64], maxZoom: 7, animate: true })} className="!size-10 !text-white" aria-label="Fit route" title="Fit route"><LocateFixed className="size-4" /></IconButton>
     </div>
@@ -44,7 +50,9 @@ function Controls({ points }: { points: LatLngExpression[] }) {
 
 function MovingTrain({ route }: { route: Station[] }) {
   const reduced = useReducedMotion();
+  const map = useMap();
   const markerRef = useRef<L.Marker | null>(null);
+  const [position, setPosition] = useState<[number, number]>([route[0]?.lat ?? 27, route[0]?.lon ?? 81]);
   useEffect(() => {
     if (route.length < 2) return;
     const lengths: number[] = [0];
@@ -54,7 +62,7 @@ function MovingTrain({ route }: { route: Station[] }) {
     let frame = 0;
     const start = performance.now();
     const tick = (now: number) => {
-      const progress = reduced ? 0 : ((now - start) % 26000) / 26000;
+      const progress = reduced ? 0.42 : ((now - start) % 26000) / 26000;
       const distance = progress * total;
       let i = 1;
       while (i < lengths.length - 1 && lengths[i] < distance) i++;
@@ -64,16 +72,22 @@ function MovingTrain({ route }: { route: Station[] }) {
       const lon = a.lon + (b.lon - a.lon) * part;
       // SVG points north by default. Turn it to follow the route's local bearing.
       const angle = (Math.atan2(-(b.lat - a.lat), b.lon - a.lon) * 180) / Math.PI + 90;
-      markerRef.current?.setLatLng([lat, lon]);
       const train = markerRef.current?.getElement()?.querySelector<HTMLElement>(".moving-train");
-      if (train) train.style.transform = `rotate(${angle}deg)`;
+      if (train) {
+        const scale = Math.max(0.68, Math.min(1.2, 0.68 + (map.getZoom() - 6) * 0.17));
+        train.style.transform = `rotate(${angle}deg) scale(${scale})`;
+        // A short fade at each end hides the loop reset instead of snapping across the map.
+        const fade = reduced ? 1 : Math.min(1, progress / 0.055, (1 - progress) / 0.055);
+        train.style.opacity = String(Math.max(0, fade));
+      }
+      setPosition([lat, lon]);
       if (reduced) return;
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [route, reduced]);
-  return <Marker ref={markerRef} position={[route[0].lat, route[0].lon]} icon={trainIcon} zIndexOffset={100} interactive={false} />;
+  return <Marker ref={markerRef} position={position} icon={trainIcon} zIndexOffset={100} interactive={false} />;
 }
 
 export function CorridorMap({
@@ -84,26 +98,19 @@ export function CorridorMap({
   const byCode = useMemo(() => new Map(stations.map((s) => [s.code, s])), [stations]);
   const mappedLegs = useMemo(() => legs.map((leg) => ({ leg, points: leg.codes.map((code) => byCode.get(code)).filter((s): s is Station => Boolean(s && Number.isFinite(s.lat) && Number.isFinite(s.lon))) })), [legs, byCode]);
   const allPoints = useMemo(() => mappedLegs.flatMap((l) => l.points), [mappedLegs]);
-  const firstTrainRoute = mappedLegs.find((l) => l.leg.tone === "leg1")?.points ?? [];
+  const firstTrainRoute = mappedLegs.find((l) => l.leg.tone === "leg1" && l.points.length > 1)?.points
+    ?? mappedLegs.find((l) => l.points.length > 1)?.points
+    ?? [];
   const routeBounds = useMemo<LatLngExpression[]>(() => allPoints.map((s) => [s.lat, s.lon]), [allPoints]);
   const labelled = new Set(legs.flatMap((l) => [l.codes[0], l.codes[l.codes.length - 1]]).concat(transfer ?? []));
   const center: LatLngExpression = allPoints.length ? [allPoints.reduce((n, s) => n + s.lat, 0) / allPoints.length, allPoints.reduce((n, s) => n + s.lon, 0) / allPoints.length] : [26.8, 82.2];
 
   return (
     <div className={cn("relative h-full min-h-[320px] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#13151d]", className)}>
-      <MapContainer center={center} zoom={6} minZoom={5} maxZoom={13} maxBounds={INDIA_REGION_BOUNDS} maxBoundsViscosity={1} zoomControl={false} scrollWheelZoom className="h-full w-full" preferCanvas>
+      <MapContainer center={center} zoom={6} minZoom={6} maxZoom={13} maxBounds={INDIA_REGION_BOUNDS} maxBoundsViscosity={1} zoomControl={false} scrollWheelZoom className="h-full w-full" preferCanvas>
         <TileLayer
-          attribution={'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-          subdomains="abcd"
-          maxZoom={19}
-        />
-        <TileLayer
-          attribution={'Railway data &copy; <a href="https://www.openrailwaymap.org/">OpenRailwayMap</a>, map data &copy; OpenStreetMap contributors (CC BY-SA)'}
-          url="https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png"
-          subdomains="abc"
-          opacity={0.72}
-          zIndex={250}
+          attribution={'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           maxZoom={19}
         />
         <FitRoute points={routeBounds} />
