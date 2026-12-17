@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
  */
 
 const W = 1000;
-const PAD = 120;
+const PAD = 160;
 const TRACK_Y = 64;
 const LEG1 = [PAD, 480] as const;
 const LEG2 = [560, W - 40] as const;
@@ -135,9 +135,10 @@ export function LiveLine({ replay, snap }: { replay: ReplayResponse; snap: Repla
         </defs>
 
         {/* Track: sleepers + rails, change platform between the legs. */}
-        <line x1={20} x2={W - 20} y1={TRACK_Y + 9} y2={TRACK_Y + 9} stroke="#bdb4a0" strokeWidth="7" strokeDasharray="2 5" />
-        <line x1={20} x2={W - 20} y1={TRACK_Y + 12} y2={TRACK_Y + 12} stroke="#1a1c22" strokeWidth="1.6" />
-        <rect x={LEG1[1] - 6} y={TRACK_Y + 16} width={LEG2[0] - LEG1[1] + 12} height="7" rx="1.5" fill="#d9d0bc" />
+        <line x1={20} x2={W - 20} y1={TRACK_Y + 12} y2={TRACK_Y + 12} stroke="#d3c8b0" strokeWidth="13" strokeDasharray="2.5 6" />
+        <line x1={20} x2={W - 20} y1={TRACK_Y + 8.5} y2={TRACK_Y + 8.5} stroke="#545b63" strokeWidth="1.6" />
+        <line x1={20} x2={W - 20} y1={TRACK_Y + 15.5} y2={TRACK_Y + 15.5} stroke="#545b63" strokeWidth="1.6" />
+        <rect x={LEG1[1] - 6} y={TRACK_Y + 21} width={LEG2[0] - LEG1[1] + 12} height="7" rx="1.5" fill="#d9d0bc" />
 
         {[...s1, ...s2].map((p) => (
           <g key={`${p.leg}${p.code}`}>

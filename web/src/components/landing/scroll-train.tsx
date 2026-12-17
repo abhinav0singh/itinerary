@@ -116,7 +116,7 @@ export function ScrollTrain({ rootId }: { rootId: string }) {
     const root = document.getElementById(rootId);
     if (!geo || !path || !root) return;
     const total = path.getTotalLength();
-    const scale = geo.narrow ? 0.55 : 1.2;
+    const scale = geo.narrow ? 0.55 : 1.7;
     const trainLen = (CARS.reduce((t, c) => t + c.len + GAP, 0) - GAP) * scale;
     const place = (p: number) => {
       // Head of the train; cars follow behind along the path.
@@ -166,9 +166,9 @@ export function ScrollTrain({ rootId }: { rootId: string }) {
         </radialGradient>
       </defs>
       {/* track: sleepers, then a double rail drawn as a wide ink stroke with a paper stroke inside */}
-      <path d={geo.path} fill="none" stroke="#bdb4a0" strokeWidth={geo.narrow ? 6 : 14} strokeDasharray="2 5" />
-      <path d={geo.path} fill="none" stroke="#1a1c22" strokeOpacity="0.45" strokeWidth={geo.narrow ? 4 : 8} />
-      <path ref={pathRef} d={geo.path} fill="none" stroke="#f3eee2" strokeWidth={geo.narrow ? 2 : 5.5} />
+      <path d={geo.path} fill="none" stroke="#d3c8b0" strokeWidth={geo.narrow ? 7 : 24} strokeDasharray={geo.narrow ? "1.5 4" : "3.5 8"} />
+      <path d={geo.path} fill="none" stroke="#545b63" strokeWidth={geo.narrow ? 4.5 : 16} />
+      <path ref={pathRef} d={geo.path} fill="none" stroke="#f3eee2" strokeWidth={geo.narrow ? 2.5 : 12.5} />
 
       {!geo.narrow &&
         geo.stations.map((s) => (
@@ -182,7 +182,7 @@ export function ScrollTrain({ rootId }: { rootId: string }) {
           </g>
         ))}
 
-      <circle ref={glowRef} r={geo.narrow ? 10 : 18} fill="url(#st-glow)" />
+      <circle ref={glowRef} r={geo.narrow ? 10 : 26} fill="url(#st-glow)" />
       {CARS.map((c, i) => (
         <g key={i} ref={(el) => { carRefs.current[i] = el; }}>
           {c.kind === "loco" ? <Loco /> : <Coach />}

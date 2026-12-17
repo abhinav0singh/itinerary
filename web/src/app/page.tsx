@@ -7,8 +7,8 @@ import { ConnectionDemo } from "@/components/landing/connection-demo";
 import { SearchCard } from "@/components/landing/search-card";
 import { ScrollTrain } from "@/components/landing/scroll-train";
 import { cn } from "@/lib/utils";
-import { FogScene, WaveScene } from "@/components/landing/scenes";
-import { FogParticles } from "@/components/landing/fog-particles";
+import { WaveScene } from "@/components/landing/scenes";
+import { Hero3DLazy, HeroFog } from "@/components/landing/hero-lazy";
 import { RevealOnScroll } from "@/components/motion/reveal";
 
 const BENEFITS: { icon: typeof Radar; h: Key; t: Key }[] = [
@@ -22,7 +22,6 @@ const BENEFITS: { icon: typeof Radar; h: Key; t: Key }[] = [
 export default function Home() {
   return (
     <div id="landing" className="relative min-h-dvh overflow-x-clip">
-      <FogParticles />
       <RevealOnScroll />
       <ScrollTrain rootId="landing" />
       <div className="relative z-[1]">
@@ -42,21 +41,29 @@ export default function Home() {
       <main id="main">
         {/* Hero: headline beside the drawn fog scene, search card across the bottom edge. */}
         <section className="relative" aria-labelledby="hero-h" data-station="New Delhi|नई दिल्ली">
-          <div className="mx-auto grid max-w-6xl items-end gap-8 px-5 pt-4 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12 md:px-8 md:pt-10">
-            <div className="order-2 pb-10 md:order-1 md:pb-28">
-              <p className="text-xs uppercase tracking-[0.22em] text-fog"><T k="hero.kicker" /></p>
+          <div className="relative h-[78svh] min-h-[560px] w-full overflow-hidden md:h-[86svh] md:min-h-[640px]">
+            <Hero3DLazy className="absolute inset-0" />
+            {/* Paper wash so the words stay readable over the scene. */}
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/90 via-obsidian/20 to-transparent md:bg-[linear-gradient(90deg,var(--obsidian)_0%,color-mix(in_oklab,var(--obsidian)_75%,transparent)_30%,transparent_55%)]" />
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-obsidian to-transparent" />
+            <HeroFog />
+            <div className="relative mx-auto max-w-6xl px-5 pt-6 md:px-8 md:pt-20">
+              <p className="text-xs uppercase tracking-[0.22em] text-fog">
+                <T k="hero.kicker" />
+              </p>
               <h1 id="hero-h" className="mt-4 font-serif text-6xl leading-[0.95] tracking-tight md:text-8xl">
                 <T k="hero.title1" />
                 <br />
-                <em className="text-signal"><T k="hero.title2" /></em>
+                <em className="text-signal">
+                  <T k="hero.title2" />
+                </em>
               </h1>
-              <p className="mt-6 max-w-md text-lg text-steel"><T k="hero.sub" /></p>
-            </div>
-            <div className="relative order-1 h-72 overflow-hidden rounded-xl md:order-2 md:h-[560px]">
-              <FogScene className="h-full w-full" />
+              <p className="mt-6 max-w-md text-lg text-steel">
+                <T k="hero.sub" />
+              </p>
             </div>
           </div>
-          <div className="relative z-10 mx-auto max-w-6xl px-5 md:-mt-20 md:px-8">
+          <div className="relative z-10 mx-auto -mt-24 max-w-6xl px-5 md:-mt-28 md:px-8">
             <SearchCard />
           </div>
         </section>

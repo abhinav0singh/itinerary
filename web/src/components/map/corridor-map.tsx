@@ -10,6 +10,7 @@ import { animate, stagger, svg as animeSvg } from "animejs";
 import type { Station } from "@/lib/corridor";
 import { CORRIDOR_LINE, LUCKNOW_SPUR } from "@/lib/mock/reference";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { BASEMAP_RIVERS, BASEMAP_STATES } from "@/content/basemap";
 import { cn } from "@/lib/utils";
 
 const BOUNDS = { minLon: 76.8, maxLon: 85.6, minLat: 24.9, maxLat: 29.1 };
@@ -119,6 +120,31 @@ export function CorridorMap({
           <feGaussianBlur stdDeviation="14" />
         </filter>
       </defs>
+      {/* Basemap: states, Nepal and rivers (Natural Earth, public domain). */}
+      <rect width={W} height={H} fill="#e9e3d3" />
+      {BASEMAP_STATES.map((st) => (
+        <path
+          key={st.name}
+          d={st.d}
+          fill={st.nepal ? "#e2ddd0" : st.name === "Uttar Pradesh" || st.name === "Bihar" || st.name === "Delhi" ? "#f6f2e7" : "#efe9dc"}
+          stroke="#c9bea6"
+          strokeWidth="1.2"
+          strokeDasharray={st.nepal ? "6 4" : "3 3"}
+          strokeLinejoin="round"
+        />
+      ))}
+      {BASEMAP_RIVERS.map((r, i) => (
+        <path key={i} id={`river-${i}`} d={r.d} fill="none" stroke="#9db8c9" strokeWidth={r.major ? 3 : 1.6} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
+      ))}
+      {BASEMAP_STATES.filter((st) => st.label && ["Uttar Pradesh", "Bihar", "Madhya Pradesh", "Uttarakhand"].includes(st.name)).map((st) => (
+        <text key={`l${st.name}`} x={st.label![0]} y={st.label![1]} textAnchor="middle" fontSize="15" letterSpacing="4" fill="#a89d86" style={{ textTransform: "uppercase" }}>
+          {st.name}
+        </text>
+      ))}
+      <text x={W * 0.66} y={150} textAnchor="middle" fontSize="15" letterSpacing="4" fill="#a89d86">
+        NEPAL
+      </text>
+
       {/* Base network */}
       <path d={path(CORRIDOR_LINE)} fill="none" stroke="#D9D0BC" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
       <path d={path(LUCKNOW_SPUR)} fill="none" stroke="#D9D0BC" strokeWidth="2.5" strokeDasharray="1 0" strokeLinejoin="round" />
@@ -141,7 +167,7 @@ export function CorridorMap({
       {/* Selected legs */}
       {legs.map((l, i) =>
         l.tone === "alt" ? null : (
-          <path key={`s${i}`} d={path(l.codes)} fill="none" stroke="#BDB4A0" strokeWidth="16" strokeDasharray="2.5 6" strokeLinejoin="round" />
+          <path key={`s${i}`} d={path(l.codes)} fill="none" stroke="#F6F2E7" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" />
         ),
       )}
       {legs.map((l, i) => (
@@ -158,6 +184,12 @@ export function CorridorMap({
           strokeLinejoin="round"
         />
       ))}
+
+      {legs.map((l, i) =>
+        l.tone === "alt" ? null : (
+          <path key={`c${i}`} d={path(l.codes)} fill="none" stroke="#F6F2E7" strokeWidth="1.4" strokeDasharray="7 7" strokeLinejoin="round" opacity="0.9" />
+        ),
+      )}
 
       {/* Your first train, running along leg 1 (decorative). */}
       {legs.some((l) => l.tone === "leg1") && (
