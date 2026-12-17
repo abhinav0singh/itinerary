@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BellRing, GitCompareArrows, Radar, UserRoundX } from "lucide-react";
 import { Logo } from "@/components/shell/logo";
@@ -7,8 +6,7 @@ import { ConnectionDemo } from "@/components/landing/connection-demo";
 import { SearchCard } from "@/components/landing/search-card";
 import { ScrollTrain } from "@/components/landing/scroll-train";
 import { cn } from "@/lib/utils";
-import wanderer from "../../public/art/wanderer.jpg";
-import wave from "../../public/art/great-wave.jpg";
+import { FogScene, WaveScene } from "@/components/landing/scenes";
 
 const BENEFITS = [
   { icon: Radar, h: "Will it hold?", t: "A clear answer for your change." },
@@ -17,9 +15,6 @@ const BENEFITS = [
   { icon: UserRoundX, h: "No account", t: "Free. Nothing to sign up for." },
 ];
 
-function Caption({ children }: { children: React.ReactNode }) {
-  return <p className="mt-2 text-[11px] italic text-steel">{children}</p>;
-}
 
 export default function Home() {
   return (
@@ -39,7 +34,7 @@ export default function Home() {
       </header>
 
       <main id="main">
-        {/* Hero: headline beside the painting, search card across the bottom edge. */}
+        {/* Hero: headline beside the drawn fog scene, search card across the bottom edge. */}
         <section className="relative" aria-labelledby="hero-h" data-station="New Delhi|नई दिल्ली">
           <div className="mx-auto grid max-w-6xl items-end gap-8 px-5 pt-4 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12 md:px-8 md:pt-10">
             <div className="order-2 pb-10 md:order-1 md:pb-28">
@@ -51,12 +46,9 @@ export default function Home() {
               </h1>
               <p className="mt-6 max-w-md text-lg text-steel">Changing trains on a foggy night? Know if your second train will still be there.</p>
             </div>
-            <figure className="relative order-1 md:order-2">
-              <div className="relative h-72 overflow-hidden rounded-xl md:h-[560px]">
-                <Image src={wanderer} alt="A man on a rock looks out over a sea of fog" priority placeholder="blur" sizes="(min-width: 768px) 440px, 100vw" className="h-full w-full object-cover object-[50%_35%]" />
-              </div>
-              <p className="mt-2 text-[11px] italic text-steel md:absolute md:left-3 md:top-2 md:mt-0 md:text-winter/70">Caspar David Friedrich, Wanderer above the Sea of Fog, c. 1818</p>
-            </figure>
+            <div className="relative order-1 h-72 overflow-hidden rounded-xl md:order-2 md:h-[560px]">
+              <FogScene className="h-full w-full" />
+            </div>
           </div>
           <div className="relative z-10 mx-auto max-w-6xl px-5 md:-mt-20 md:px-8">
             <SearchCard />
@@ -97,12 +89,9 @@ export default function Home() {
 
         {/* Replay: try it on a real past night. */}
         <section className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-2 md:items-center md:px-8 md:py-24" aria-labelledby="replay-h" data-station="Varanasi|वाराणसी" data-fog>
-          <figure>
-            <div className="overflow-hidden rounded-xl">
-              <Image src={wave} alt="A great wave curls over boats, with Mount Fuji small in the distance" placeholder="blur" sizes="(min-width: 768px) 540px, 100vw" className="h-auto w-full" />
-            </div>
-            <Caption>Katsushika Hokusai, The Great Wave off Kanagawa, c. 1831</Caption>
-          </figure>
+          <div className="overflow-hidden rounded-xl">
+            <WaveScene className="h-auto w-full" />
+          </div>
           <div>
             <h2 id="replay-h" className="font-serif text-4xl leading-tight md:text-5xl">Relive a fog night from last winter.</h2>
             <p className="mt-4 max-w-md text-steel">Play back a real journey minute by minute and see when Fog Mode would have warned you.</p>
@@ -128,7 +117,7 @@ export default function Home() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-5 py-8 text-xs text-steel md:px-8">
           <span>Not an Indian Railways service. Always check station announcements.</span>
-          <span>Paintings: public domain.</span>
+          <span>Art inspired by Friedrich and Hokusai.</span>
         </div>
       </footer>
       </div>
