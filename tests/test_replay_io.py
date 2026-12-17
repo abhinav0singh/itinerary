@@ -27,3 +27,21 @@ def test_round_trip_and_leg1_found_across_midnight():
 def test_missing_columns_are_reported_not_guessed():
     with pytest.raises(KeyError, match="missing columns"):
         stop_events_from_df(_df().drop(columns=["act_arr"]))
+
+
+def test_direction_rule():
+    from fare.replay_io import direction
+    assert direction("NDLS", "CNB", "BSB") == "forward"
+    assert direction("PNBE", "BSB", "CNB") == "forward"
+    assert direction("PRYJ", "BSB", "CNB") == "backtrack"
+    assert direction("CNB", "LKO", "LJN") == "backtrack"     # same rank: not progress
+    assert direction("XYZ", "CNB", "BSB") == "unknown"
+
+
+def test_board_and_alight_prefer_a_forward_combination():
+    rows = stop_events_from_df(_df())
+    idx = RunIndex(rows)
+    row = {"pair_id": "p1", "station": "CNB", "leg1_train": "90101", "leg2_train": "90202",
+           "label_quality": "exact", "leg1_boardings": "NDLS", "leg2_destinations": "PRYJ,BSB"}
+    j = build_journey(row, date(2026, 1, 5), idx)
+    assert (j.leg1.board_station, j.leg2.alight_station) == ("NDLS", "BSB")

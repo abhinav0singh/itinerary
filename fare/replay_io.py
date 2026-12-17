@@ -17,6 +17,20 @@ STOP_COLS = ("train_number", "start_date", "seq", "station_code", "sched_arr", "
 POP_COLS = ("pair_id", "station", "leg1_train", "leg2_train", "label_quality")
 SLACK_MIN, SLACK_MAX = 30, 240
 
+# Corridor order, Delhi end first, as listed in the V4.1 Phase-1 corridor definition
+# (New Delhi, Kanpur, Lucknow, Prayagraj, Varanasi, Pt DD Upadhyaya, Patna). Lucknow's two
+# stations share a rank. Used only to tell forward journeys from ones that double back.
+CORRIDOR_RANK = {"NDLS": 0, "CNB": 1, "LKO": 2, "LJN": 2, "PRYJ": 3, "BSB": 4, "DDU": 5, "PNBE": 6}
+
+
+def direction(board: str, change: str, alight: str) -> str:
+    """'forward' if board -> change -> alight moves one way along the corridor,
+    'backtrack' if leg 2 heads back the way leg 1 came, 'unknown' off the ranked stations."""
+    r = [CORRIDOR_RANK.get(x) for x in (board, change, alight)]
+    if None in r:
+        return "unknown"
+    return "forward" if (r[0] < r[1] < r[2]) or (r[0] > r[1] > r[2]) else "backtrack"
+
 
 def _ts(v) -> datetime | None:
     if v is None:
@@ -139,8 +153,14 @@ def build_journey(pop_row: Mapping, leg2_start: date, idx: RunIndex) -> Journey 
             c2 = [s.station_code for s in run2 if s.seq > s2.seq]
             b = [x for x in str(pop_row.get("leg1_boardings") or "").split(",") if x in c1]
             d = [x for x in str(pop_row.get("leg2_destinations") or "").split(",") if x in c2]
-            board = min(b, key=c1.index) if b else run1[0].station_code
-            alight = max(d, key=c2.index) if d else run2[-1].station_code
+            # prefer a forward board/alight combination; among those the farthest board and alight
+            combos = [(x, y) for x in b for y in d if direction(x, st, y) == "forward"]
+            if combos:
+                board = min((x for x, _ in combos), key=c1.index)
+                alight = max((y for x_, y in combos if x_ == board), key=c2.index)
+            else:
+                board = min(b, key=c1.index) if b else run1[0].station_code
+                alight = max(d, key=c2.index) if d else run2[-1].station_code
             return Journey(pair_id=str(pop_row["pair_id"]), service_date=leg2_start, change_station=st,
                            leg1=Leg(t1, s1.start_date, board, st),
                            leg2=Leg(t2, leg2_start, st, alight),

@@ -29,6 +29,7 @@ from fare.reference_model import ReferenceModel
 from fare.replay import ReplayConfig, run_replay, ENGINE_VERSION
 from fare.replay_view import to_replay_response, write_response
 from eval.alert_metrics import TARGETS, aggregate, journey_record
+from fare.replay_io import direction
 
 
 def _load_model(spec: str, model_dir: str | None = None):
@@ -49,7 +50,9 @@ def _work(task):
     cfg = ReplayConfig(_G["scenarios"][sc_name], seed, policy=pol, synthetic=_G["synthetic"],
                        allow_test=_G["allow_test"], freeze_path=_G["freeze_path"],
                        provider_report_time_available=_G["prt"], include_frames=False)
-    return journey_record(run_replay(j, s1, s2, _G["history"], _G["model"], cfg, _G["forecast"]))
+    rec = journey_record(run_replay(j, s1, s2, _G["history"], _G["model"], cfg, _G["forecast"]))
+    rec["direction"] = direction(j.leg1.board_station, j.change_station, j.leg2.alight_station)
+    return rec
 
 
 def _synthetic_inputs():
@@ -156,9 +159,22 @@ def main(argv=None) -> int:
     else:
         first = {}
         for t, r in zip(tasks, records):
-            if t[1:] == (policies[0], "base", seeds[0]) and r["missed"] is not None:
+            # featured replays: forward-direction journeys only (no doubling back)
+            if t[1:] == (policies[0], "base", seeds[0]) and r["missed"] is not None \
+                    and r["direction"] == "forward":
                 first.setdefault(r["missed"], []).append(t[0])
-        ui = sorted(set(first.get(True, [])[:a.ui_per_outcome] + first.get(False, [])[:a.ui_per_outcome]))
+        def _pick(cands):
+            # Delhi-end boardings first (the V4 storyboard journey), one per change station, then the rest
+            cands = sorted(cands, key=lambda jn: (inputs[jn][0].leg1.board_station != "NDLS",
+                                                  inputs[jn][0].pair_id, inputs[jn][0].service_date))
+            out, seen = [], set()
+            for jn in cands:
+                if inputs[jn][0].change_station not in seen:
+                    out.append(jn)
+                    seen.add(inputs[jn][0].change_station)
+            out += [jn for jn in cands if jn not in out]
+            return out[:a.ui_per_outcome]
+        ui = _pick(first.get(True, [])) + _pick(first.get(False, []))
     index: dict[str, dict] = {}
     if a.frames == "first-seed":
         for jn in ui:
@@ -176,7 +192,8 @@ def main(argv=None) -> int:
                 resp = to_replay_response(doc, title=title, train_names=train_names, station_names=station_names, selection={
                     "window": doc["window"],
                     "rule": ("synthetic fixture" if synthetic else
-                             "development window, first exact journeys by pair_id and date per outcome "
+                             "development window, forward-direction exact journeys; per outcome, Delhi-end boardings first, "
+                             "one per change station, then by pair_id and date "
                              "(A8 slice and UI work only; demo journeys are chosen after the test run)"),
                     "chosen_at": None})
                 write_response(resp, rdir)
@@ -188,6 +205,12 @@ def main(argv=None) -> int:
                                 else ("missed" if doc["outcome"]["missed"] else "connected")),
                     "scenarios": [], "chosen_at": None, "synthetic": synthetic})
                 e["scenarios"].append(sc_name)
+    # default/featured: the first missed and the first connected journey in selection order
+    for oc in ("missed", "connected"):
+        for e in index.values():
+            if e["outcome"] == oc:
+                e["featured"] = True
+                break
     with open(os.path.join(rdir, "index.json"), "w") as f:
         json.dump({"engine_version": ENGINE_VERSION, "replays": list(index.values())}, f, indent=1)
     report = {
@@ -198,6 +221,8 @@ def main(argv=None) -> int:
         "records_sha256": hashlib.sha256(json.dumps(records, sort_keys=True).encode()).hexdigest(),
         "targets": TARGETS,
         "results": aggregate(records),
+        "direction_counts": {d: sum(1 for r in records if r["direction"] == d) for d in ("forward", "backtrack", "unknown")},
+        "results_forward_only": aggregate([r for r in records if r["direction"] == "forward"]),
     }
     with open(os.path.join(a.out, "alert_eval.json"), "w") as f:
         json.dump(report, f, indent=1)
