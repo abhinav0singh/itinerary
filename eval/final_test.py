@@ -2,7 +2,8 @@
 
 Refuses to run unless the eval-freeze tag exists and every frozen file hash matches.
 Scores FARE (frozen fare-v1, frozen calibration) and baselines B0/B1/B2 per horizon on exact
-and approximate pairs; delay MAE and P10-P90 coverage. Writes reports/final_test.json.
+and approximate pairs, each also on the forward-only subset
+(fare.population.pair_direction; the frozen population itself is unchanged); delay MAE and P10-P90 coverage. Writes reports/final_test.json.
 Usage: python -m eval.final_test [--window test|holdout_2026]
 """
 from __future__ import annotations
@@ -23,10 +24,22 @@ from fare.features import target_rows
 from fare.guard import require_freeze
 from fare.metrics import brier, date_bootstrap_diff, ece, reliability
 from fare.pairs import build_pair_days
+from fare.population import pair_direction
 from fare.residuals import ResidualPool
 from fare.train import SEED
 
 TEST_SEED = SEED + 1000
+
+
+def score(g: pd.DataFrame) -> dict:
+    y = g["missed"].astype(float).to_numpy()
+    r = {"n": int(len(g)), "events": int(y.sum()), "dates": int(g["service_date"].nunique()),
+         "brier": {c: brier(g[c], y) for c in ("p_cal", "p_b0", "p_b1", "p_b2")},
+         "ece": {c: ece(g[c], y) for c in ("p_cal", "p_b0", "p_b1")},
+         "reliability_cal": reliability(g["p_cal"], y)}
+    for b in ("p_b0", "p_b1", "p_b2"):
+        r[f"vs_{b}"] = date_bootstrap_diff(g, "p_cal", b, "missed", "service_date", seed=TEST_SEED)
+    return r
 
 
 def main() -> None:
@@ -39,6 +52,7 @@ def main() -> None:
     lo, hi = window(win)
     se = pd.read_parquet(PROCESSED / "stop_events.parquet")
     pop = pd.read_parquet(ROOT / "eval" / "population.parquet")
+    dmap = dict(zip(pop["pair_id"], pair_direction(pop)))
     pdays = build_pair_days(pop, se, include_protected_outcomes=True)
     pdays = pdays[(pdays["source"] == src) & pdays["labelled"]].copy()
     pdays["missed"] = pdays["missed"].astype(bool)
@@ -64,18 +78,12 @@ def main() -> None:
         cal = Calibrator.from_json(json.loads((MODEL / f"calibration_{h}.json").read_text()))
         ev["p_cal"] = cal(ev["p_raw"].to_numpy())
         hx = {"pair_days_scored": int(len(ev)), "pair_days_without_leg_rows": int((~ok).sum())}
+        ev["direction"] = ev["pair_id"].map(dmap)
         for lq in ("exact", "approximate"):
-            g = ev[ev["label_quality_run"] == lq]
-            if not len(g):
-                continue
-            y = g["missed"].astype(float).to_numpy()
-            r = {"n": int(len(g)), "events": int(y.sum()), "dates": int(g["service_date"].nunique()),
-                 "brier": {c: brier(g[c], y) for c in ("p_cal", "p_b0", "p_b1", "p_b2")},
-                 "ece": {c: ece(g[c], y) for c in ("p_cal", "p_b0", "p_b1")},
-                 "reliability_cal": reliability(g["p_cal"], y)}
-            for b in ("p_b0", "p_b1", "p_b2"):
-                r[f"vs_{b}"] = date_bootstrap_diff(g, "p_cal", b, "missed", "service_date", seed=TEST_SEED)
-            hx[lq] = r
+            for sub, g in ((lq, ev[ev["label_quality_run"] == lq]),
+                           (f"{lq}_forward", ev[(ev["label_quality_run"] == lq) & (ev["direction"] == "forward")])):
+                if len(g):
+                    hx[sub] = score(g)
         out["horizons"][h] = hx
         print(h, json.dumps({lq: hx[lq]["brier"] for lq in ("exact",) if lq in hx}))
     (ROOT / "reports" / f"final_{win}.json").write_text(json.dumps(out, indent=2, default=str))

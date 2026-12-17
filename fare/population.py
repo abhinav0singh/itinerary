@@ -66,3 +66,20 @@ def build_population(stops: pd.DataFrame, trains: pd.DataFrame) -> pd.DataFrame:
 
 def population_sha256(path) -> str:
     return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+def pair_direction(pop: pd.DataFrame) -> pd.Series:
+    """Per pair: 'forward' if some boarding station of leg 1 and some destination of leg 2
+    give a one-way board -> change -> alight trip along the corridor order (fare.replay_io),
+    'backtrack' if every such trip doubles back, 'unknown' if no station is ranked.
+    An annotation only: the frozen population is never filtered or extended (V4.1 A1)."""
+    from .replay_io import direction
+
+    def one(r) -> str:
+        ds = {direction(b, r["station"], d)
+              for b in str(r["leg1_boardings"]).split(",") for d in str(r["leg2_destinations"]).split(",")}
+        if "forward" in ds:
+            return "forward"
+        return "backtrack" if "backtrack" in ds else "unknown"
+
+    return pop.apply(one, axis=1).rename("direction")

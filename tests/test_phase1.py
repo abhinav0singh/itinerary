@@ -124,3 +124,12 @@ def test_stop_events_contract():
     for c in ("arr_delay_min", "dep_delay_min"):
         v = se[c].dropna()
         assert v.between(-120, 1440).all()
+
+
+def test_pair_direction_forward_and_backtrack():
+    import pandas as pd
+    from fare.population import pair_direction
+    pop = pd.DataFrame({"station": ["BSB", "BSB", "CNB"],
+                        "leg1_boardings": ["NDLS,PRYJ", "NDLS,PRYJ", "NDLS"],
+                        "leg2_destinations": ["LKO", "DDU,LKO", "LKO"]})
+    assert pair_direction(pop).tolist() == ["backtrack", "forward", "forward"]
