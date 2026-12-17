@@ -5,6 +5,7 @@
  * with reduced motion it shows a single still state. Illustrative values, not a prediction.
  */
 import { useEffect, useState } from "react";
+import { useT, type Key } from "@/lib/i18n";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
@@ -19,19 +20,20 @@ const x = (min: number) => `${((min - START) / (END - START)) * 100}%`;
 const hhmm = (min: number) => `${String(Math.floor(min / 60) % 24).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
 function status(slack: number) {
-  if (slack < 0) return { text: "Missed", tone: "text-disruption", bar: "bg-disruption" };
-  if (slack < 30) return { text: "Too tight", tone: "text-disruption", bar: "bg-disruption" };
-  if (slack < 50) return { text: "At risk", tone: "text-medium", bar: "bg-medium" };
-  return { text: "Holds", tone: "text-reliable", bar: "bg-reliable" };
+  if (slack < 0) return { text: "st.missed" as Key, tone: "text-disruption", bar: "bg-disruption" };
+  if (slack < 30) return { text: "st.tight" as Key, tone: "text-disruption", bar: "bg-disruption" };
+  if (slack < 50) return { text: "st.risk" as Key, tone: "text-medium", bar: "bg-medium" };
+  return { text: "st.holds" as Key, tone: "text-reliable", bar: "bg-reliable" };
 }
 
 export function ConnectionDemo() {
+  const t = useT();
   const reduced = useReducedMotion();
   const [i, setI] = useState(0);
   useEffect(() => {
     if (reduced) return;
-    const t = setInterval(() => setI((n) => (n + 1) % DELAYS.length), 2200);
-    return () => clearInterval(t);
+    const id = setInterval(() => setI((n) => (n + 1) % DELAYS.length), 2200);
+    return () => clearInterval(id);
   }, [reduced]);
   const step = reduced ? 2 : i;
   const delay = DELAYS[step];
@@ -44,14 +46,14 @@ export function ConnectionDemo() {
     <figure className="w-full" aria-label="Illustration: as the first train runs later, the time to change shrinks until the second train is missed">
       <div className="mb-6 flex items-end justify-between gap-6">
         <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-steel">Time to change at Kanpur</p>
+          <p className="text-xs uppercase tracking-[0.18em] text-steel">{t("demo.timeAt")}</p>
           <p className="mt-1 font-display text-5xl font-semibold tabular tracking-tight md:text-6xl">
             {slack < 0 ? `−${-slack}` : slack}
-            <span className="ml-1 text-2xl text-steel md:text-3xl">min</span>
+            <span className="ml-1 text-2xl text-steel md:text-3xl">{t("line.min")}</span>
           </p>
-          <p className="mt-1 text-sm text-fog">{delay === 0 ? "First train on time" : `First train ${delay} min late in fog`}</p>
+          <p className="mt-1 text-sm text-fog">{delay === 0 ? t("demo.onTime") : t("demo.late", { n: delay })}</p>
         </div>
-        <p className={cn("whitespace-nowrap pb-7 font-display text-xl font-medium transition-colors duration-500 md:text-2xl", s.tone)}>{s.text}</p>
+        <p className={cn("whitespace-nowrap pb-7 font-display text-xl font-medium transition-colors duration-500 md:text-2xl", s.tone)}>{t(s.text)}</p>
       </div>
 
       <div className="relative">
@@ -74,21 +76,21 @@ export function ConnectionDemo() {
             {delay > 0 && (
               <div className="absolute top-5 h-1.5 rounded-r-full bg-[repeating-linear-gradient(135deg,rgba(91,111,130,.6)_0_4px,transparent_4px_8px)] transition-all duration-700 ease-out" style={{ left: x(ARR), width: `calc(${x(arr)} - ${x(ARR)})` }} />
             )}
-            <span className="absolute bottom-0 left-0 text-xs text-steel">Delhi → Kanpur</span>
+            <span className="absolute bottom-0 left-0 text-xs text-steel">{t("demo.leg1")}</span>
           </div>
 
           {/* leg 2 */}
           <div className="relative h-12">
             <span className="absolute top-0 text-xs tabular text-winter" style={{ left: x(DEP) }}>{hhmm(DEP)}</span>
             <div className={cn("absolute top-5 right-0 h-1.5 rounded-full transition-colors duration-500", slack < 0 ? "bg-winter/20" : "bg-winter/80")} style={{ left: x(DEP) }} />
-            <span className="absolute bottom-0 whitespace-nowrap text-xs text-steel" style={{ left: x(DEP) }}>Kanpur → Varanasi</span>
+            <span className="absolute bottom-0 whitespace-nowrap text-xs text-steel" style={{ left: x(DEP) }}>{t("demo.leg2")}</span>
           </div>
 
           {/* next option */}
           <div className={cn("relative h-12 transition-opacity duration-500", showNext ? "opacity-100" : "opacity-0")} aria-hidden={!showNext}>
             <span className="absolute top-0 text-xs tabular text-signal" style={{ left: x(NEXT) }}>{hhmm(NEXT)}</span>
             <div className="absolute top-5 right-0 h-1.5 rounded-full bg-signal" style={{ left: x(NEXT) }} />
-            <span className="absolute bottom-0 right-0 whitespace-nowrap text-xs text-signal">Next train</span>
+            <span className="absolute bottom-0 right-0 whitespace-nowrap text-xs text-signal">{t("demo.next")}</span>
           </div>
 
           {/* slack window */}
@@ -98,7 +100,7 @@ export function ConnectionDemo() {
           />
         </div>
       </div>
-      <figcaption className="mt-4 text-xs text-steel">Illustration.</figcaption>
+      <figcaption className="mt-4 text-xs text-steel">{t("demo.caption")}</figcaption>
     </figure>
   );
 }

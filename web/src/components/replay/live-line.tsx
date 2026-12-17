@@ -1,6 +1,7 @@
 "use client";
 
 import { animate } from "animejs";
+import { useT } from "@/lib/i18n";
 import { useEffect, useMemo, useRef } from "react";
 import { MiniTrain } from "@/components/landing/scenes";
 import type { ReplayResponse } from "@/lib/contracts/replay";
@@ -81,6 +82,7 @@ function useGlide(x: number) {
 }
 
 export function LiveLine({ replay, snap }: { replay: ReplayResponse; snap: ReplaySnapshot }) {
+  const t = useT();
   const s1 = useMemo(() => legStops(replay, 1, LEG1), [replay]);
   const s2 = useMemo(() => legStops(replay, 2, LEG2), [replay]);
   const feed = snap.frame?.feed ?? [];
@@ -100,7 +102,7 @@ export function LiveLine({ replay, snap }: { replay: ReplayResponse; snap: Repla
   const fill = Math.max(0, Math.min(1, left / Math.max(sched, 1)));
   const toneCls = { ok: "text-reliable", warn: "text-medium", bad: "text-disruption" }[tone];
   const toneBg = { ok: "bg-reliable", warn: "bg-medium", bad: "bg-disruption" }[tone];
-  const word = outcome ? (outcome.connection === "connected" ? "Made it" : "Missed") : { ok: "Comfortable", warn: "Getting tight", bad: "Too tight" }[tone];
+  const word = outcome ? t(outcome.connection === "connected" ? "line.made" : "line.missed") : t(({ ok: "line.ok", warn: "line.warn", bad: "line.bad" } as const)[tone]);
   const ends = [s1[0], s1[s1.length - 1], s2[s2.length - 1]].filter(Boolean);
   const before2 = s2.length > 0 && snap.tau < s2[0].at + Math.max(0, d2 ?? 0) * 60_000;
 
@@ -108,11 +110,11 @@ export function LiveLine({ replay, snap }: { replay: ReplayResponse; snap: Repla
     <section aria-label="Where the trains are" className="overflow-hidden rounded-xl border border-line bg-graphite">
       <div className="flex flex-wrap items-end justify-between gap-3 px-5 pt-5">
         <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-steel">Time to change at {changeName}</p>
+          <p className="text-xs uppercase tracking-[0.18em] text-steel">{t("line.timeAt", { s: changeName })}</p>
           <p className="mt-1 font-display text-4xl font-semibold tabular">
             {left}
-            <span className="ml-1 text-lg font-medium text-steel">min</span>
-            <span className="ml-3 text-base font-normal text-steel">you need {need}</span>
+            <span className="ml-1 text-lg font-medium text-steel">{t("line.min")}</span>
+            <span className="ml-3 text-base font-normal text-steel">{t("line.need", { n: need })}</span>
           </p>
         </div>
         <p className={cn("font-display text-2xl font-semibold", toneCls)}>{word}</p>
@@ -150,7 +152,7 @@ export function LiveLine({ replay, snap }: { replay: ReplayResponse; snap: Repla
           </text>
         ))}
         <text x={(LEG1[1] + LEG2[0]) / 2} y={TRACK_Y + 62} textAnchor="middle" fontSize="12" fill="#545b63">
-          change here
+          {t("line.changeHere")}
         </text>
 
         {/* Fog drifting over the line. */}
@@ -180,11 +182,11 @@ export function LiveLine({ replay, snap }: { replay: ReplayResponse; snap: Repla
             </g>
           </g>
           <text x={-6} y={TRACK_Y - 22} textAnchor="end" fontSize="12" fill="#a9402b" fontWeight="600">
-            1 · {d1 === null ? "no report yet" : d1 > 0 ? `${d1} min late` : "on time"}
+            1 · {d1 === null ? t("line.noReport") : d1 > 0 ? t("line.late", { n: d1 }) : t("line.onTime")}
           </text>
         </g>
       </svg>
-      <p className="px-5 pb-4 text-xs text-steel">Positions use the timetable and the latest report the app had at this moment.</p>
+      <p className="px-5 pb-4 text-xs text-steel">{t("line.note")}</p>
     </section>
   );
 }

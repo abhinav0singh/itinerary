@@ -11,8 +11,10 @@ import { StateInspector } from "./state-inspector";
 import { BrowserOnly } from "./browser-only";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { LangToggle, useT } from "@/lib/i18n";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const t = useT();
   const pathname = usePathname();
   const [menu, setMenu] = useState(false);
   const active = (href: string) => pathname === href || pathname.startsWith(href + "/");
@@ -36,7 +38,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
           >
             <n.icon className={cn("size-5", active(n.href) && "text-signal")} aria-hidden />
-            <span className="leading-tight">{n.short}</span>
+            <span className="leading-tight">{t(n.k)}</span>
           </Link>
         ))}
       </nav>
@@ -50,9 +52,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Logo className="size-6" />
           </Link>
           <div className="min-w-0">
-            <h1 className="truncate font-display text-[15px] font-semibold tracking-tight">{current?.label ?? "Fog Mode"}</h1>
+            <h1 className="truncate font-display text-[15px] font-semibold tracking-tight">{current ? t(current.kLong) : "Fog Mode"}</h1>
           </div>
           <div className="ml-auto flex items-center gap-2">
+            <LangToggle />
             <StateInspector />
             <DataSourceBadge />
           </div>
@@ -68,7 +71,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {NAV.filter((n) => ["/plan", "/journey", "/monitor", "/replay", "/intelligence"].includes(n.href)).map((n) => (
           <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} className={cn("flex flex-col items-center gap-0.5 py-2 text-[10.5px] text-steel", active(n.href) && "text-winter")}>
             <n.icon className={cn("size-5", active(n.href) && "text-signal")} aria-hidden />
-            {n.short}
+            {t(n.k)}
           </Link>
         ))}
       </nav>
@@ -81,7 +84,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link href={n.href} onClick={() => setMenu(false)} className="flex items-center gap-3 rounded-lg p-2.5 hover:bg-graphite-2">
                   <n.icon className="size-5 text-signal" aria-hidden />
                   <span>
-                    <span className="block text-sm font-medium">{n.label}</span>
+                    <span className="block text-sm font-medium">{t(n.kLong)}</span>
                     <span className="block text-xs text-steel">{n.description}</span>
                   </span>
                 </Link>

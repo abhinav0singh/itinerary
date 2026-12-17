@@ -1,5 +1,6 @@
 "use client";
 import { ShieldCheck, ShieldQuestion, Ban, Info } from "lucide-react";
+import { useT } from "@/lib/i18n";
 import type { RiskResponse } from "@/lib/contracts";
 import { evidenceView, toneClass, LEVEL_LABEL } from "@/lib/evidence";
 import { istStamp } from "@/lib/time";
@@ -49,6 +50,7 @@ const HORIZON: Record<string, string> = {
 
 /** The evidence ladder headline (R07, R15). Text always accompanies colour. */
 export function EvidenceCard({ r }: { r: RiskResponse }) {
+  const tr = useT();
   const v = evidenceView(r);
   const t = toneClass[v.tone];
   return (
@@ -59,10 +61,10 @@ export function EvidenceCard({ r }: { r: RiskResponse }) {
       <div className={cn("mt-2 flex gap-3", v.kind === "probability" ? "items-center" : "items-end")}>
         {v.kind === "probability" && <MissGauge pct={v.pct} color={TONE_HEX[v.tone] ?? CHART.signal} />}
         <h2 id="ev-h" className={cn("font-display font-semibold", v.kind === "probability" ? "text-lg text-winter" : cn("text-3xl", t.text))}>
-          {v.kind === "probability" ? "chance of missing the connection" : v.headline}
+          {v.kind === "probability" ? tr("ev.missChance") : v.headline}
         </h2>
       </div>
-      {v.kind === "probability" && v.band && <p className={cn("mt-1 text-sm", t.text)}>{v.band === "low" ? "Low" : v.band === "medium" ? "Medium" : "High"} risk</p>}
+      {v.kind === "probability" && v.band && <p className={cn("mt-1 text-sm", t.text)}>{tr(v.band === "low" ? "ev.low" : v.band === "medium" ? "ev.medium" : "ev.high")}</p>}
       {v.kind === "facts" && (
         <ul className="mt-3 space-y-1 text-sm text-steel">
           {v.reasons.map((x) => (

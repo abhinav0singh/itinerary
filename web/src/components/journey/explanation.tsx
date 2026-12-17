@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useLang } from "@/lib/i18n";
 import { Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Explanation as Ex, JourneyRequest, RiskResponse } from "@/lib/contracts";
@@ -10,7 +11,7 @@ import { Spinner } from "@/components/ui/misc";
  * deterministic template fallback); the UI labels which one produced the text.
  */
 export function Explanation({ req, risk }: { req: JourneyRequest; risk: RiskResponse }) {
-  const [lang, setLang] = useState<"en" | "hi">("en");
+  const [lang, setLang] = useLang();
   const [ex, setEx] = useState<Ex | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {

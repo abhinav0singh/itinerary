@@ -42,9 +42,9 @@
   --color-border: var(--line);
   --color-ring: var(--signal);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), var(--font-inter), sans-serif;
-  --font-serif: var(--font-serif-accent), Georgia, serif;
+  --font-sans: var(--font-inter), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), var(--font-deva), sans-serif;
+  --font-serif: var(--font-serif-accent), var(--font-deva-serif), Georgia, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --radius-lg: var(--radius);
@@ -112,4 +112,10 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Devanagari breaks apart with wide tracking and uppercase; reset both in Hindi. */
+html:lang(hi) * {
+  letter-spacing: normal !important;
+  text-transform: none !important;
 }

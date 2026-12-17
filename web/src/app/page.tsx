@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LangToggle, T, type Key } from "@/lib/i18n";
 import { ArrowRight, BellRing, GitCompareArrows, Radar, UserRoundX } from "lucide-react";
 import { Logo } from "@/components/shell/logo";
 import { buttonVariants } from "@/components/ui/button";
@@ -10,11 +11,11 @@ import { FogScene, WaveScene } from "@/components/landing/scenes";
 import { FogParticles } from "@/components/landing/fog-particles";
 import { RevealOnScroll } from "@/components/motion/reveal";
 
-const BENEFITS = [
-  { icon: Radar, h: "Will it hold?", t: "A clear answer for your change." },
-  { icon: GitCompareArrows, h: "What instead?", t: "The next trains that still work." },
-  { icon: BellRing, h: "Tell me if it changes", t: "One email, only when it matters." },
-  { icon: UserRoundX, h: "No account", t: "Free. Nothing to sign up for." },
+const BENEFITS: { icon: typeof Radar; h: Key; t: Key }[] = [
+  { icon: Radar, h: "ben.1h", t: "ben.1t" },
+  { icon: GitCompareArrows, h: "ben.2h", t: "ben.2t" },
+  { icon: BellRing, h: "ben.3h", t: "ben.3t" },
+  { icon: UserRoundX, h: "ben.4h", t: "ben.4t" },
 ];
 
 
@@ -30,10 +31,11 @@ export default function Home() {
           <Logo className="h-8 w-8" /> Fog Mode
         </Link>
         <nav className="flex items-center gap-1" aria-label="Main">
-          <Link href="/replay" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex")}>Replay</Link>
-          <Link href="/intelligence" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex")}>Results</Link>
-          <Link href="/business" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden md:inline-flex")}>For business</Link>
-          <Link href="/monitor" className={buttonVariants({ variant: "outline", size: "sm" })}>My journeys</Link>
+          <Link href="/replay" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex")}><T k="nav.replay" /></Link>
+          <Link href="/intelligence" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex")}><T k="nav.results" /></Link>
+          <Link href="/business" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden md:inline-flex")}><T k="nav.business" /></Link>
+          <LangToggle className="mx-1" />
+          <Link href="/monitor" className={buttonVariants({ variant: "outline", size: "sm" })}><T k="nav.myJourneys" /></Link>
         </nav>
       </header>
 
@@ -42,13 +44,13 @@ export default function Home() {
         <section className="relative" aria-labelledby="hero-h" data-station="New Delhi|नई दिल्ली">
           <div className="mx-auto grid max-w-6xl items-end gap-8 px-5 pt-4 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12 md:px-8 md:pt-10">
             <div className="order-2 pb-10 md:order-1 md:pb-28">
-              <p className="text-xs uppercase tracking-[0.22em] text-fog">Delhi – Patna · winter trains</p>
+              <p className="text-xs uppercase tracking-[0.22em] text-fog"><T k="hero.kicker" /></p>
               <h1 id="hero-h" className="mt-4 font-serif text-6xl leading-[0.95] tracking-tight md:text-8xl">
-                See beyond
+                <T k="hero.title1" />
                 <br />
-                <em className="text-signal">the fog.</em>
+                <em className="text-signal"><T k="hero.title2" /></em>
               </h1>
-              <p className="mt-6 max-w-md text-lg text-steel">Changing trains on a foggy night? Know if your second train will still be there.</p>
+              <p className="mt-6 max-w-md text-lg text-steel"><T k="hero.sub" /></p>
             </div>
             <div className="relative order-1 h-72 overflow-hidden rounded-xl md:order-2 md:h-[560px]">
               <FogScene className="h-full w-full" />
@@ -67,8 +69,8 @@ export default function Home() {
                 <Icon className="size-5" aria-hidden />
               </span>
               <div>
-                <p className="font-medium">{h}</p>
-                <p className="text-sm text-steel">{t}</p>
+                <p className="font-medium"><T k={h} /></p>
+                <p className="text-sm text-steel"><T k={t} /></p>
               </div>
             </div>
           ))}
@@ -80,11 +82,11 @@ export default function Home() {
           <div data-reveal-group className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:items-center md:px-8 md:py-24">
             <div data-reveal>
               <h2 id="how-h" className="font-serif text-4xl leading-tight md:text-5xl">
-                Fog eats your
+                <T k="how.title1" />
                 <br />
-                time to change.
+                <T k="how.title2" />
               </h2>
-              <p className="mt-4 max-w-sm text-steel">We watch the first train and the fog, and tell you early if the change is slipping away.</p>
+              <p className="mt-4 max-w-sm text-steel"><T k="how.sub" /></p>
             </div>
             <div data-reveal>
               <ConnectionDemo />
@@ -99,10 +101,10 @@ export default function Home() {
             <WaveScene className="h-auto w-full" />
           </div>
           <div data-reveal>
-            <h2 id="replay-h" className="font-serif text-4xl leading-tight md:text-5xl">Relive a fog night from last winter.</h2>
-            <p className="mt-4 max-w-md text-steel">Play back a real journey minute by minute and see when Fog Mode would have warned you.</p>
+            <h2 id="replay-h" className="font-serif text-4xl leading-tight md:text-5xl"><T k="replay.title" /></h2>
+            <p className="mt-4 max-w-md text-steel"><T k="replay.sub" /></p>
             <Link href="/replay" className={cn(buttonVariants({ size: "lg" }), "mt-8")}>
-              Open the replay <ArrowRight />
+              <T k="replay.cta" /> <ArrowRight />
             </Link>
           </div>
         </section>
@@ -111,10 +113,10 @@ export default function Home() {
         <section className="border-t border-line" aria-label="Built on AWS" data-station="Patna Jn|पटना जं.">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-steel md:px-8">
             <p>
-              <span className="font-medium text-winter">Built on AWS</span> · Lambda · API Gateway · DynamoDB · S3 · SNS · EventBridge · Amplify
+              <span className="font-medium text-winter"><T k="aws.built" /></span> · Lambda · API Gateway · DynamoDB · S3 · SNS · EventBridge · Amplify
             </p>
             <Link href="/intelligence" className="text-signal underline-offset-4 hover:underline">
-              How well it works →
+              <T k="aws.how" />
             </Link>
           </div>
         </section>
@@ -122,8 +124,8 @@ export default function Home() {
 
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-5 py-8 text-xs text-steel md:px-8">
-          <span>Not an Indian Railways service. Always check station announcements.</span>
-          <span>Art inspired by Friedrich and Hokusai.</span>
+          <span><T k="foot.disclaimer" /></span>
+          <span><T k="foot.art" /></span>
         </div>
       </footer>
       </div>

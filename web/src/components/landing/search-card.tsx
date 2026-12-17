@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { useT } from "@/lib/i18n";
 import { useMemo, useState } from "react";
 import { ArrowRight, ArrowLeftRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ export function SearchCard() {
   const opts = useMemo<Option[]>(() => (corridor?.stations ?? []).map((s) => ({ value: s.code, label: s.name, hint: s.code, keywords: s.name })), [corridor]);
   const changeOpts = useMemo(() => opts.filter((o) => corridor?.stations.find((s) => s.code === o.value)?.change_station), [opts, corridor]);
 
+  const t = useT();
   return (
     <form
       onSubmit={(e) => {
@@ -30,30 +32,30 @@ export function SearchCard() {
         router.push("/plan");
       }}
       className="rounded-2xl border border-line bg-graphite p-3 shadow-[0_24px_60px_-28px_rgba(26,28,34,0.35)] md:p-4"
-      aria-label="Check a connection"
+      aria-label={t("search.aria")}
     >
       <div className="grid gap-2 md:grid-cols-[1fr_auto_1fr_1fr_11rem_auto] md:items-end md:gap-3">
-        <Field label="From">
-          <Combobox compact label="From" value={draft.from} onChange={(v) => setDraft({ from: v })} options={opts} placeholder={corridor ? "New Delhi" : "Loading…"} />
+        <Field label={t("search.from")}>
+          <Combobox compact label={t("search.from")} value={draft.from} onChange={(v) => setDraft({ from: v })} options={opts} placeholder={corridor ? "New Delhi" : "Loading…"} />
         </Field>
         <button
           type="button"
           onClick={() => setDraft({ from: draft.to, to: draft.from })}
           className="hidden size-9 items-center justify-center self-end rounded-full border border-line bg-obsidian text-steel hover:text-winter md:mb-1 md:flex"
-          aria-label="Swap from and to"
+          aria-label={t("search.swap")}
         >
           <ArrowLeftRight className="size-4" />
         </button>
-        <Field label="Change at">
-          <Combobox compact label="Change at" value={draft.change} onChange={(v) => setDraft({ change: v })} options={changeOpts} placeholder="Kanpur" />
+        <Field label={t("search.change")}>
+          <Combobox compact label={t("search.change")} value={draft.change} onChange={(v) => setDraft({ change: v })} options={changeOpts} placeholder="Kanpur" />
         </Field>
-        <Field label="To">
-          <Combobox compact label="To" value={draft.to} onChange={(v) => setDraft({ to: v })} options={opts} placeholder="Varanasi" />
+        <Field label={t("search.to")}>
+          <Combobox compact label={t("search.to")} value={draft.to} onChange={(v) => setDraft({ to: v })} options={opts} placeholder="Varanasi" />
         </Field>
-        <Field label="Date">
+        <Field label={t("search.date")}>
           <input
             type="date"
-            aria-label="Date"
+            aria-label={t("search.date")}
             min={today}
             max={addDays(today, MAX_DAYS_AHEAD)}
             value={draft.date}
@@ -62,7 +64,7 @@ export function SearchCard() {
           />
         </Field>
         <Button type="submit" size="lg" className="mt-1 w-full md:mt-0 md:w-auto">
-          Check my connection <ArrowRight />
+          {t("search.go")} <ArrowRight />
         </Button>
       </div>
     </form>
