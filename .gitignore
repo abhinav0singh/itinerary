@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.build/
+.aws-sam/
+data/raw/
+data/processed/
+.env
+.env.*
+!.env.example
+*.parquet
+node_modules/
+.next/
