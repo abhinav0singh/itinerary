@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef } from "react";
 import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from "react-leaflet";
 import L, { type LatLngExpression } from "leaflet";
 import { LocateFixed, Minus, Plus } from "lucide-react";
@@ -14,10 +14,12 @@ export type MapLeg = { codes: string[]; tone: "leg1" | "leg2" | "alt" };
 const routeColors = { leg1: "#d9dfdd", leg2: "#a8c78d", alt: "#8a82be" };
 const trainIcon = L.divIcon({
   className: "train-marker-shell",
-  html: `<div class="moving-consist" aria-hidden="true"><span class="train-car"><i></i><i></i><b></b><b></b></span><span class="train-car"><i></i><i></i><b></b><b></b></span><span class="train-car"><i></i><i></i><b></b><b></b></span><span class="train-engine"><i></i><i></i><b></b><b></b><em></em></span></div>`,
-  iconSize: [122, 34],
-  iconAnchor: [61, 17],
+  html: `<div class="moving-train" aria-hidden="true"><svg viewBox="0 0 28 92" role="presentation"><defs><linearGradient id="train-body" x1="0" x2="1"><stop stop-color="#d8e7e5"/><stop offset=".18" stop-color="#527f88"/><stop offset=".82" stop-color="#31545f"/><stop offset="1" stop-color="#d8e7e5"/></linearGradient></defs><path class="train-shadow" d="M5 9Q5 2 14 2t9 7v73q0 7-9 8T5 82Z"/><path class="train-shell" d="M7 9Q7 4 14 4t7 5v72q0 7-7 7t-7-7Z"/><path class="train-nose" d="M8 12q6-6 12 0v7H8z"/><path class="train-stripe" d="M8 21h12v2H8zM8 77h12v2H8z"/><path class="train-coupler" d="M11 1h6M11 90h6"/><g class="train-windows"><rect x="10" y="26" width="8" height="6" rx="2"/><rect x="10" y="37" width="8" height="6" rx="2"/><rect x="10" y="48" width="8" height="6" rx="2"/><rect x="10" y="59" width="8" height="6" rx="2"/><rect x="10" y="70" width="8" height="5" rx="2"/></g><g class="train-bogies"><path d="M5 23h3v9H5zM20 23h3v9h-3zM5 57h3v9H5zM20 57h3v9h-3z"/><circle cx="6.5" cy="28" r="2"/><circle cx="21.5" cy="28" r="2"/><circle cx="6.5" cy="62" r="2"/><circle cx="21.5" cy="62" r="2"/></g><path class="train-light" d="M11 7q3-2 6 0v2h-6z"/></svg></div>`,
+  iconSize: [30, 94],
+  iconAnchor: [15, 47],
 });
+
+const INDIA_REGION_BOUNDS: L.LatLngBoundsExpression = [[5, 65], [38.5, 100]];
 
 function FitRoute({ points }: { points: LatLngExpression[] }) {
   const map = useMap();
@@ -42,16 +44,17 @@ function Controls({ points }: { points: LatLngExpression[] }) {
 
 function MovingTrain({ route }: { route: Station[] }) {
   const reduced = useReducedMotion();
-  const [position, setPosition] = useState<[number, number]>([route[0]?.lat ?? 27, route[0]?.lon ?? 81]);
+  const markerRef = useRef<L.Marker | null>(null);
   useEffect(() => {
-    if (route.length < 2 || reduced) return;
+    if (route.length < 2) return;
     const lengths: number[] = [0];
     for (let i = 1; i < route.length; i++) lengths.push(lengths[i - 1] + L.latLng(route[i - 1].lat, route[i - 1].lon).distanceTo([route[i].lat, route[i].lon]));
     const total = lengths[lengths.length - 1];
+    if (!total) return;
     let frame = 0;
     const start = performance.now();
     const tick = (now: number) => {
-      const progress = ((now - start) % 22000) / 22000;
+      const progress = reduced ? 0 : ((now - start) % 26000) / 26000;
       const distance = progress * total;
       let i = 1;
       while (i < lengths.length - 1 && lengths[i] < distance) i++;
@@ -59,15 +62,18 @@ function MovingTrain({ route }: { route: Station[] }) {
       const part = (distance - lengths[i - 1]) / Math.max(1, lengths[i] - lengths[i - 1]);
       const lat = a.lat + (b.lat - a.lat) * part;
       const lon = a.lon + (b.lon - a.lon) * part;
-      const angle = (Math.atan2(-(b.lat - a.lat), b.lon - a.lon) * 180) / Math.PI;
-      setPosition([lat, lon]);
-      document.querySelectorAll<HTMLElement>(".moving-consist").forEach((el) => { el.style.transform = `rotate(${angle}deg)`; });
+      // SVG points north by default. Turn it to follow the route's local bearing.
+      const angle = (Math.atan2(-(b.lat - a.lat), b.lon - a.lon) * 180) / Math.PI + 90;
+      markerRef.current?.setLatLng([lat, lon]);
+      const train = markerRef.current?.getElement()?.querySelector<HTMLElement>(".moving-train");
+      if (train) train.style.transform = `rotate(${angle}deg)`;
+      if (reduced) return;
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [route, reduced]);
-  return <Marker position={position} icon={trainIcon} zIndexOffset={100} interactive={false} />;
+  return <Marker ref={markerRef} position={[route[0].lat, route[0].lon]} icon={trainIcon} zIndexOffset={100} interactive={false} />;
 }
 
 export function CorridorMap({
@@ -85,10 +91,19 @@ export function CorridorMap({
 
   return (
     <div className={cn("relative h-full min-h-[320px] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#13151d]", className)}>
-      <MapContainer center={center} zoom={5} zoomControl={false} scrollWheelZoom className="h-full w-full" preferCanvas>
+      <MapContainer center={center} zoom={6} minZoom={5} maxZoom={13} maxBounds={INDIA_REGION_BOUNDS} maxBoundsViscosity={1} zoomControl={false} scrollWheelZoom className="h-full w-full" preferCanvas>
         <TileLayer
-          attribution={'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution={'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}
+          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+          subdomains="abcd"
+          maxZoom={19}
+        />
+        <TileLayer
+          attribution={'Railway data &copy; <a href="https://www.openrailwaymap.org/">OpenRailwayMap</a>, map data &copy; OpenStreetMap contributors (CC BY-SA)'}
+          url="https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png"
+          subdomains="abc"
+          opacity={0.72}
+          zIndex={250}
           maxZoom={19}
         />
         <FitRoute points={routeBounds} />

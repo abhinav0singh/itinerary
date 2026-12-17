@@ -66,28 +66,25 @@
   }
 }
 
-/* Dark Carto map: readable geography with quiet attribution and a clear route layer. */
-.leaflet-container { background: #171923; color: #f3f4ed; font: inherit; }
-.leaflet-tile { filter: grayscale(1) invert(.9) brightness(.79) contrast(.82); opacity: .74; }
+/* Muted color basemap keeps country borders legible; rail infrastructure is a separate map layer. */
+.leaflet-container { background: #dce3e5; color: #f3f4ed; font: inherit; }
+.leaflet-tile { image-rendering: auto; }
 .leaflet-control-attribution { margin: 0 8px 8px 0 !important; padding: 3px 7px !important; border: 1px solid rgba(255,255,255,.1); border-radius: 7px; background: rgba(12,15,20,.82) !important; color: rgba(255,255,255,.6) !important; font-size: 9px !important; backdrop-filter: blur(8px); }
 .leaflet-control-attribution a { color: #b9fa55 !important; }
 .leaflet-tooltip { border: 1px solid rgba(239,243,236,.36) !important; border-radius: 6px !important; background: rgba(13,17,21,.97) !important; box-shadow: 0 4px 14px rgba(0,0,0,.5) !important; color: #f5f6f1 !important; font-size: 12px !important; font-weight: 600; padding: 6px 9px !important; }
 .leaflet-tooltip-top:before { border-top-color: rgba(239,243,236,.36) !important; }
 .train-marker-shell { border: 0 !important; background: transparent !important; }
-.moving-consist { display: flex; align-items: center; gap: 2px; width: 122px; height: 34px; transform-origin: center; filter: drop-shadow(0 2px 3px rgba(0,0,0,.7)); }
-.train-car, .train-engine { position: relative; display: block; height: 17px; border: 1px solid rgba(226,234,230,.48); border-radius: 3px 3px 2px 2px; }
-.train-car { width: 27px; background: linear-gradient(180deg,#4c6573,#293e49); }
-.train-engine { width: 34px; height: 20px; border-color: rgba(235,221,211,.56); border-radius: 4px 7px 2px 2px; background: linear-gradient(180deg,#a96958,#653d37); }
-.train-car i, .train-engine i { position: absolute; top: 3px; width: 5px; height: 4px; border-radius: 1px; background: #d4dfdc; }
-.train-car i:first-child, .train-engine i:first-child { left: 4px; }
-.train-car i:nth-child(2) { left: 13px; }
-.train-engine i:nth-child(2) { left: 13px; }
-.train-engine em { position: absolute; right: 2px; top: 9px; width: 2px; height: 4px; border-radius: 1px; background: #e4c597; }
-.train-car b, .train-engine b { position: absolute; bottom: -4px; width: 5px; height: 5px; border: 1px solid #aebbb8; border-radius: 50%; background: #11161b; animation: train-wheel-spin .48s linear infinite; }
-.train-car b:first-of-type, .train-engine b:first-of-type { left: 4px; }
-.train-car b:last-of-type, .train-engine b:last-of-type { right: 4px; }
-@keyframes train-wheel-spin { to { rotate: 360deg; } }
-@media (prefers-reduced-motion: reduce) { .train-car b, .train-engine b { animation: none; } }
+.moving-train { width: 30px; height: 94px; transform-origin: center; filter: drop-shadow(0 2px 2px rgba(7,15,21,.55)); will-change: transform; }
+.moving-train svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.train-shadow { fill: #111b22; opacity: .48; }
+.train-shell { fill: url(#train-body); stroke: #edf3ee; stroke-width: 1.25; }
+.train-nose { fill: #b6d9d3; stroke: #e8f2ef; stroke-width: .7; }
+.train-stripe { fill: #d3e6df; opacity: .9; }
+.train-coupler { fill: none; stroke: #263940; stroke-width: 2; stroke-linecap: round; }
+.train-windows rect { fill: #d8e9e7; stroke: #23414a; stroke-width: .65; }
+.train-bogies path { fill: #273b40; stroke: #d2dedb; stroke-width: .5; }
+.train-bogies circle { fill: #202c31; stroke: #d4e0de; stroke-width: 1; }
+.train-light { fill: #fff4cc; }
 
 html { color-scheme: dark; }
 body {
