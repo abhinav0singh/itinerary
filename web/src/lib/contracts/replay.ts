@@ -139,6 +139,7 @@ export const ReplayIndex = z.object({
       chosen_at: z.string().nullable().optional(),
       synthetic: z.boolean().optional(),
       pair_id: z.string().optional(),
+      featured: z.boolean().optional(),
       service_date: z.string().optional(),
     }),
   ),

@@ -45,8 +45,11 @@ export function ReplayLab() {
     api
       .replays()
       .then((r) => {
-        setIndex(r.data);
-        if (r.data.replays[0]) setReplayId(r.data.replays[0].replay_id);
+        // Featured replays first (missed before held), then the rest in index order.
+        const rank = (x: ReplayIndex["replays"][number]) => (x.featured ? (x.outcome === "missed" ? 0 : 1) : 2);
+        const sorted = { ...r.data, replays: [...r.data.replays].sort((a, b) => rank(a) - rank(b)) };
+        setIndex(sorted);
+        if (sorted.replays[0]) setReplayId(sorted.replays[0].replay_id);
       })
       .catch(setError);
   }, []);
@@ -165,6 +168,7 @@ export function ReplayLab() {
             >
               {index.replays.map((r) => (
                 <option key={r.replay_id} value={r.replay_id}>
+                  {r.featured ? (r.outcome === "missed" ? "★ Missed: " : "★ Held: ") : r.outcome === "missed" ? "Missed: " : r.outcome === "connected" ? "Held: " : ""}
                   {r.title.replace(/^SYNTHETIC:\s*/, "")} · {r.service_date ?? r.window}
                   {r.synthetic ? " · synthetic" : ""}
                 </option>
