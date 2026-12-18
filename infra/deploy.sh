@@ -12,6 +12,7 @@
 #   RAILRADAR_API_KEY  stored as SSM SecureString /fog-mode/railradar/api-key (only if set)
 #   MODEL_VERSION      default fare-v1 (falls back to whatever is in s3 models/)
 #   MODELS_DIR         local model directory to upload (baseline-v1/, fare-v1/); optional
+#   BEDROCK_MODEL_ID   default global Claude Haiku 4.5 inference profile
 #   STACK              default fog-mode-demo
 #   SKIP_BUILD=1       seed + smoke test only
 set -euo pipefail
@@ -34,10 +35,11 @@ fi
 
 if [[ "${SKIP_BUILD:-}" != 1 ]]; then
   make -C infra layer lint
-  sam build --template-file infra/template.yaml --build-dir .aws-sam/build
+  sam build --use-container --template-file infra/template.yaml --build-dir .aws-sam/build
   PARAMS=("DeployCommit=$COMMIT" "ModelVersion=$MODEL_VERSION" "CorsOrigin=${CORS_ORIGIN:-*}")
   [[ -n "${OPS_EMAIL:-}" ]] && PARAMS+=("OpsEmail=$OPS_EMAIL")
   [[ -n "${WEB_BASE_URL:-}" ]] && PARAMS+=("WebBaseUrl=$WEB_BASE_URL")
+  [[ -n "${BEDROCK_MODEL_ID:-}" ]] && PARAMS+=("BedrockModelId=$BEDROCK_MODEL_ID")
   sam deploy --template-file .aws-sam/build/template.yaml --config-file "$PWD/infra/samconfig.toml" \
     --stack-name "$STACK" --no-confirm-changeset --parameter-overrides "${PARAMS[@]}"
 fi
