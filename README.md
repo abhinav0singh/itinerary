@@ -3,12 +3,14 @@
 **Will I make my connecting train tonight?** Fog Mode is a winter connection-risk app for two-train
 journeys on the Delhi – Kanpur – Prayagraj – Varanasi – Patna rail corridor. Its engine, **FARE**
 (Fog-Aware Reliability Engine), watches both trains, estimates how much of your change time is left,
-and emails you before the connection breaks, not after.
+and can email you when the evidence points to a missed connection.
 
 > **Live demo:** `<!-- LIVE_URL -->` **_not deployed yet_**. The AWS stack is ready to deploy
 > (see [Deploy](#deploy-to-aws)). The screenshots below come from the current `web/` app at `main`
 > running on **synthetic fixture data**, which every screen labels; they will be refreshed from the
 > live site after deployment.
+
+**What the model can tell you today.** On development data, FARE beats the strongest baseline for same-day connections. The app shows a risk band that day and journey facts further out. None of the evaluated horizons qualified for a passenger-facing percentage. In baseline replays, some alerts arrived hours ahead, but more than half of missed connections lacked a timely warning. See [evaluation and gates](#evaluation-and-gates) for the measurements.
 
 ![Fog Mode landing page](docs/screenshots/landing.jpg)
 
@@ -112,7 +114,7 @@ unavailable, a template answer is used instead.
 | | |
 |---|---|
 | **Plan** — enter both trains and the change station; the form checks direction, running days, the 7-day window and minimum connection time as you type. | ![Planner](docs/screenshots/plan.png) |
-| **Journey** — the connection outlook (probability, band or facts), time left to change, both trains on a real map, delay ranges, fog context, explanation, and "Watch this journey". | ![Journey](docs/screenshots/journey.png) |
+| **Journey** — the connection outlook (probability, band or facts), time left to change, both trains on a real map, delay ranges, fog context, explanation, and "Watch this journey". | [View the synthetic Journey screen](docs/screenshots/journey.png). Its example percentage illustrates the layout. The evaluated same-day model supports a risk band. |
 | **Compare** — later trains from the change station, ranked by supported risk; your original journey stays saved. | ![Compare](docs/screenshots/compare.png) |
 | **Replay Lab** — replay real past fog nights from the development window: both trains move along the line, the risk timeline builds up tick by tick, and the email alert log shows exactly when the app would have warned you. Switch feed quality between Normal, Slow, Patchy and Poor. | ![Replay Lab](docs/screenshots/replay.png) |
 | **Results** — measured model results from the evaluation report, or "No score yet" until the frozen test is scored. Fixture numbers are never shown as results. | ![Results](docs/screenshots/intelligence.png) |
@@ -125,6 +127,10 @@ loading, empty, error, stale and offline states, and a mobile layout.
 <p align="center"><img src="docs/screenshots/landing-mobile.jpg" alt="Mobile landing" width="300"></p>
 
 ## 5. Architecture
+
+- **Check a connection.** The web app sends the journey to API Gateway. The risk function reads the model from S3 and train data from DynamoDB. A separate explanation function can ask Bedrock to put the result into English or Hindi.
+- **Watch a journey.** EventBridge runs the poller after the passenger closes the app. The poller checks fresh evidence against the alert rules and uses SNS to email confirmed subscribers.
+- **Replay a past journey.** The replay engine reconstructs the feed one observation at a time and applies the same alert rules. Replay Lab shows when a warning would have fired under the selected feed conditions.
 
 ```mermaid
 flowchart LR
@@ -188,8 +194,7 @@ Key design choices:
 - **No passenger request calls an outside service.** `risk` reads only DynamoDB caches and the
   versioned model in S3. Only the scheduled poller and forecast-ingest functions talk to RailRadar
   and Open-Meteo, under a daily and monthly quota guard (`services/common/fogcommon/quota.py`).
-- **Model files are versioned in S3** (`models/<version>/manifest.json`). The serving image loads
-  `baseline-v1` until the evaluation is frozen, then `fare-v1` by changing one stack parameter.
+- **Model files are versioned in S3** (`models/<version>/manifest.json`). The deployment script defaults to `fare-v1`. Upload the matching model bundle so the risk function can load it.
 - **Alerts are a state machine** (`fare/alerts.py`), shared by production and the replay engine,
   with an evidence key so a re-fetched but unchanged forecast never triggers a second email.
 - **Secrets live in SSM** as SecureStrings; the browser only ever sees the API base URL.
@@ -291,27 +296,7 @@ Full list with outputs and the serving export: [`docs/model_artifact.md`](docs/m
 
 ## Deploy to AWS
 
-Needs: an AWS account in `ap-south-1`, Bedrock model access for **Anthropic Claude Haiku 4.5**,
-a RailRadar API key, Docker and the SAM CLI.
-
-1. Store secrets in SSM (never in a file):
-   ```bash
-   aws ssm put-parameter --region ap-south-1 --type SecureString --name /fog-mode/railradar/api-key --value '<key>'
-   aws ssm put-parameter --region ap-south-1 --type SecureString --name /fog-mode/app-secret --value "$(openssl rand -hex 32)"
-   ```
-2. Deploy the stack:
-   `make -C infra deploy PARAMS="OpsEmail=<ops email> WebBaseUrl=<amplify url> RailRadarPlan=free"`
-3. Upload the model, timetable and replays:
-   ```bash
-   aws s3 cp models/baseline-v1/ s3://<DataBucketName>/models/baseline-v1/ --recursive
-   python tools/load_timetable.py timetable.json --table <TimetableTableName> --ledger <LedgerTableName>
-   aws s3 sync replays/ s3://<DataBucketName>/replays/
-   ```
-4. Connect `web/` in Amplify Hosting (it picks up `amplify.yml`) and set
-   `NEXT_PUBLIC_API_BASE_URL` to the stack's `ApiUrl` output.
-5. Confirm the ops SNS email and check `GET <ApiUrl>/v1/health`.
-
-More detail, including the alert demo: [`services/README.md`](services/README.md).
+Follow the [AWS and Amplify deployment guide](docs/DEPLOY.md) for the CodeBuild and local Docker routes. Upload the matching model bundle, connect the website to the API, and verify the loaded model version at `/v1/health` before sharing the site.
 
 ## Evaluation and gates
 
