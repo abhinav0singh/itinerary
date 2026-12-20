@@ -387,12 +387,11 @@ We share responsibility for Fog Mode equally.
 - **Anshika Mishra** · [@anshikamishra66](https://github.com/anshikamishra66) leads infrastructure, deployment and the passenger-facing UI. Her work includes deploying the backend on AWS, connecting the Amplify frontend to the API and configuring RailRadar access.
 - **Abhinav Singh** · [@abhinav0singh](https://github.com/abhinav0singh) leads data and modelling. His work includes preparing the journey dataset, building the FARE connection-risk model and evaluating when replay alerts reach passengers.
 
-Maintainer: [@abhinav0singhsingh](https://github.com/abhinav0singh),[@anshikamishra66](https://github.com/anshikamishra66)
-
+Maintainers: [@abhinav0singh](https://github.com/abhinav0singh) and [@anshikamishra66](https://github.com/anshikamishra66).
 
 ## Licence
 
-No licence has been chosen for the code yet. Data and API terms are listed in
-[`LICENSES.md`](LICENSES.md) (Hugging Face dataset CC-BY-4.0 / MIT source, NOAA GHCNh public
-domain, Open-Meteo CC-BY-4.0, RailRadar display-only). Front-end credits:
-[`web/CREDITS.md`](web/CREDITS.md).
+The Fog Mode source code is licensed under the [MIT License](LICENSE).
+Copyright © 2026 Anshika Mishra and Abhinav Singh.
+
+Data and API terms are listed in [`LICENSES.md`](LICENSES.md). Front-end credits are listed in [`web/CREDITS.md`](web/CREDITS.md).
