@@ -80,7 +80,9 @@ export function evidenceView(r: RiskResponse): EvidenceView {
     kind: "facts",
     tone: "neutral",
     headline: "Facts only",
-    basis: "Not enough evidence to estimate. Showing facts only.",
+    basis: r.horizon && r.horizon !== "H0"
+      ? "Risk estimates start on the day of travel. A day or more ahead, our tests found the model no better than a simple baseline, so we show facts only. Check again on the day."
+      : "Not enough evidence to estimate. Showing facts only.",
     reasons: reasons.length ? reasons : ["Not enough evidence yet."],
   };
 }

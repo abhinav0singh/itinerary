@@ -120,7 +120,7 @@ unavailable, a template answer is used instead.
 | **Journey** — the connection outlook (probability, band or facts), time left to change, both trains on a real map, delay ranges, fog context, explanation, and "Watch this journey". | ![Journey](docs/screenshots/journey.png) Live API, same day (20 Dec): a risk band, with each train's delay marked as predicted. The banner says live running data is unavailable because no RailRadar reading had arrived yet. |
 | **Compare** — later trains from the change station, ranked by supported risk; your original journey stays saved. | ![Compare](docs/screenshots/compare.png) |
 | **Replay Lab** — replay real past fog nights from the development window: both trains move along the line, the risk timeline builds up tick by tick, and the email alert log shows exactly when the app would have warned you. Switch feed quality between Normal, Slow, Patchy and Poor. | ![Replay Lab](docs/screenshots/replay.png) |
-| **Results** — measured model results from the evaluation report, or "No score yet" until the frozen test is scored. Fixture numbers are never shown as results. | ![Results](docs/screenshots/intelligence.png) |
+| **Results** — measured model results from the evaluation report; until the frozen test is scored, the development-data results, labelled "Not the final test". Fixture numbers are never shown as results. | ![Results](docs/screenshots/intelligence.png) |
 | **For business** — a labelled concept for travel vendors and the developer API examples. | ![Business](docs/screenshots/business.png) |
 
 Also: email alerts through SNS (subscribe, confirm, unsubscribe link, no email kept in the
@@ -426,10 +426,17 @@ These are enforced in code and tests, not just promised:
   serves the day-ahead model on the same day and sends no escalating alerts. The poller fix in
   this release (a rejected train lookup is no longer counted as a feed failure, and the failure
   reason is shown in `/v1/health` and the banner) takes effect after the next backend redeploy.
-- **No final test score.** The `eval-freeze` tag was not created, so the Results page says
-  "No score yet". All model results above are on development data only.
-- **Risk band, not a percentage.** No evaluated horizon passed the calibration gate, so the app
-  shows a band on the day and facts further out.
+- **No final test score.** The `eval-freeze` tag was not created, so the frozen test was never
+  scored. The Results page shows the development-data results instead, labelled "Not the final
+  test" (`web/public/eval/dev-results.json`, written by `python tools/export_dev_results.py` from
+  `reports/`). All model results in this README are on development data only.
+- **Risk band on the day, facts further out.** No evaluated horizon passed the calibration gate,
+  and a day or more ahead FARE was no better than the best baseline (gate G4), so a journey
+  checked in advance shows "Facts only". The app now says why and asks you to check again on
+  the day, instead of showing an unproven estimate.
+- **Hindi covers the main path, not every page.** Navigation, landing, the journey verdict,
+  explanation and change-time card switch to Hindi; Compare, Replay, Results and Business stay
+  in English.
 - **Alerts miss many disruptions in replay.** See [Alerts in replay](#alerts-in-replay-development-window-baseline-v1).
 
 ## Team

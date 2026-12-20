@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Callout, Skeleton, SectionLabel, More } from "@/components/ui/misc";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { DevResultsPanel } from "./dev-results";
 
 export function Results() {
   const [report, setReport] = useState<EvalReport | null | undefined>(undefined);
@@ -70,12 +71,14 @@ export function Results() {
       {report === undefined && <Skeleton className="h-64" />}
       {err ? <Callout tone="error" title="The evaluation report could not be read">{err instanceof Error ? err.message : "Unknown error"}</Callout> : null}
 
+      {report === null && !preview && <DevResultsPanel />}
+
       {report === null && !preview && (
         <div className="grid gap-0 overflow-hidden rounded-3xl border border-white/10 bg-[#10171d] lg:grid-cols-[.85fr_1.15fr]">
           <div className="border-b border-white/10 p-6 md:p-8 lg:border-b-0 lg:border-r">
             <div className="flex items-center gap-2 font-mono text-[10px] tracking-[.16em] text-white/45"><FileWarning className="size-4 text-[#ffc66d]" aria-hidden /> REPORT NOT PUBLISHED</div>
             <p className="mt-6 font-display text-3xl font-medium tracking-tight text-white">No score yet.</p>
-            <p className="mt-3 max-w-md text-sm leading-6 text-[#9aa6ad]">The benchmark is scored once the model is frozen. We’ll show measured values here; there are no placeholder numbers.</p>
+            <p className="mt-3 max-w-md text-sm leading-6 text-[#9aa6ad]">The final held-out test is scored only after the model is frozen. Until then this page shows development-data results only; there are no placeholder numbers.</p>
             <div className="mt-6 flex items-center gap-3 text-xs text-white/40"><span className="h-px w-9 bg-[#ffc66d]" /> Scored only after the evaluation freeze · held-out winter data</div>
           </div>
           <div className="p-6 md:p-8">

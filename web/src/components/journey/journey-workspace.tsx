@@ -3,6 +3,8 @@
  * Journey Intelligence (R05–R10, R14–R16, E01–E05, E09–E11). Map-first workspace with a contextual
  * right panel and a chronological timeline. Every result states its evidence level and data ages.
  */
+import { likelyMinutesLeft } from "@/lib/transfer";
+import { useT } from "@/lib/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -246,24 +248,25 @@ function TrainAtAGlance({ r }: { r: RiskResponse }) {
 }
 
 function TransferCard({ r }: { r: RiskResponse }) {
+  const t = useT();
   const mct = r.min_connection_min ?? 30;
   const leg1 = r.legs[0];
-  const est = leg1.delay_p50 !== null ? Math.round(r.scheduled_slack_min - leg1.delay_p50) : null;
+  const est = likelyMinutesLeft(r.scheduled_slack_min, leg1.delay_p50, r.legs[1]?.delay_p50);
   return (
     <section aria-label="Transfer window" className="rounded-2xl border border-line bg-graphite p-4 shadow-sm">
-      <SectionLabel>Time to change at {stationName(leg1.at)}</SectionLabel>
+      <SectionLabel>{t("transfer.title", { station: stationName(leg1.at) })}</SectionLabel>
       <div className="mt-3 grid grid-cols-3 gap-3 text-center">
         <div>
-          <p className="font-display text-2xl font-semibold tabular">{r.scheduled_slack_min}<span className="text-sm text-steel"> min</span></p>
-          <p className="text-[11px] text-steel">planned</p>
+          <p className="font-display text-2xl font-semibold tabular">{r.scheduled_slack_min}<span className="text-sm text-steel"> {t("unit.min")}</span></p>
+          <p className="text-[11px] text-steel">{t("transfer.planned")}</p>
         </div>
         <div>
-          <p className="font-display text-2xl font-semibold tabular">{mct}<span className="text-sm text-steel"> min</span></p>
-          <p className="text-[11px] text-steel">needed</p>
+          <p className="font-display text-2xl font-semibold tabular">{mct}<span className="text-sm text-steel"> {t("unit.min")}</span></p>
+          <p className="text-[11px] text-steel">{t("transfer.needed")}</p>
         </div>
         <div>
-          <p className={cn("font-display text-2xl font-semibold tabular", est !== null && est < mct ? "text-disruption" : "")}>{est !== null ? est : "—"}<span className="text-sm text-steel">{est !== null ? " min" : ""}</span></p>
-          <p className="text-[11px] text-steel">{est !== null ? "likely left" : "no estimate"}</p>
+          <p className={cn("font-display text-2xl font-semibold tabular", est !== null && est < mct ? "text-disruption" : "")}>{est !== null ? est : "—"}<span className="text-sm text-steel">{est !== null ? ` ${t("unit.min")}` : ""}</span></p>
+          <p className="text-[11px] text-steel">{est !== null ? t("transfer.left") : t("transfer.none")}</p>
         </div>
       </div>
     </section>
