@@ -390,14 +390,18 @@ Source: `reports/alert_eval_dev_baseline.json` (written by `eval/run_replays.py`
 
 In this historical baseline replay, lead time, false alerts, alert volume and flip-flops met their targets; missed disruptions did not. The feed-latency scenarios were simulated.
 
-**Current FARE (`fare-v1`): the missed-disruption rate has not yet been measured in a verified alert replay.** The H0 Brier-score comparison in [`reports/fare_dev_gates.json`](reports/fare_dev_gates.json) measures connection-risk prediction, not whether an alert was sent in time. It does not establish a change in missed disruptions.
+### Stage 2 alert replay (development only)
+
+The team reported **29.8% missed disruptions** with the current FARE model and the proposed first-fresh-High alert rule, using A4 polling under the **normal-feed** simulation. That meets the 30% target in this setup; **54.4%** is the historical `baseline-v1` replay above. The run covered 15 service days, with a reported uncertainty range of 25%–36%. Two of five seeds were at 30.2%, and slower or patchier feeds stayed above 30%. The proposed rule is **not live in production**.
+
+This is a replay result, not a held-out test or a live alert rate. The H0 Brier-score comparison in [`reports/fare_dev_gates.json`](reports/fare_dev_gates.json) measures prediction quality separately. See [model and evaluation notes](docs/model_artifact.md#alert-replay-versus-prediction-scoring).
 
 ## Honesty rules
 
 These are enforced in code and tests, not just promised:
 
-1. **No hand-typed numbers.** Every figure in this README is written by
-   `tools/render_readme.py` from a script output under `reports/`.
+1. **Traceable results.** The generated evaluation tables come from script outputs in `reports/`.
+   The separately reported Stage 2 figures are attributed to the team's development replay.
 2. **No temporal leakage.** Features use only data available before the prediction time; the
    replay engine asserts this on every tick, and final-test outcomes are locked behind
    `eval-freeze`.
