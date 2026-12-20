@@ -24,6 +24,19 @@ describe("live running-status banner copy", () => {
     expect(m).toContain("RailRadar rejected the API key");
     expect(railradarMessage(rr({ status: "unavailable", last_success_at: null, age_min: null, last_failure_reason: "0 NETWORK" }))).toContain("could not be reached");
   });
+  it("distinguishes a full on-demand allowance from the scheduled allowance", () => {
+    const q = { ...base.feeds.railradar.quota, used_ondemand: 9, limit_ondemand: 9, used_scheduled: 12, limit_scheduled: 32 };
+    const m = railradarMessage(rr({ status: "unavailable", quota: q }))!;
+    expect(m).toContain("on-demand lookup limit is reached");
+    expect(m).not.toContain("quota is used up");
+  });
+  it("dates the previous rejection and keeps the unavailable state in Hindi", () => {
+    const feed = rr({ status: "unavailable", last_success_at: null, last_failure_reason: "401 UNAUTHORIZED", last_failure_at: "2026-12-20T05:50:28+05:30" });
+    expect(railradarMessage(feed)).toContain("last attempt [05:50 IST");
+    expect(railradarMessage(feed, "hi")).toContain("लाइव ट्रेन की जानकारी उपलब्ध नहीं है");
+    expect(railradarMessage(feed, "hi")).toContain("पिछली जाँच");
+    expect(railradarMessage({ ...feed, status: "ok" }, "hi")).toBeNull();
+  });
   it("reports a stale reading with its real age", () => {
     expect(railradarMessage(rr({ status: "stale", last_success_at: "2026-12-19T10:00:00+05:30", age_min: 95 }))).toContain("1 h 35 min");
   });
