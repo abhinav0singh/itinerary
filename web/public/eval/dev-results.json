@@ -1,0 +1,54 @@
+{
+ "kind": "development",
+ "window": "leg-2 dates up to 2026-01-15",
+ "model_version": "fare-v1",
+ "g3_pass": true,
+ "horizons": [
+  {
+   "horizon": "H3",
+   "pair_days": 629,
+   "fare_brier": 0.189,
+   "best_baseline": "B1",
+   "baseline_brier": 0.183,
+   "diff": 0.006,
+   "diff_lo": -0.001,
+   "diff_hi": 0.013,
+   "ece": 0.032,
+   "g4": "fail",
+   "g5": "fail",
+   "shows": "facts"
+  },
+  {
+   "horizon": "H1",
+   "pair_days": 629,
+   "fare_brier": 0.181,
+   "best_baseline": "B1",
+   "baseline_brier": 0.18,
+   "diff": 0.001,
+   "diff_lo": -0.008,
+   "diff_hi": 0.009,
+   "ece": 0.047,
+   "g4": "fail",
+   "g5": "fail",
+   "shows": "facts"
+  },
+  {
+   "horizon": "H0",
+   "pair_days": 584,
+   "fare_brier": 0.158,
+   "best_baseline": "B1",
+   "baseline_brier": 0.186,
+   "diff": -0.028,
+   "diff_lo": -0.046,
+   "diff_hi": -0.01,
+   "ece": 0.07,
+   "g4": "pass",
+   "g5": "fail",
+   "shows": "band"
+  }
+ ],
+ "sources": [
+  "reports/fare_dev_gates.json",
+  "reports/g3_fogproxy.json"
+ ]
+}

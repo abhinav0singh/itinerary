@@ -2,6 +2,12 @@
 export type Lang = "en" | "hi";
 
 export const DICT = {
+  "transfer.title": { en: "Time to change at {station}", hi: "{station} पर ट्रेन बदलने का समय" },
+  "transfer.planned": { en: "planned", hi: "तय समय" },
+  "transfer.needed": { en: "needed", hi: "ज़रूरी" },
+  "transfer.left": { en: "likely left (both trains)", hi: "संभावित बचा समय (दोनों ट्रेनें)" },
+  "transfer.none": { en: "no estimate", hi: "अनुमान नहीं" },
+  "unit.min": { en: "min", hi: "मिनट" },
   "nav.replay": { en: "Replay", hi: "रीप्ले" },
   "nav.results": { en: "Results", hi: "नतीजे" },
   "nav.business": { en: "For business", hi: "बिज़नेस के लिए" },
