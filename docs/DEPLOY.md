@@ -228,7 +228,7 @@ In the browser:
 | Site says "Demo data" instead of "Connected to API" | `NEXT_PUBLIC_API_BASE_URL` missing in Amplify; add it and **redeploy** (it is baked in at build time). |
 | Browser console shows CORS errors | `CORS_ORIGIN` doesn't exactly match the site URL (scheme, no trailing slash). Redeploy with the right value, or `*`. |
 | No subscription confirmation email | Check spam; SNS sends from `no-reply@sns.amazonaws.com`. |
-| `railradar.status` is `failing` | Wrong key or quota used up; `/v1/health` shows quota. Re-store the key (step 3). |
+| RailRadar is `failing` or `unavailable` | Check `feeds.railradar.last_failure_reason`, `last_failure_at`, quota and sanitized poller logs. A 401 indicates the provider did not accept the credential sent; a 429 indicates a provider limit. A rejected train lookup is not an authentication failure. |
 | Budget alarm emails | Costs are tiny at demo traffic; the biggest item is Bedrock calls. Check Cost Explorer. |
 
 ## 11. After the hackathon (clean-up)

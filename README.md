@@ -373,7 +373,7 @@ Source: `reports/weather_ablation.json`.
 
 The difference is negligible, so weather is not a model input; fog appears as context only.
 
-### Alerts in replay (development window, baseline-v1)
+### Historical alert replay (development window, `baseline-v1`)
 
 <!-- gen:alerts -->
 | Scenario | Median warning lead (min) | Missed disruptions | False alerts | Alerts per journey | Flip-flops | Feed calls per journey |
@@ -388,9 +388,9 @@ Model `baseline-v1`, A4 polling policy, exact pairs, 2026-01-01 to 2026-01-15, m
 Source: `reports/alert_eval_dev_baseline.json` (written by `eval/run_replays.py`).
 <!-- /gen:alerts -->
 
-Lead time, false alerts, alert volume and flip-flops meet their targets; the missed-disruption
-rate does not yet. These replays use the baseline model with placeholder feed latency until the
-real latency (E2) is measured.
+In this historical baseline replay, lead time, false alerts, alert volume and flip-flops met their targets; missed disruptions did not. The feed-latency scenarios were simulated.
+
+**Current FARE (`fare-v1`): the missed-disruption rate has not yet been measured in a verified alert replay.** The H0 Brier-score comparison in [`reports/fare_dev_gates.json`](reports/fare_dev_gates.json) measures connection-risk prediction, not whether an alert was sent in time. It does not establish a change in missed disruptions.
 
 ## Honesty rules
 
@@ -416,11 +416,7 @@ These are enforced in code and tests, not just promised:
 
 ## Known limitations (at submission, 20 Dec 2026)
 
-- **Live running status is not flowing yet.** The deployed `/v1/health` reports RailRadar as
-  `unavailable` with no successful reading so far, so the app shows "Live data unavailable",
-  serves the day-ahead model on the same day and sends no escalating alerts. The poller fix in
-  this release (a rejected train lookup is no longer counted as a feed failure, and the failure
-  reason is shown in `/v1/health` and the banner) takes effect after the next backend redeploy.
+- **Live running status depends on fresh RailRadar readings.** At submission, RailRadar had not yet delivered a successful production reading. See `/v1/health` for the latest feed status. When there is no usable live reading, same-day results fall back to the day-ahead model and escalating alerts remain disabled for that journey.
 - **No final test score.** The `eval-freeze` tag was not created, so the frozen test was never
   scored. The Results page shows the development-data results instead, labelled "Not the final
   test" (`web/public/eval/dev-results.json`, written by `python tools/export_dev_results.py` from
@@ -432,7 +428,7 @@ These are enforced in code and tests, not just promised:
 - **Hindi covers the main path, not every page.** Navigation, landing, the journey verdict,
   explanation and change-time card switch to Hindi; Compare, Replay, Results and Business stay
   in English.
-- **Alerts miss many disruptions in replay.** See [Alerts in replay](#alerts-in-replay-development-window-baseline-v1).
+- **Alerts miss many disruptions in replay.** See [historical baseline alert replay](#historical-alert-replay-development-window-baseline-v1).
 
 ## Team
 
