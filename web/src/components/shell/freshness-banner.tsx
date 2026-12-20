@@ -2,12 +2,14 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { Health } from "@/lib/contracts";
-import { humanAge } from "@/lib/time";
-import { railradarMessage } from "@/lib/feeds";
+import { feedAge, railradarMessage } from "@/lib/feeds";
+import { useLang } from "@/lib/i18n";
 import { AlertTriangle, CloudFog, ServerCrash } from "lucide-react";
 
 /** Global freshness banner driven by GET /v1/health (R14, V4 failure table). */
 export function FreshnessBanner() {
+  const [lang] = useLang();
+  const hi = lang === "hi";
   const [h, setH] = useState<Health | null>(null);
   const [down, setDown] = useState(false);
 
@@ -27,15 +29,15 @@ export function FreshnessBanner() {
   }, []);
 
   const msgs: { icon: React.ReactNode; text: string }[] = [];
-  if (down) msgs.push({ icon: <ServerCrash className="size-4" />, text: "Can't reach the service health check. Results may be unavailable." });
+  if (down) msgs.push({ icon: <ServerCrash className="size-4" />, text: hi ? "सेवा की स्थिति नहीं मिल रही। नतीजे शायद उपलब्ध न हों।" : "Can't reach the service health check. Results may be unavailable." });
   if (h) {
-    if (!h.model_loaded) msgs.push({ icon: <ServerCrash className="size-4" />, text: "Prediction model not loaded. Only timetable facts are available." });
+    if (!h.model_loaded) msgs.push({ icon: <ServerCrash className="size-4" />, text: hi ? "अनुमान उपलब्ध नहीं है। अभी सिर्फ़ समय-सारणी की जानकारी दिख रही है।" : "Prediction model not loaded. Only timetable facts are available." });
     const rr = h.feeds.railradar;
-    const rrMsg = railradarMessage(rr);
+    const rrMsg = railradarMessage(rr, lang);
     if (rrMsg) msgs.push({ icon: <AlertTriangle className="size-4" />, text: rrMsg });
     const fc = h.feeds.forecast;
-    if (fc.freshness === "aging") msgs.push({ icon: <CloudFog className="size-4" />, text: `Forecast aging (${humanAge(fc.age_min)} since ${fc.age_basis === "since_issued" ? "issued" : "fetched"}).` });
-    if (fc.freshness === "stale" || fc.status === "unavailable") msgs.push({ icon: <CloudFog className="size-4" />, text: "Weather forecast unavailable; the no-weather model is serving and fog risk is hidden." });
+    if (fc.freshness === "aging") msgs.push({ icon: <CloudFog className="size-4" />, text: hi ? `मौसम की जानकारी पुरानी हो रही है (${feedAge(fc.age_min, lang)})।` : `Forecast aging (${feedAge(fc.age_min, lang)} since ${fc.age_basis === "since_issued" ? "issued" : "fetched"}).` });
+    if (fc.freshness === "stale" || fc.status === "unavailable") msgs.push({ icon: <CloudFog className="size-4" />, text: hi ? "मौसम का अनुमान उपलब्ध नहीं है। कोहरे का जोखिम नहीं दिखाया जा रहा।" : "Weather forecast unavailable; the no-weather model is serving and fog risk is hidden." });
   }
   if (!msgs.length) return null;
   return (
