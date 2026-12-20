@@ -1,7 +1,21 @@
-# Data and API licences
+MIT License
 
-- Hugging Face `pjay-in/indian-railways-delays`: card CC-BY-4.0. Config `2025-02-08_2026-02-07`
-  converted from the Kaggle "Indian Railways Delay Dataset" by rxydenxd, MIT licence.
-- GHCNh: NOAA NCEI, public domain (US Government work).
-- Open-Meteo: free for non-commercial use, CC-BY-4.0 attribution.
-- RailRadar: display-only terms; data not redistributed.
+Copyright (c) 2026 Anshika Mishra and Abhinav Singh
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
