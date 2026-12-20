@@ -8,8 +8,8 @@ and can email you when the evidence points to a missed connection.
 > **Live demo:** <!-- LIVE_URL --><https://main.de0ypprt8hses.amplifyapp.com><!-- /LIVE_URL -->
 > (AWS Amplify Hosting; API on API Gateway + Lambda in `ap-south-1`). The screenshots below come
 > from the deployed API: the Plan, Compare, Replay, Results and Business shots from the live site
-> on 18 Dec 2026; the landing and Journey shots from this branch's production build on
-> 20 Dec 2026, pointed at the same API.
+> on 18 Dec 2026; the Journey shot from a production build on 20 Dec 2026, pointed at the same
+> API. The landing shots show the pixel-train hero.
 
 **What the model can tell you today.** On development data, FARE beats the strongest baseline for same-day connections. The app shows a risk band that day and journey facts further out. None of the evaluated horizons qualified for a passenger-facing percentage. In baseline replays, some alerts arrived hours ahead, but more than half of missed connections lacked a timely warning. See [evaluation and gates](#evaluation-and-gates) for the measurements.
 
@@ -128,11 +128,6 @@ browser), **My journeys** on the device, a Hindi / English switch, a state inspe
 loading, empty, error, stale and offline states, and a mobile layout.
 
 <p align="center"><img src="docs/screenshots/landing-mobile.jpg" alt="Mobile landing" width="300"></p>
-
-The landing hero is footage of Varanasi Jn in winter fog (generated with Google Gemini, audio and
-the Gemini mark removed, re-timed so the departing and arriving trains don't overlap). It plays
-muted and looped, H.264 and VP9, with a smaller file on phones; with reduced motion or data saver
-on, only the poster frame shows. Rebuild it with `python3 tools/video/make_clip.py SRC OUT`.
 
 ### 4.1 Where each value on screen comes from
 
