@@ -400,8 +400,8 @@ This is a replay result, not a held-out test or a live alert rate. The H0 Brier-
 
 These are enforced in code and tests, not just promised:
 
-1. **No hand-typed numbers.** Every figure in this README is written by
-   `tools/render_readme.py` from a script output under `reports/`.
+1. **Traceable results.** The generated evaluation tables come from script outputs in `reports/`.
+   The separately reported Stage 2 figures are attributed to the team's development replay.
 2. **No temporal leakage.** Features use only data available before the prediction time; the
    replay engine asserts this on every tick, and final-test outcomes are locked behind
    `eval-freeze`.
