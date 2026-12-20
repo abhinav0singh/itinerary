@@ -1,7 +1,7 @@
 "use client";
 /**
  * FARE Intelligence: final results come from eval/report.json. Until it is published,
- * show the development results and explain which alert metric is not yet measured.
+ * show the development results, including the reported Stage 2 alert replay.
  * The layout preview uses watermarked synthetic data only.
  */
 import { useEffect, useMemo, useState } from "react";
@@ -75,10 +75,12 @@ export function Results() {
       {report === null && !preview && <DevResultsPanel />}
 
       {report === null && !preview && (
-        <Callout title="FARE alert replay not yet measured">
-          The missed-disruption rate for fare-v1 has not yet been measured in a verified alert replay.
-          The H0 Brier score measures connection-risk predictions, not whether alerts arrived in time.
-          The <a className="underline" href="https://github.com/abhinav0singh/itinerary/blob/main/reports/alert_eval_dev_baseline.json">historical alert replay</a> used baseline-v1, not FARE.
+        <Callout title="Stage 2 alert replay · Development only">
+          The team reported <strong>29.8% missed disruptions</strong> with FARE and the proposed first-fresh-High rule
+          (A4 polling, normal-feed simulation), versus <strong>54.4%</strong> in the{" "}
+          <a className="underline" href="https://github.com/abhinav0singh/itinerary/blob/main/reports/alert_eval_dev_baseline.json">historical baseline-v1 replay</a>.
+          The run covered 15 service days; reported uncertainty was 25%–36%, and slower or patchier feeds stayed above 30%.
+          This is not a final test or a production alert rate. The proposed rule is not live.
         </Callout>
       )}
 
