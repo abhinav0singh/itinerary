@@ -81,11 +81,14 @@ def _fetch_guarded(cfg, client, quota, feeds, live, train, start_date, bucket, n
             return item
         except RailRadarError as e:
             log.metric("RailRadarCalls", 1, Bucket=bucket)
+            if e.status in (404, 422, 400):  # not retryable: unknown train / not running that date
+                # RailRadar answered; the feed works. Don't mark it unavailable for everyone.
+                feeds.note("railradar", now_utc(), f"{e.status} {e.code} train {train} {start_date}")
+                log.event("railradar_rejected", train=train, start_date=start_date, status=e.status, code=e.code)
+                return None
             log.metric("RailRadarFailure", 1)
             n = feeds.failure("railradar", now_utc(), f"{e.status} {e.code}")
             log.event("railradar_error", train=train, status=e.status, code=e.code, consecutive=n)
-            if e.status in (404, 422, 400):  # not retryable: unknown train / not running
-                return None
             can_wait = remaining_ms is None or remaining_ms() > (client.retry_delay_s + 30) * 1000
             if attempt == 1 and e.retryable and can_wait:
                 time.sleep(client.retry_delay_s)

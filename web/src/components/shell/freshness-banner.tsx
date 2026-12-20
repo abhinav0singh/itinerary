@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { Health } from "@/lib/contracts";
 import { humanAge } from "@/lib/time";
+import { railradarMessage } from "@/lib/feeds";
 import { AlertTriangle, CloudFog, ServerCrash } from "lucide-react";
 
 /** Global freshness banner driven by GET /v1/health (R14, V4 failure table). */
@@ -30,8 +31,8 @@ export function FreshnessBanner() {
   if (h) {
     if (!h.model_loaded) msgs.push({ icon: <ServerCrash className="size-4" />, text: "Prediction model not loaded. Only timetable facts are available." });
     const rr = h.feeds.railradar;
-    if (rr.status === "stale" || rr.status === "unavailable")
-      msgs.push({ icon: <AlertTriangle className="size-4" />, text: `Live data unavailable, last reading ${humanAge(rr.age_min)} ago. Same-day results fall back to the day-ahead model; no escalating alerts.` });
+    const rrMsg = railradarMessage(rr);
+    if (rrMsg) msgs.push({ icon: <AlertTriangle className="size-4" />, text: rrMsg });
     const fc = h.feeds.forecast;
     if (fc.freshness === "aging") msgs.push({ icon: <CloudFog className="size-4" />, text: `Forecast aging (${humanAge(fc.age_min)} since ${fc.age_basis === "since_issued" ? "issued" : "fetched"}).` });
     if (fc.freshness === "stale" || fc.status === "unavailable") msgs.push({ icon: <CloudFog className="size-4" />, text: "Weather forecast unavailable; the no-weather model is serving and fog risk is hidden." });
@@ -48,3 +49,4 @@ export function FreshnessBanner() {
     </div>
   );
 }
+

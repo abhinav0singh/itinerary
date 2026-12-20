@@ -93,6 +93,17 @@ def render_email(cfg, item: dict, action: Action, r: Optional[dict], token: str)
             subject = f"Fog Mode: {route} — कनेक्शन जोखिम में"
             lead = "आपका कनेक्शन छूट सकता है। नीचे विकल्प देखें।"
     body = [lead, ""]
+    if item.get("demo_driven"):
+        # A8 replay drive: the state machine and SNS are real, the running data is a recorded
+        # development-window night. Never let it read as a train running now.
+        replay = item.get("demo_replay") or "a recorded journey"
+        subject = f"[Replay demo] {subject}" if lang == "en" else f"[रीप्ले डेमो] {subject}"
+        body = [
+            f"REPLAY DEMO: this alert was generated from recorded running data ({replay}), not from a train running now."
+            if lang == "en" else
+            f"रीप्ले डेमो: यह अलर्ट रिकॉर्ड किए गए डेटा ({replay}) से बना है, अभी चल रही ट्रेन से नहीं।",
+            "",
+        ] + body
     if r:
         body.append(explanation(r, lang))
         body.append("")

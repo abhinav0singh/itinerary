@@ -34,6 +34,15 @@ class Feeds:
             ExpressionAttributeValues=values,
         )
 
+    def note(self, name: str, at: datetime, reason: str) -> None:
+        """The provider answered but refused one lookup (unknown train, not running that
+        date). The feed itself works, so this does not count as a failure."""
+        self.table.update_item(
+            Key={"pk": f"feed#{name}"},
+            UpdateExpression="SET last_rejected_at = :t, last_rejected_reason = :r",
+            ExpressionAttributeValues={":t": at.isoformat(), ":r": reason[:200]},
+        )
+
     def failure(self, name: str, at: datetime, reason: str) -> int:
         r = self.table.update_item(
             Key={"pk": f"feed#{name}"},

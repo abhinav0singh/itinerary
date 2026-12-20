@@ -256,6 +256,8 @@ export const Health = z.object({
       last_success_at: IsoTime.nullable(),
       age_min: z.number().nullable(),
       consecutive_failures: z.number().int().optional(),
+      last_failure_at: IsoTime.nullable().optional(),
+      last_failure_reason: z.string().nullable().optional(),
       quota: z.object({
         date: IsoDate,
         used_scheduled: z.number().int(),

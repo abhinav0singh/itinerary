@@ -140,6 +140,7 @@ def test_alert_published_once_even_when_run_twice(svc, monkeypatch):
     poller.apply_observation(Config.load(), store, item, obs, lambda: resp, t)
     assert len(published) == 1
     msg = published[0]["Message"]
+    assert "Replay demo" not in published[0].get("Subject", "") and "REPLAY DEMO" not in msg
     assert "Unsubscribe: https://web.example/unsubscribe?sub=" in msg and "Alert id: al_" in msg
     assert "%" in msg  # probability level may show a percentage
     saved = store.get(b["sub_id"])
@@ -260,6 +261,24 @@ def test_railradar_failure_recorded_and_not_retried_beyond_quota(svc, monkeypatc
     assert int(f["consecutive_failures"]) == 2  # first try + one retry, each behind the guard
 
 
+def test_train_not_running_is_not_a_feed_failure(svc, monkeypatch):
+    """RailRadar answering 422/404 for one train means the feed works: it must not mark live
+    data unavailable for every journey."""
+    _, poller = svc
+    from fogcommon.config import Config
+    from fogcommon.feeds import Feeds
+    from fogcommon.railradar import RailRadarClient, RailRadarError
+
+    def not_running(u, h, t):
+        raise RailRadarError(422, "TRAIN_NOT_RUNNING")
+
+    monkeypatch.setattr(poller, "_client", lambda cfg: RailRadarClient("k", fetcher=not_running, retry_delay_s=0, sleep=lambda s: None))
+    poller.ondemand(Config.load(), [{"train": "90101", "start_date": "2026-12-16"}], now_utc())
+    f = Feeds("fog-ledger").get("railradar")
+    assert int(f.get("consecutive_failures", 0)) == 0
+    assert f["last_rejected_reason"].startswith("422 TRAIN_NOT_RUNNING")
+
+
 def test_forecast_ingest_complete_and_partial(aws_env):
     fi = load_service("forecast_ingest")
     from fogcommon import corridor
@@ -358,6 +377,9 @@ def test_a8_slice_replay_drives_real_alert_through_sns(svc, monkeypatch):
     expected = [t for t in doc["frames"] if (t.get("alert") or {}).get("action") == "alert"]
     assert len(out["emails"]) == len(expected) >= 1
     assert len(sent) == len(out["emails"])
+    # a replay-driven email must never read as a live alert
+    assert all(m["Subject"].startswith("[Replay demo]") for m in sent)
+    assert all("not from a train running now" in m["Message"] for m in sent)
     link = re.search(r"unsubscribe\?sub=(\S+)&token=(\S+)", sent[0]["Message"])
     r = subs.handler(api_event("DELETE", "/v1/subscriptions/{sub_id}", path_params={"sub_id": link.group(1)},
                                headers={"X-Subscription-Token": link.group(2)}), None)

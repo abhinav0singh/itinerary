@@ -1,14 +1,20 @@
 "use client";
 import { API_MODE } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
-import { FlaskConical, Radio } from "lucide-react";
+import { FlaskConical, Radio, Unplug } from "lucide-react";
 
 /** Always visible: tells the viewer whether data is live from the API or a synthetic fixture. */
 export function DataSourceBadge() {
   if (API_MODE === "mock")
     return (
-      <Badge tone="signal" title="No API configured: every value on screen is a deterministic placeholder, not a prediction.">
-        <FlaskConical className="size-3" aria-hidden /> Synthetic<span className="hidden sm:inline"> fixture data</span>
+      <Badge tone="signal" title="Demo mode: every value on screen is a deterministic placeholder, not a prediction.">
+        <FlaskConical className="size-3" aria-hidden /> Demo mode<span className="hidden sm:inline"> · synthetic data</span>
+      </Badge>
+    );
+  if (API_MODE === "offline")
+    return (
+      <Badge tone="neutral" title="No API configured for this build, so no data is shown.">
+        <Unplug className="size-3" aria-hidden /> Not connected
       </Badge>
     );
   return (

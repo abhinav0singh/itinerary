@@ -207,3 +207,17 @@ def test_model_hash_mismatch_is_503(risk, aws_env):
     s3.put_object(Bucket="fog-test-bucket", Key="models/bad-v1/baseline.json", Body=json.dumps(F.baseline_model()))
     os.environ["MODEL_VERSION"] = "bad-v1"
     assert call(risk, "POST", "/v1/journeys/risk", body=journey())["statusCode"] == 503
+
+
+def test_health_names_the_last_railradar_failure(risk, aws_env):
+    """When the feed is down, /v1/health says why (status + provider code), never the key."""
+    from fogcommon.feeds import Feeds
+
+    f = Feeds("fog-ledger")
+    for _ in range(3):
+        f.failure("railradar", now_utc(), "401 UNAUTHORIZED")
+    h = body(call(risk, "GET", "/v1/health"))
+    validate("Health", h)
+    rr = h["feeds"]["railradar"]
+    assert rr["status"] == "unavailable" and rr["last_failure_reason"] == "401 UNAUTHORIZED"
+    assert rr["last_failure_at"] and rr["last_success_at"] is None

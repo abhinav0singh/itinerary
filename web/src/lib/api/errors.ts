@@ -1,6 +1,6 @@
 export type ApiErrorCode =
   | "bad_request" | "invalid_station" | "invalid_train" | "invalid_date" | "not_running" | "cancelled" | "no_connection"
-  | "forbidden" | "not_found" | "throttled" | "model_unavailable" | "internal" | "network" | "contract";
+  | "forbidden" | "not_found" | "throttled" | "model_unavailable" | "internal" | "network" | "contract" | "not_configured";
 
 export class ApiError extends Error {
   constructor(public code: ApiErrorCode, message: string, public status: number, public details?: unknown) {
@@ -14,6 +14,8 @@ export function errorCopy(e: unknown): { title: string; body: string; retry: boo
   switch (err.code) {
     case "network":
       return { title: "Can't reach Fog Mode", body: "Check your connection and try again. Nothing was changed.", retry: true, editJourney: false };
+    case "not_configured":
+      return { title: "Live service not connected", body: "This copy of Fog Mode is not connected to its API, so it shows nothing rather than sample data.", retry: false, editJourney: false };
     case "throttled":
       return { title: "Too many requests", body: "The service limits requests to protect its data budget. Wait a few seconds and retry.", retry: true, editJourney: false };
     case "model_unavailable":

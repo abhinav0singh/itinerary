@@ -18,7 +18,15 @@ import * as mock from "@/lib/mock/api";
 
 
 export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "").replace(/\/$/, "");
-export const API_MODE: "api" | "mock" = API_BASE ? "api" : "mock";
+/**
+ * Synthetic fixtures run only when asked for: NEXT_PUBLIC_DEMO_MODE=on, or a development/test
+ * build with no API configured. A production build with no API URL does NOT fall back to
+ * fixtures: every call fails with "not_configured" and the pages show their unavailable state.
+ * A failing API never switches to fixtures either.
+ */
+export const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "on";
+export const API_MODE: "api" | "mock" | "offline" =
+  DEMO_MODE ? "mock" : API_BASE ? "api" : process.env.NODE_ENV === "production" ? "offline" : "mock";
 /** Where eval/report.json is served (S3/CloudFront or the app's public folder). */
 export const EVAL_URL = process.env.NEXT_PUBLIC_EVAL_REPORT_URL ?? "/eval/report.json";
 /** Where precomputed replays live in mock mode (the replay engine's sample output). */
@@ -27,6 +35,7 @@ const STATIC_REPLAYS = "/replays";
 const stamp = <T,>(data: T, source: "api" | "mock"): Sourced<T> => ({ data, source, receivedAt: new Date().toISOString() });
 
 async function call<T>(schema: z.ZodType<T>, path: string, init?: RequestInit): Promise<T> {
+  if (API_MODE === "offline") throw new ApiError("not_configured", "This build has no Fog Mode API configured.", 0);
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, { ...init, headers: { "content-type": "application/json", ...(init?.headers ?? {}) } });
