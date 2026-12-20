@@ -2,6 +2,9 @@
  * Smoke test: drive the frontend's own API client (zod contracts included) against a
  * running backend. Usage: NEXT_PUBLIC_API_BASE_URL=http://localhost:3001 npx tsx scripts/smoke-api.ts
  * Exits non-zero on the first contract violation or unexpected error.
+ * Default journey is a real daily pair in the deployed timetable (12420 Gomti Exp NDLS→CNB,
+ * then 12424 CNB→PRYJ, 80 min to change). Against tools/mock_api.py (synthetic trains) set
+ * SMOKE_LEG1=90101 SMOKE_LEG2=90202 SMOKE_TO=BSB.
  */
 import { api } from "@/lib/api";
 
@@ -10,9 +13,9 @@ const journey = {
   date: process.env.SMOKE_DATE ?? tomorrow,
   from: process.env.SMOKE_FROM ?? "NDLS",
   change: process.env.SMOKE_CHANGE ?? "CNB",
-  to: process.env.SMOKE_TO ?? "BSB",
-  leg1_train: process.env.SMOKE_LEG1 ?? "90101",
-  leg2_train: process.env.SMOKE_LEG2 ?? "90202",
+  to: process.env.SMOKE_TO ?? "PRYJ",
+  leg1_train: process.env.SMOKE_LEG1 ?? "12420",
+  leg2_train: process.env.SMOKE_LEG2 ?? "12424",
 };
 
 async function step<T>(name: string, fn: () => Promise<T>, show: (v: T) => string = () => "ok") {

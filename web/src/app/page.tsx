@@ -5,7 +5,6 @@ import { Logo } from "@/components/shell/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { SearchCard } from "@/components/landing/search-card";
 import { HeroSignal, LandingMotion } from "@/components/landing/hero-signal";
-import { HeroVideo } from "@/components/landing/hero-video";
 import { cn } from "@/lib/utils";
 
 const BENEFITS: { icon: typeof Radar; h: Key; t: Key }[] = [
@@ -34,8 +33,8 @@ export default function Home() {
 
       <main id="main">
         <section className="relative isolate overflow-hidden border-y border-white/[.07]" aria-labelledby="hero-h">
-          <HeroVideo />
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(9,13,16,.84)_0%,rgba(9,13,16,.55)_40%,rgba(9,13,16,.32)_100%),linear-gradient(0deg,#090d10_0%,rgba(9,13,16,.25)_22%,transparent_42%,rgba(9,13,16,.25)_82%,#090d10_100%)]" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-cover bg-[center_55%] opacity-100 [filter:brightness(1.35)_saturate(1.1)]" style={{ backgroundImage: "url('/images/fog-mode-night-route.png')" }} />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(9,13,16,.48)_0%,rgba(9,13,16,.18)_48%,rgba(9,13,16,.20)_100%),linear-gradient(0deg,#090d10_0%,rgba(9,13,16,.12)_22%,transparent_42%,rgba(9,13,16,.18)_82%,#090d10_100%)]" />
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_16%_5%,rgba(47,85,101,.25),transparent_48%),radial-gradient(ellipse_at_88%_55%,rgba(137,172,86,.08),transparent_36%)]" />
           <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 md:grid-cols-[1fr_1.05fr] md:gap-14 md:px-10 md:py-24">
             <div data-hero-copy>
