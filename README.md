@@ -5,10 +5,8 @@ journeys on the Delhi – Kanpur – Prayagraj – Varanasi – Patna rail corri
 (Fog-Aware Reliability Engine), watches both trains, estimates how much of your change time is left,
 and can email you when the evidence points to a missed connection.
 
-> **Live demo:** `<!-- LIVE_URL -->` **_not deployed yet_**. The AWS stack is ready to deploy
-> (see [Deploy](#deploy-to-aws)). The screenshots below come from the current `web/` app at `main`
-> running on **synthetic fixture data**, which every screen labels; they will be refreshed from the
-> live site after deployment.
+> **Live demo:** [Open Fog Mode](https://main.de0ypprt8hses.amplifyapp.com). See [Deploy](#deploy-to-aws) for the AWS setup.
+> The screenshots below show the `web/` app running on synthetic fixture data, labelled on each screen.
 
 **What the model can tell you today.** On development data, FARE beats the strongest baseline for same-day connections. The app shows a risk band that day and journey facts further out. None of the evaluated horizons qualified for a passenger-facing percentage. In baseline replays, some alerts arrived hours ahead, but more than half of missed connections lacked a timely warning. See [evaluation and gates](#evaluation-and-gates) for the measurements.
 
@@ -384,8 +382,13 @@ These are enforced in code and tests, not just promised:
 
 ## Team
 
-Two-person team: **A** (data and model) and **B** (infrastructure and UI).
-Maintainer: [@abhinav0singh](https://github.com/abhinav0singh).
+We share responsibility for Fog Mode equally.
+
+- **Anshika Mishra** · [@anshikamishra66](https://github.com/anshikamishra66) leads infrastructure, deployment and the passenger-facing UI. Her work includes deploying the backend on AWS, connecting the Amplify frontend to the API and configuring RailRadar access.
+- **Abhinav Singh** · [@abhinav0singh](https://github.com/abhinav0singh) leads data and modelling. His work includes preparing the journey dataset, building the FARE connection-risk model and evaluating when replay alerts reach passengers.
+
+Maintainer: [@abhinav0singhsingh](https://github.com/abhinav0singh),[@anshikamishra66](https://github.com/anshikamishra66)
+
 
 ## Licence
 
