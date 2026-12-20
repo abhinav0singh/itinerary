@@ -5,8 +5,11 @@ journeys on the Delhi – Kanpur – Prayagraj – Varanasi – Patna rail corri
 (Fog-Aware Reliability Engine), watches both trains, estimates how much of your change time is left,
 and can email you when the evidence points to a missed connection.
 
-> **Live demo:** [Open Fog Mode](https://main.de0ypprt8hses.amplifyapp.com). See [Deploy](#deploy-to-aws) for the AWS setup.
-> The screenshots below show the `web/` app running on synthetic fixture data, labelled on each screen.
+> **Live demo:** <!-- LIVE_URL --><https://main.de0ypprt8hses.amplifyapp.com><!-- /LIVE_URL -->
+> (AWS Amplify Hosting; API on API Gateway + Lambda in `ap-south-1`). The screenshots below come
+> from the deployed API: the Plan, Compare, Replay, Results and Business shots from the live site
+> on 18 Dec 2026; the landing and Journey shots from this branch's production build on
+> 20 Dec 2026, pointed at the same API.
 
 **What the model can tell you today.** On development data, FARE beats the strongest baseline for same-day connections. The app shows a risk band that day and journey facts further out. None of the evaluated horizons qualified for a passenger-facing percentage. In baseline replays, some alerts arrived hours ahead, but more than half of missed connections lacked a timely warning. See [evaluation and gates](#evaluation-and-gates) for the measurements.
 
@@ -57,6 +60,8 @@ Existing tools show one train's running status. None of them answer the passenge
 - **Weather:** NOAA GHCNh station observations (fog codes, visibility) and Open-Meteo archived
   forecasts for the corridor cities.
 - **Live status (production):** RailRadar, polled on a quota-aware schedule.
+- **Weather forecast (production):** Open-Meteo, fetched by the forecast-ingest function and
+  served only from a complete refresh.
 
 <!-- gen:data -->
 | Item | Value |
@@ -112,7 +117,7 @@ unavailable, a template answer is used instead.
 | | |
 |---|---|
 | **Plan** — enter both trains and the change station; the form checks direction, running days, the 7-day window and minimum connection time as you type. | ![Planner](docs/screenshots/plan.png) |
-| **Journey** — the connection outlook (probability, band or facts), time left to change, both trains on a real map, delay ranges, fog context, explanation, and "Watch this journey". | [View the synthetic Journey screen](docs/screenshots/journey.png). Its example percentage illustrates the layout. The evaluated same-day model supports a risk band. |
+| **Journey** — the connection outlook (probability, band or facts), time left to change, both trains on a real map, delay ranges, fog context, explanation, and "Watch this journey". | ![Journey](docs/screenshots/journey.png) Live API, same day (20 Dec): a risk band, with each train's delay marked as predicted. The banner says live running data is unavailable because no RailRadar reading had arrived yet. |
 | **Compare** — later trains from the change station, ranked by supported risk; your original journey stays saved. | ![Compare](docs/screenshots/compare.png) |
 | **Replay Lab** — replay real past fog nights from the development window: both trains move along the line, the risk timeline builds up tick by tick, and the email alert log shows exactly when the app would have warned you. Switch feed quality between Normal, Slow, Patchy and Poor. | ![Replay Lab](docs/screenshots/replay.png) |
 | **Results** — measured model results from the evaluation report, or "No score yet" until the frozen test is scored. Fixture numbers are never shown as results. | ![Results](docs/screenshots/intelligence.png) |
@@ -123,6 +128,36 @@ browser), **My journeys** on the device, a Hindi / English switch, a state inspe
 loading, empty, error, stale and offline states, and a mobile layout.
 
 <p align="center"><img src="docs/screenshots/landing-mobile.jpg" alt="Mobile landing" width="300"></p>
+
+The landing hero is footage of Varanasi Jn in winter fog (generated with Google Gemini, audio and
+the Gemini mark removed, re-timed so the departing and arriving trains don't overlap). It plays
+muted and looped, H.264 and VP9, with a smaller file on phones; with reduced motion or data saver
+on, only the poster frame shows. Rebuild it with `python3 tools/video/make_clip.py SRC OUT`.
+
+### 4.1 Where each value on screen comes from
+
+Every operational value is one of: **live** (an upstream reading, with its age), **scheduled**
+(the timetable), **predicted** (FARE, labelled "likely"), **historical** (recorded runs, only in
+Replay) or **unavailable** (said in words, never filled in).
+
+| What you see | Kind | Upstream source | Refresh | When it fails |
+|---|---|---|---|---|
+| Stations, trains, stops, running days | Scheduled reference | NTES timetable snapshot loaded into DynamoDB (`GET /v1/corridor`, version shown in the app) | On timetable reload | Planner can't validate; error shown |
+| Train running status, live delay, last station | Live | RailRadar via the poller Lambda; key in SSM, never in the browser | Poller every 15 min (`fare.polling` picks the trains that are due), plus quota-guarded on-demand lookups | Banner says live data is unavailable or stale, with the last reading's real age or "no reading yet"; same-day results drop to the day-ahead model and no escalating alerts are sent |
+| Delay ranges, risk band or probability | Predicted | FARE model from S3, run by the risk Lambda on each request | Per request | Evidence ladder caps the output (facts only when the model or data don't support more); model failure shows an error, never a guess |
+| Fog risk | Predicted (proxy) | Open-Meteo forecast (humidity, dew point, wind), through the fog proxy | Forecast ingest every 3 h; only complete refreshes are served | Hidden when the forecast is stale, has no matching lead time, or gate G3 has not passed |
+| Alternatives | Scheduled + predicted | Timetable, ranked by the same model | Per request | Empty list said in words; seat availability is never claimed |
+| Explanation text | Derived | Amazon Bedrock rewrite of the response fields, or a deterministic template | Per request | Deterministic template from the same fields; only Bedrock text carries the Bedrock note |
+| Email alerts | Live + predicted | Poller → `fare.alerts` state machine → SNS | Every poller tick | No alert on stale data; replay-driven demo emails are tagged `[Replay demo]` |
+| Replay Lab | Historical | Recorded development-window runs (`replays/` in S3) | Static | Labelled as a replay of a past night |
+| Results page | Evaluation | `eval/report.json` from the frozen test | After the final test | "No score yet" |
+| Service status | Live | `GET /v1/health` (feeds, quota, model) | Every 60 s | "Can't reach the service health check" |
+| Landing delay dial | Illustration | None: a slider | n/a | Captioned "Sample delay · not a live prediction" |
+| For business: vendor concept | Illustration | Synthetic, watermarked | n/a | `NEXT_PUBLIC_FEATURE_VENDOR_DEMO=off` hides it |
+
+**Demo mode is opt-in.** Synthetic fixtures run only with `NEXT_PUBLIC_DEMO_MODE=on`, or in a
+local dev/test build with no API set. A production build without an API URL shows "Not connected"
+and empty states. A failing API is shown as an error; it never switches to fixtures.
 
 ## 5. Architecture
 
@@ -249,14 +284,15 @@ docs/         Replay engine and model artefact notes, screenshots
 ```bash
 cd web
 npm ci
-npm run dev        # http://localhost:3000, synthetic fixtures when no API is set
+npm run dev        # http://localhost:3000, labelled synthetic fixtures when no API is set
 npm test           # vitest: contracts, replay honesty, journey validation
 npm run build
 ```
 
 | Variable | Purpose |
 |---|---|
-| `NEXT_PUBLIC_API_BASE_URL` | API Gateway stage URL. Unset → labelled synthetic fixtures. |
+| `NEXT_PUBLIC_API_BASE_URL` | API Gateway stage URL. Unset in a production build → "Not connected", no data; unset in `npm run dev` → labelled synthetic fixtures. |
+| `NEXT_PUBLIC_DEMO_MODE` | `on` forces labelled synthetic fixtures (demo builds only; never set it on the deployed app). |
 | `NEXT_PUBLIC_EVAL_REPORT_URL` | Evaluation report JSON for Results. Missing → "No score yet". |
 | `NEXT_PUBLIC_FEATURE_VENDOR_DEMO` | `off` hides the vendor concept. |
 
@@ -375,10 +411,26 @@ These are enforced in code and tests, not just promised:
    a risk for a cancelled train.
 5. **Replays never show the future.** Every frame is checked so nothing later than its time is
    shown, and the outcome appears only on the last frame.
-6. **Synthetic data is labelled.** Fixture mode shows a badge on every screen; Results never shows
-   fixture numbers.
-7. **Timestamps are always zone-aware** (UTC or IST), with the seven time names of the spec kept
+6. **Synthetic data is labelled and opt-in.** Demo mode shows a badge on every screen, must be
+   switched on explicitly and never replaces a failing API; Results never shows fixture numbers.
+   Replay-driven alert emails say so in the subject.
+7. **Predictions never read as observations.** Live readings carry their age; model delays are
+   labelled "likely" and "predicted"; a missing reading is said in words, never filled in.
+8. **Timestamps are always zone-aware** (UTC or IST), with the seven time names of the spec kept
    apart.
+
+## Known limitations (at submission, 20 Dec 2026)
+
+- **Live running status is not flowing yet.** The deployed `/v1/health` reports RailRadar as
+  `unavailable` with no successful reading so far, so the app shows "Live data unavailable",
+  serves the day-ahead model on the same day and sends no escalating alerts. The poller fix in
+  this release (a rejected train lookup is no longer counted as a feed failure, and the failure
+  reason is shown in `/v1/health` and the banner) takes effect after the next backend redeploy.
+- **No final test score.** The `eval-freeze` tag was not created, so the Results page says
+  "No score yet". All model results above are on development data only.
+- **Risk band, not a percentage.** No evaluated horizon passed the calibration gate, so the app
+  shows a band on the day and facts further out.
+- **Alerts miss many disruptions in replay.** See [Alerts in replay](#alerts-in-replay-development-window-baseline-v1).
 
 ## Team
 

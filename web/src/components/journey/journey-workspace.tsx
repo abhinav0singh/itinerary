@@ -224,9 +224,20 @@ function TrainAtAGlance({ r }: { r: RiskResponse }) {
             <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg text-[10px] font-semibold", leg.leg === 1 ? "bg-white/10 text-winter" : "bg-signal/10 text-signal")}>{leg.leg === 1 ? "01" : "02"}</span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm"><span className="font-mono font-semibold">{leg.train}</span> <span className="text-steel">{leg.from} <span className="text-white/25">→</span> {leg.to}</span></p>
-              <p className="mt-0.5 text-xs text-steel">{leg.event === "arrival" ? "Arrives" : "Leaves"} {stationName(leg.at)} · {istStamp(leg.scheduled)}</p>
+              <p className="mt-0.5 text-xs text-steel">{leg.event === "arrival" ? "Arrives" : "Leaves"} {stationName(leg.at)} · scheduled {istStamp(leg.scheduled)}</p>
             </div>
-            <span className={cn("shrink-0 text-xs tabular-nums", leg.delay_p50 != null && leg.delay_p50 > 0 ? "text-medium" : "text-reliable")}>{leg.delay_p50 != null ? `+${leg.delay_p50} min` : "No estimate"}</span>
+            {/* Observed (live) and predicted delays are labelled apart; a prediction never reads as a reading. */}
+            <span className="shrink-0 text-right text-xs tabular-nums">
+              {leg.live.reported_at && leg.live.delay_min != null && (
+                <span className={cn("block", leg.live.fresh ? "text-reliable" : "text-signal")} title={`Live reading, ${humanAge(leg.live.age_min)} old`}>
+                  Live {leg.live.delay_min >= 0 ? "+" : "−"}{Math.abs(leg.live.delay_min)} min
+                </span>
+              )}
+              <span className={cn("block", leg.delay_p50 != null && leg.delay_p50 > 0 ? "text-medium" : "text-reliable")} title="Model estimate (median), not an observed delay">
+                {leg.delay_p50 != null ? `Likely +${Math.round(leg.delay_p50)} min` : "No estimate"}
+              </span>
+              {leg.delay_p50 != null && <span className="block text-[10px] text-steel">predicted</span>}
+            </span>
           </div>
         ))}
       </div>
@@ -237,7 +248,7 @@ function TrainAtAGlance({ r }: { r: RiskResponse }) {
 function TransferCard({ r }: { r: RiskResponse }) {
   const mct = r.min_connection_min ?? 30;
   const leg1 = r.legs[0];
-  const est = leg1.delay_p50 !== null ? r.scheduled_slack_min - leg1.delay_p50 : null;
+  const est = leg1.delay_p50 !== null ? Math.round(r.scheduled_slack_min - leg1.delay_p50) : null;
   return (
     <section aria-label="Transfer window" className="rounded-2xl border border-line bg-graphite p-4 shadow-sm">
       <SectionLabel>Time to change at {stationName(leg1.at)}</SectionLabel>

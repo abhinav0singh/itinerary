@@ -571,6 +571,10 @@ components:
                 last_success_at: { $ref: '#/components/schemas/NullableIsoTime' }
                 age_min: { type: [number, 'null'] }
                 consecutive_failures: { type: integer }
+                last_failure_at: { $ref: '#/components/schemas/NullableIsoTime' }
+                last_failure_reason:
+                  type: [string, 'null']
+                  description: HTTP status and provider error code of the last failed call, e.g. "401 UNAUTHORIZED" or "0 NETWORK". Never contains the key.
                 quota:
                   type: object
                   required: [date, used_scheduled, limit_scheduled, used_ondemand, limit_ondemand]

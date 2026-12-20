@@ -164,7 +164,9 @@ def health(event, cfg: Config):
         "deploy_commit": cfg.deploy_commit,
         "feeds": {
             "railradar": {"status": rr_status, "last_success_at": to_ist_iso(last) if last else None, "age_min": rr_age,
-                          "consecutive_failures": int(rr.get("consecutive_failures", 0)), "quota": quota},
+                          "consecutive_failures": int(rr.get("consecutive_failures", 0)), "quota": quota,
+                          "last_failure_at": to_ist_iso(rr["last_failure_at"]) if rr.get("last_failure_at") else None,
+                          "last_failure_reason": rr.get("last_failure_reason")},
             "forecast": {"status": fc_status,
                          "last_complete_refresh_at": to_ist_iso(sf.fetch_time) if sf.fetch_time else None,
                          **sf.age.to_dict(), "freshness": sf.freshness, "points": int(fc.get("points", 0)) if fc else 0,

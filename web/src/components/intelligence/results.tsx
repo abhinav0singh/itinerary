@@ -76,7 +76,7 @@ export function Results() {
             <div className="flex items-center gap-2 font-mono text-[10px] tracking-[.16em] text-white/45"><FileWarning className="size-4 text-[#ffc66d]" aria-hidden /> REPORT NOT PUBLISHED</div>
             <p className="mt-6 font-display text-3xl font-medium tracking-tight text-white">No score yet.</p>
             <p className="mt-3 max-w-md text-sm leading-6 text-[#9aa6ad]">The benchmark is scored once the model is frozen. We’ll show measured values here; there are no placeholder numbers.</p>
-            <div className="mt-6 flex items-center gap-3 text-xs text-white/40"><span className="h-px w-9 bg-[#ffc66d]" /> Expected 19 Dec · held-out winter data</div>
+            <div className="mt-6 flex items-center gap-3 text-xs text-white/40"><span className="h-px w-9 bg-[#ffc66d]" /> Scored only after the evaluation freeze · held-out winter data</div>
           </div>
           <div className="p-6 md:p-8">
             <p className="font-mono text-[10px] tracking-[.16em] text-[#77d7d0]">WHAT GETS SCORED</p>
