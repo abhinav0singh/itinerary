@@ -1,0 +1,35 @@
+{
+ "baseline-v1": {
+  "dir": "/home/user/ari-data/models/baseline-v1",
+  "version": "baseline-v1",
+  "manifest_sha256": "c56a3cfe54e9f7285974f762896d12a8a1873fab37f2312664238ccb500abd9a",
+  "manifest_git_commit": "HEAD",
+  "files_verified": 11,
+  "unlisted_files": [],
+  "unlisted_sha256": {},
+  "shared_copy_manifest_sha256": "c56a3cfe54e9f7285974f762896d12a8a1873fab37f2312664238ccb500abd9a"
+ },
+ "fare-v1": {
+  "dir": "/home/user/ari-data/models/fare-v1",
+  "version": "fare-v1",
+  "manifest_sha256": "975f4641832c1972f23d21e4b77e43bcaafdf2fbaf6c02c6776dd63e4f0e879a",
+  "manifest_git_commit": "HEAD",
+  "files_verified": 16,
+  "unlisted_files": [],
+  "unlisted_sha256": {},
+  "shared_copy_manifest_sha256": "975f4641832c1972f23d21e4b77e43bcaafdf2fbaf6c02c6776dd63e4f0e879a"
+ },
+ "population": {
+  "sha256": "f1b63f119eeb54e0696cc351f0888f842280518cee0558bac216f3ef65b27e2e",
+  "expected": "f1b63f119eeb54e0696cc351f0888f842280518cee0558bac216f3ef65b27e2e",
+  "match": true
+ },
+ "feed_q": "eae84176f4439f3ebfd87676d64975e537f26fd9182ed2b24c4dfcc261872e09",
+ "corridor_yaml": "d529c4056d6c539ad99245682728607fb394bc98685bafde5b43dceb6e958ae7",
+ "dev_slice_footer": {
+  "min": "2025-02-08",
+  "max": "2026-01-15",
+  "rows": "638429",
+  "row_groups": "1"
+ }
+}

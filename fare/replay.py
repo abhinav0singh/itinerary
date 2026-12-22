@@ -191,7 +191,10 @@ def _frame(i, tau, journey, polled, deltas, live, fc, out, evidence, state, acts
 
 def run_replay(journey: Journey, leg1_stops: Sequence[StopEvent], leg2_stops: Sequence[StopEvent],
                history, model: RiskModel, cfg: ReplayConfig,
-               forecast: ForecastSource | None = None) -> dict:
+               forecast: ForecastSource | None = None, observer=None) -> dict:
+    """observer: optional fare.diagnostics.ReplayObserver. It receives one TickDiagnostic per
+    pre-connection tick after the alert step and cannot change anything; with None (default)
+    no diagnostic is built."""
     window = assert_replay_allowed(journey, cfg.allow_test)
     if not isinstance(history, HistoryIndex):
         history = HistoryIndex(history)
@@ -316,7 +319,15 @@ def run_replay(journey: Journey, leg1_stops: Sequence[StopEvent], leg2_stops: Se
         if not closed:
             obs = Observation(t=tau, p=out.p, band=out.band, evidence_level=out.evidence_level, kind=kind,
                               basis=basis, fresh=obs_fresh, model_version=out.model_version)
+            state_before = astate
             astate, actions = alert_step(astate, obs, cfg.alert_cfg)
+            if observer is not None:
+                from .diagnostics import build_tick
+                observer.on_tick(build_tick(
+                    journey=journey, run_id=run_id_for(journey, cfg, model.version), cfg=cfg, i=i, tau=tau,
+                    trains=tuple(trains), plan=plan, held=tuple(held), live=live, out=out, obs=obs, kind=kind,
+                    obs_fresh=obs_fresh, basis=basis, ek=ek, live_changed=live_changed, fc_changed=fc_changed,
+                    state_before=state_before, state_after=astate, actions=tuple(actions), dconn=dconn))
         acts = [a.to_dict() for a in actions]
         for a in acts:
             if a.get("type") in ("alert", "all_clear", "suppressed_cap", "transition"):

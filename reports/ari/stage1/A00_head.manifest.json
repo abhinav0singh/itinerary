@@ -1,0 +1,106 @@
+{
+ "experiment": "A00_head",
+ "created_utc": "2026-12-19T23:02:13.031192+00:00",
+ "argv": [
+  "/home/user/ari-head/eval/ari/run.py",
+  "--exp",
+  "A00_head",
+  "--model",
+  "baseline",
+  "--model-dir",
+  "/home/user/ari-data/models/baseline-v1",
+  "--stop-events",
+  "/home/user/ari-data/stop_events_dev.parquet",
+  "--start",
+  "2026-01-01",
+  "--end",
+  "2026-01-15",
+  "--label-quality",
+  "exact",
+  "--workers",
+  "4",
+  "--out",
+  "/home/user/ari-out/A00_head"
+ ],
+ "config": {
+  "exp": "A00_head",
+  "model": "baseline",
+  "model_dir": "/home/user/ari-data/models/baseline-v1",
+  "stop_events": "/home/user/ari-data/stop_events_dev.parquet",
+  "population": "/home/user/ari-head/eval/population.parquet",
+  "q_file": "/home/user/ari-head/eval/feed_q.json",
+  "start": "2026-01-01",
+  "end": "2026-01-15",
+  "scenarios": "base,slow,patchy,degraded",
+  "policies": "a4,fixed_120",
+  "seeds": "101,202,303,404,505",
+  "label_quality": "exact",
+  "workers": 4,
+  "out": "/home/user/ari-out/A00_head"
+ },
+ "source": {
+  "base_commit": "043a644cea12ac39ac113c1601d637d9f832873f",
+  "patch_sha256": "e712dbb364e72207e5f77b82690b81f232efdb3dfe4643bedd0e7120cb09fd1a",
+  "patch_bytes": 39516,
+  "tracked_changed": [
+   ".gitignore"
+  ],
+  "untracked": [
+   "eval/ari/__init__.py",
+   "eval/ari/build_dev_slice.py",
+   "eval/ari/isolation.py",
+   "eval/ari/models.py",
+   "eval/ari/run.py",
+   "eval/ari/snapshot.py",
+   "eval/ari/summarize.py",
+   "tests/ari/__init__.py",
+   "tests/ari/test_isolation.py",
+   "tests/ari/test_runner_guards.py",
+   "tests/ari/test_summarize.py"
+  ],
+  "patch_path": "/home/user/ari-out/A00_head/source-043a644cea12-e712dbb364e7.patch"
+ },
+ "packages": {
+  "python": "3.13.18",
+  "pandas": "3.1.2",
+  "numpy": "2.5.5",
+  "pyarrow": "26.0.1",
+  "lightgbm": "4.7.0",
+  "sklearn": "1.10.0"
+ },
+ "inputs": {
+  "stop_events": {
+   "path": "/home/user/ari-data/stop_events_dev.parquet",
+   "sha256": "1357c9626600e68b6168aaeefb7b02da0319f0af7e2b4bc276c63c97dfa1cc39",
+   "footer": {
+    "min": "2025-02-08",
+    "max": "2026-01-15",
+    "rows": "638429",
+    "row_groups": "1"
+   }
+  },
+  "population_sha256": "f1b63f119eeb54e0696cc351f0888f842280518cee0558bac216f3ef65b27e2e",
+  "q_file_sha256": "eae84176f4439f3ebfd87676d64975e537f26fd9182ed2b24c4dfcc261872e09",
+  "model": {
+   "dir": "/home/user/ari-data/models/baseline-v1",
+   "version": "baseline-v1",
+   "manifest_sha256": "c56a3cfe54e9f7285974f762896d12a8a1873fab37f2312664238ccb500abd9a",
+   "manifest_git_commit": "HEAD",
+   "files_verified": 11,
+   "unlisted_files": [],
+   "unlisted_sha256": {}
+  },
+  "corridor_yaml_sha256": "d529c4056d6c539ad99245682728607fb394bc98685bafde5b43dceb6e958ae7"
+ },
+ "n_records": 25320,
+ "records_sha256": "5a0ff05907219a9001da8e459d58257eafb5e936c4dc6fc85228268b7b4b2783",
+ "records_sha256_without_direction": "d7bda5e276418892e8662c596484dcd7c80a091e342dd77d0c7e8b49394c979c",
+ "resources": {
+  "wall_s": 985.5,
+  "parent_cpu_s": 16.9,
+  "children_cpu_s": 3874.6,
+  "parent_max_rss_kib": 1361532,
+  "children_max_rss_kib": 987932,
+  "workers": 4
+ }
+}

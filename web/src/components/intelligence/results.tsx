@@ -76,7 +76,7 @@ export function Results() {
 
       {report === null && !preview && (
         <Callout title="Stage 2 alert replay · Development only">
-          The team reported <strong>29.8% missed disruptions</strong> with FARE and the proposed first-fresh-High rule
+          The development replay gave <strong>29.8% missed disruptions</strong> for the baseline-v1 model with the proposed first-fresh-High rule (fare-v1 with the same rule missed more)
           (A4 polling, normal-feed simulation), versus <strong>54.4%</strong> in the{" "}
           <a className="underline" href="https://github.com/abhinav0singh/itinerary/blob/main/reports/alert_eval_dev_baseline.json">historical baseline-v1 replay</a>.
           The run covered 15 service days; reported uncertainty was 25%–36%, and slower or patchier feeds stayed above 30%.

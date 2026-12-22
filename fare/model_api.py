@@ -258,6 +258,9 @@ class RiskOutput:
     model_version: str
     p_internal: float | None = None  # raw score, never shown; used for polling priority
     warnings: tuple[str, ...] = ()
+    # inputs the model actually used for this output (diagnostics only; not in to_json):
+    # 'leg1_live', 'leg2_live', 'history', 'stress'
+    inputs_used: tuple[str, ...] = ()
 
     def __post_init__(self):
         if self.evidence_level != "probability" and self.p is not None:

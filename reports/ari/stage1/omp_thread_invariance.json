@@ -1,0 +1,6 @@
+{
+ "check": "fare-v1/baseline-v1 tick streams with default OpenMP threads vs OMP_NUM_THREADS=1 (uncompressed sha256)",
+ "ticks.jsonl.gz": "b1197e4bcb1fa339044f346eb4adc585d5e9a728f4986049eec9dd2958234eee",
+ "ticks_omp1.jsonl.gz": "b1197e4bcb1fa339044f346eb4adc585d5e9a728f4986049eec9dd2958234eee",
+ "identical": true
+}

@@ -174,6 +174,7 @@ class FareRiskModel:
         warnings = ["cancellation_not_modelled"] + (["approximate_departure_label"] if j.label_quality != "exact" else [])
         legs = []
         used_live = False
+        used = ["history", "stress"]
         for i, (leg, kind, sched) in enumerate(((j.leg1, "arr", j.sched_arr_change), (j.leg2, k2, j.sched_dep_change))):
             hist = ctx.history.last_n_delays(leg.train_number, S, kind, 7)
             li = LegInput(leg.train_number, S, kind, self.category.get(leg.train_number), pd.Timestamp(sched),
@@ -185,6 +186,7 @@ class FareRiskModel:
                 if a is not None and b is not None and b > a:
                     li.live_delay, li.live_age_min, li.hrs_to_target = float(live.delay_min), float(live.age_min), (b - a) / 60
                     used_live = True
+                    used.append(f"leg{i + 1}_live")
             legs.append(li)
         out = self.core.predict(pd.Timestamp(ctx.t), h, tuple(legs), j.sched_slack_min,
                                 lambda t, s: self.stress.at(t, s), f"{j.pair_id}|{j.service_date}|{ctx.t.isoformat()}")
@@ -202,4 +204,4 @@ class FareRiskModel:
         lr = tuple(LegRange(*r) for r in out["legs"])
         return RiskOutput(h, used_live, False, level, round(p, 4) if level == "probability" else None,
                           band_for(p) if level != "facts" else None, lr, self.version, p_internal=p,
-                          warnings=tuple(warnings))
+                          warnings=tuple(warnings), inputs_used=tuple(used))

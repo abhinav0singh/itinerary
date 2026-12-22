@@ -16,3 +16,6 @@ models/*
 !.env.example
 node_modules/
 .next/
+
+# FM-ARI local experiment outputs (bulk)
+build/ari/

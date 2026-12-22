@@ -1,0 +1,24 @@
+{
+ "all_equal": true,
+ "fields_equal": {
+  "engine_version": true,
+  "model_version": true,
+  "n_replays": true,
+  "policies": true,
+  "records_sha256": true,
+  "results": true,
+  "scenarios": true,
+  "seeds": true,
+  "synthetic": true,
+  "targets": true,
+  "window": true
+ },
+ "files_sha256": {
+  "original": "fc1423020ff856318302ec0f5e3597a426d48eb6e6721b78d69e989de1382317",
+  "rerun": "fc1423020ff856318302ec0f5e3597a426d48eb6e6721b78d69e989de1382317"
+ },
+ "records_sha256": {
+  "original": "d7bda5e276418892e8662c596484dcd7c80a091e342dd77d0c7e8b49394c979c",
+  "rerun": "d7bda5e276418892e8662c596484dcd7c80a091e342dd77d0c7e8b49394c979c"
+ }
+}

@@ -1,0 +1,194 @@
+[
+ {
+  "run": "E1_baseline_A00",
+  "policy": "a4",
+  "scenario": "base",
+  "service_dates": 15,
+  "seed_runs": 1075,
+  "pooled_missed_rate": 0.5469767441860465,
+  "ci95_date_clustered": [
+   0.4795362143554915,
+   0.62
+  ],
+  "share_of_resamples_at_or_under_threshold": 0.0,
+  "threshold": 0.3,
+  "n_boot": 10000,
+  "rng_seed": 20261220
+ },
+ {
+  "run": "E1_baseline_A00",
+  "policy": "fixed_120",
+  "scenario": "base",
+  "service_dates": 15,
+  "seed_runs": 1075,
+  "pooled_missed_rate": 0.64,
+  "ci95_date_clustered": [
+   0.5641015625,
+   0.7173148148148147
+  ],
+  "share_of_resamples_at_or_under_threshold": 0.0,
+  "threshold": 0.3,
+  "n_boot": 10000,
+  "rng_seed": 20261220
+ },
+ {
+  "run": "E3cfg_baseline_B01",
+  "policy": "a4",
+  "scenario": "base",
+  "service_dates": 15,
+  "seed_runs": 1075,
+  "pooled_missed_rate": 0.29953488372093023,
+  "ci95_date_clustered": [
+   0.2538451776649746,
+   0.3566057299365272
+  ],
+  "share_of_resamples_at_or_under_threshold": 0.5174,
+  "threshold": 0.3,
+  "n_boot": 10000,
+  "rng_seed": 20261220
+ },
+ {
+  "run": "E3cfg_baseline_B01",
+  "policy": "fixed_120",
+  "scenario": "base",
+  "service_dates": 15,
+  "seed_runs": 1075,
+  "pooled_missed_rate": 0.38883720930232557,
+  "ci95_date_clustered": [
+   0.3192957894736842,
+   0.46294664533215624
+  ],
+  "share_of_resamples_at_or_under_threshold": 0.0064,
+  "threshold": 0.3,
+  "n_boot": 10000,
+  "rng_seed": 20261220
+ },
+ {
+  "run": "E3_baseline_B01_other",
+  "policy": "a4",
+  "scenario": "degraded",
+  "service_dates": 15,
+  "seed_runs": 1075,
+  "pooled_missed_rate": 0.4688372093023256,
+  "ci95_date_clustered": [
+   0.4219406506773262,
+   0.5251427521317259
+  ],
+  "share_of_resamples_at_or_under_threshold": 0.0,
+  "threshold": 0.3,
+  "n_boot": 10000,
+  "rng_seed": 20261220
+ },
+ {
+  "run": "E3_baseline_B01_other",
+  "policy": "a4",
+  "scenario": "patchy",
+  "service_dates": 15,
+  "seed_runs": 1075,
+  "pooled_missed_rate": 0.36093023255813955,
+  "ci95_date_clustered": [
+   0.312194591728526,
+   0.41956628303495314
+  ],
+  "share_of_resamples_at_or_under_threshold": 0.0064,
+  "threshold": 0.3,
+  "n_boot": 10000,
+  "rng_seed": 20261220
+ },
+ {
+  "run": "E3_baseline_B01_other",
+  "policy": "a4",
+  "scenario": "slow",
+  "service_dates": 15,
+  "seed_runs": 1075,
+  "pooled_missed_rate": 0.32651162790697674,
+  "ci95_date_clustered": [
+   0.2758613505747126,
+   0.3883054859370649
+  ],
+  "share_of_resamples_at_or_under_threshold": 0.1643,
+  "threshold": 0.3,
+  "n_boot": 10000,
+  "rng_seed": 20261220
+ },
+ {
+  "run": "E3_baseline_B01_other",
+  "policy": "fixed_120",
+  "scenario": "degraded",
+  "service_dates": 15,
+  "seed_runs": 1075,
+  "pooled_missed_rate": 0.5348837209302325,
+  "ci95_date_clustered": [
+   0.476,
+   0.6
+  ],
+  "share_of_resamples_at_or_under_threshold": 0.0,
+  "threshold": 0.3,
+  "n_boot": 10000,
+  "rng_seed": 20261220
+ },
+ {
+  "run": "E3_baseline_B01_other",
+  "policy": "fixed_120",
+  "scenario": "patchy",
+  "service_dates": 15,
+  "seed_runs": 1075,
+  "pooled_missed_rate": 0.43348837209302327,
+  "ci95_date_clustered": [
+   0.3656897480560993,
+   0.5050005707762557
+  ],
+  "share_of_resamples_at_or_under_threshold": 0.0,
+  "threshold": 0.3,
+  "n_boot": 10000,
+  "rng_seed": 20261220
+ },
+ {
+  "run": "E3_baseline_B01_other",
+  "policy": "fixed_120",
+  "scenario": "slow",
+  "service_dates": 15,
+  "seed_runs": 1075,
+  "pooled_missed_rate": 0.4046511627906977,
+  "ci95_date_clustered": [
+   0.3372701126307321,
+   0.4792092895925537
+  ],
+  "share_of_resamples_at_or_under_threshold": 0.0006,
+  "threshold": 0.3,
+  "n_boot": 10000,
+  "rng_seed": 20261220
+ },
+ {
+  "run": "E4_baseline_B01+B04",
+  "policy": "a4",
+  "scenario": "base",
+  "service_dates": 15,
+  "seed_runs": 1075,
+  "pooled_missed_rate": 0.2948837209302326,
+  "ci95_date_clustered": [
+   0.24976200267297213,
+   0.3521136869061257
+  ],
+  "share_of_resamples_at_or_under_threshold": 0.5913,
+  "threshold": 0.3,
+  "n_boot": 10000,
+  "rng_seed": 20261220
+ },
+ {
+  "run": "E4_baseline_B01+B06",
+  "policy": "a4",
+  "scenario": "base",
+  "service_dates": 15,
+  "seed_runs": 1075,
+  "pooled_missed_rate": 0.29953488372093023,
+  "ci95_date_clustered": [
+   0.2538451776649746,
+   0.3566057299365272
+  ],
+  "share_of_resamples_at_or_under_threshold": 0.5174,
+  "threshold": 0.3,
+  "n_boot": 10000,
+  "rng_seed": 20261220
+ }
+]

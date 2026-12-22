@@ -142,12 +142,39 @@ def block_alerts() -> str:
     return "\n".join(out)
 
 
+def block_alert_fix() -> str:
+    ci = {(r["run"], r["policy"], r["scenario"]): r for r in json.loads((REPORTS / "ari/stage2/rate_ci.json").read_text())}
+    cfg = json.loads((REPORTS / "ari/stage2/E3cfg_baseline_B01.manifest.json").read_text())["config"]
+
+    def cell(name: str, which: str) -> dict:
+        d = json.loads((REPORTS / f"ari/stage2/{name}.vsA00.json").read_text())
+        return d[which]["a4"]["base"]["exact"]["median_over_seeds"]
+
+    rows = [("baseline-v1", "current rule (2 live reports)", cell("E3_baseline_B01", "ref_cells"), ci[("E1_baseline_A00", "a4", "base")]),
+            ("baseline-v1", "B01 (1 fresh live report)", cell("E3_baseline_B01", "cand_cells"), ci[("E3cfg_baseline_B01", "a4", "base")]),
+            ("fare-v1", "current rule (2 live reports)", cell("E3_fare_B01", "ref_cells"), None),
+            ("fare-v1", "B01 (1 fresh live report)", cell("E3_fare_B01", "cand_cells"), None)]
+    out = ["| Model | Escalation rule | Missed disruptions | 95% CI (pooled, date-clustered) | False alerts | Median warning lead (min) |",
+           "|---|---|---|---|---|---|"]
+    for model, rule, m, c in rows:
+        cis = f"{_pct(c['pooled_missed_rate'])} [{_pct(c['ci95_date_clustered'][0])}, {_pct(c['ci95_date_clustered'][1])}]" if c else "n/a"
+        out.append(f"| {model} | {rule} | {_pct(m['missed_disruption_rate'])} | {cis} | {_pct(m['false_alert_rate'])} | {_f(m['lead_time_median_min'], 0)} |")
+    out.append("")
+    out.append(f"A4 polling, base feed scenario, exact pairs, {cfg['start']} to {cfg['end']}, median over seeds "
+               f"{cfg['seeds'].replace(',', ', ')}. Development data only, used to choose the rule, so not an independent test.")
+    out.append("")
+    out.append("Sources: `reports/ari/stage2/rate_ci.json`, `reports/ari/stage2/E3_baseline_B01.vsA00.json`, "
+               "`reports/ari/stage2/E3_fare_B01.vsA00.json` (written by `eval/ari/experiment.py` and `eval/ari/rate_ci.py`).")
+    return "\n".join(out)
+
+
 BLOCKS = {
     "problem": block_problem,
     "data": block_data,
     "gates": block_gates,
     "weather": block_weather,
     "alerts": block_alerts,
+    "alert_fix": block_alert_fix,
 }
 
 
