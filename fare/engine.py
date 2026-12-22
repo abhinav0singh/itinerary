@@ -107,4 +107,5 @@ class BaselineEngine:
         return RiskOutput(h, used_live, False, level,
                           round(p, 4) if level == "probability" else None,
                           band_for(p) if level != "facts" else None,
-                          legs, self.version, p_internal=p, warnings=tuple(warnings))
+                          legs, self.version, p_internal=p, warnings=tuple(warnings),
+                          inputs_used=("history",) + (("leg1_live",) if used_live else ()))

@@ -1,0 +1,662 @@
+{
+ "ref": "/home/user/ari-out/s2/E1_fare_A00",
+ "ref_cells": {
+  "a4": {
+   "base": {
+    "exact": {
+     "per_seed": {
+      "101": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 59,
+       "lead_time_median_min": 392.5,
+       "missed_disruption_rate": 0.7813953488372093,
+       "false_alert_rate": 0.11864406779661017,
+       "alerts_per_journey": 0.09379968203497616,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 27.545310015898252,
+       "api_calls_per_state_change": 105.64634146341463,
+       "never_alerted": 163,
+       "late_alerted": 5,
+       "detected": 47
+      },
+      "202": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 57,
+       "lead_time_median_min": 400.0,
+       "missed_disruption_rate": 0.7906976744186046,
+       "false_alert_rate": 0.08771929824561403,
+       "alerts_per_journey": 0.09062003179650238,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 27.524642289348172,
+       "api_calls_per_state_change": 107.53416149068323,
+       "never_alerted": 163,
+       "late_alerted": 7,
+       "detected": 45
+      },
+      "303": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 58,
+       "lead_time_median_min": 392.5,
+       "missed_disruption_rate": 0.7953488372093023,
+       "false_alert_rate": 0.10344827586206896,
+       "alerts_per_journey": 0.09220985691573927,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 27.507154213036564,
+       "api_calls_per_state_change": 106.14723926380368,
+       "never_alerted": 163,
+       "late_alerted": 8,
+       "detected": 44
+      },
+      "404": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 57,
+       "lead_time_median_min": 402.5,
+       "missed_disruption_rate": 0.8,
+       "false_alert_rate": 0.08771929824561403,
+       "alerts_per_journey": 0.09062003179650238,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 27.5818759936407,
+       "api_calls_per_state_change": 107.0925925925926,
+       "never_alerted": 163,
+       "late_alerted": 9,
+       "detected": 43
+      },
+      "505": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 57,
+       "lead_time_median_min": 400.0,
+       "missed_disruption_rate": 0.8,
+       "false_alert_rate": 0.10526315789473684,
+       "alerts_per_journey": 0.09062003179650238,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 27.543720190779013,
+       "api_calls_per_state_change": 108.28125,
+       "never_alerted": 164,
+       "late_alerted": 8,
+       "detected": 43
+      }
+     },
+     "median_over_seeds": {
+      "n_journeys": 629,
+      "n_missed": 215,
+      "n_alerted": 57,
+      "lead_time_median_min": 400.0,
+      "missed_disruption_rate": 0.7953488372093023,
+      "false_alert_rate": 0.10344827586206896,
+      "alerts_per_journey": 0.09062003179650238,
+      "flip_flop_share": 0.0,
+      "api_calls_per_journey": 27.543720190779013,
+      "api_calls_per_state_change": 107.0925925925926,
+      "never_alerted": 163,
+      "late_alerted": 8,
+      "detected": 44
+     },
+     "range_over_seeds": {
+      "n_journeys": [
+       629,
+       629
+      ],
+      "n_missed": [
+       215,
+       215
+      ],
+      "n_alerted": [
+       57,
+       59
+      ],
+      "lead_time_median_min": [
+       392.5,
+       402.5
+      ],
+      "missed_disruption_rate": [
+       0.7813953488372093,
+       0.8
+      ],
+      "false_alert_rate": [
+       0.08771929824561403,
+       0.11864406779661017
+      ],
+      "alerts_per_journey": [
+       0.09062003179650238,
+       0.09379968203497616
+      ],
+      "flip_flop_share": [
+       0.0,
+       0.0
+      ],
+      "api_calls_per_journey": [
+       27.507154213036564,
+       27.5818759936407
+      ],
+      "api_calls_per_state_change": [
+       105.64634146341463,
+       108.28125
+      ],
+      "never_alerted": [
+       163,
+       164
+      ],
+      "late_alerted": [
+       5,
+       9
+      ],
+      "detected": [
+       43,
+       47
+      ]
+     }
+    }
+   }
+  },
+  "fixed_120": {
+   "base": {
+    "exact": {
+     "per_seed": {
+      "101": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 54,
+       "lead_time_median_min": 340.0,
+       "missed_disruption_rate": 0.8,
+       "false_alert_rate": 0.14814814814814814,
+       "alerts_per_journey": 0.08585055643879173,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 12.065182829888712,
+       "api_calls_per_state_change": 49.27922077922078,
+       "never_alerted": 169,
+       "late_alerted": 3,
+       "detected": 43
+      },
+      "202": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 49,
+       "lead_time_median_min": 345.0,
+       "missed_disruption_rate": 0.8093023255813954,
+       "false_alert_rate": 0.10204081632653061,
+       "alerts_per_journey": 0.07790143084260731,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 12.065182829888712,
+       "api_calls_per_state_change": 50.93288590604027,
+       "never_alerted": 171,
+       "late_alerted": 3,
+       "detected": 41
+      },
+      "303": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 50,
+       "lead_time_median_min": 342.5,
+       "missed_disruption_rate": 0.813953488372093,
+       "false_alert_rate": 0.12,
+       "alerts_per_journey": 0.0794912559618442,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 12.065182829888712,
+       "api_calls_per_state_change": 50.258278145695364,
+       "never_alerted": 171,
+       "late_alerted": 4,
+       "detected": 40
+      },
+      "404": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 46,
+       "lead_time_median_min": 350.0,
+       "missed_disruption_rate": 0.827906976744186,
+       "false_alert_rate": 0.13043478260869565,
+       "alerts_per_journey": 0.07313195548489666,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 12.065182829888712,
+       "api_calls_per_state_change": 53.06993006993007,
+       "never_alerted": 175,
+       "late_alerted": 3,
+       "detected": 37
+      },
+      "505": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 50,
+       "lead_time_median_min": 342.5,
+       "missed_disruption_rate": 0.8093023255813954,
+       "false_alert_rate": 0.12,
+       "alerts_per_journey": 0.0794912559618442,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 12.065182829888712,
+       "api_calls_per_state_change": 50.93288590604027,
+       "never_alerted": 171,
+       "late_alerted": 3,
+       "detected": 41
+      }
+     },
+     "median_over_seeds": {
+      "n_journeys": 629,
+      "n_missed": 215,
+      "n_alerted": 50,
+      "lead_time_median_min": 342.5,
+      "missed_disruption_rate": 0.8093023255813954,
+      "false_alert_rate": 0.12,
+      "alerts_per_journey": 0.0794912559618442,
+      "flip_flop_share": 0.0,
+      "api_calls_per_journey": 12.065182829888712,
+      "api_calls_per_state_change": 50.93288590604027,
+      "never_alerted": 171,
+      "late_alerted": 3,
+      "detected": 41
+     },
+     "range_over_seeds": {
+      "n_journeys": [
+       629,
+       629
+      ],
+      "n_missed": [
+       215,
+       215
+      ],
+      "n_alerted": [
+       46,
+       54
+      ],
+      "lead_time_median_min": [
+       340.0,
+       350.0
+      ],
+      "missed_disruption_rate": [
+       0.8,
+       0.827906976744186
+      ],
+      "false_alert_rate": [
+       0.10204081632653061,
+       0.14814814814814814
+      ],
+      "alerts_per_journey": [
+       0.07313195548489666,
+       0.08585055643879173
+      ],
+      "flip_flop_share": [
+       0.0,
+       0.0
+      ],
+      "api_calls_per_journey": [
+       12.065182829888712,
+       12.065182829888712
+      ],
+      "api_calls_per_state_change": [
+       49.27922077922078,
+       53.06993006993007
+      ],
+      "never_alerted": [
+       169,
+       175
+      ],
+      "late_alerted": [
+       3,
+       4
+      ],
+      "detected": [
+       37,
+       43
+      ]
+     }
+    }
+   }
+  }
+ },
+ "cand": "/home/user/ari-out/s2/E3_fare_B01",
+ "cand_cells": {
+  "a4": {
+   "base": {
+    "exact": {
+     "per_seed": {
+      "101": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 105,
+       "lead_time_median_min": 372.5,
+       "missed_disruption_rate": 0.627906976744186,
+       "false_alert_rate": 0.2,
+       "alerts_per_journey": 0.1669316375198728,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 27.545310015898252,
+       "api_calls_per_state_change": 82.5047619047619,
+       "never_alerted": 131,
+       "late_alerted": 4,
+       "detected": 80
+      },
+      "202": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 104,
+       "lead_time_median_min": 380.0,
+       "missed_disruption_rate": 0.627906976744186,
+       "false_alert_rate": 0.18269230769230768,
+       "alerts_per_journey": 0.16534181240063592,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 27.524642289348172,
+       "api_calls_per_state_change": 83.23557692307692,
+       "never_alerted": 130,
+       "late_alerted": 5,
+       "detected": 80
+      },
+      "303": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 105,
+       "lead_time_median_min": 370.0,
+       "missed_disruption_rate": 0.627906976744186,
+       "false_alert_rate": 0.19047619047619047,
+       "alerts_per_journey": 0.1669316375198728,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 27.507154213036564,
+       "api_calls_per_state_change": 82.39047619047619,
+       "never_alerted": 130,
+       "late_alerted": 5,
+       "detected": 80
+      },
+      "404": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 105,
+       "lead_time_median_min": 365.0,
+       "missed_disruption_rate": 0.6325581395348837,
+       "false_alert_rate": 0.18095238095238095,
+       "alerts_per_journey": 0.1669316375198728,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 27.5818759936407,
+       "api_calls_per_state_change": 82.61428571428571,
+       "never_alerted": 129,
+       "late_alerted": 7,
+       "detected": 79
+      },
+      "505": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 103,
+       "lead_time_median_min": 377.5,
+       "missed_disruption_rate": 0.6325581395348837,
+       "false_alert_rate": 0.18446601941747573,
+       "alerts_per_journey": 0.16375198728139906,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 27.543720190779013,
+       "api_calls_per_state_change": 84.10194174757281,
+       "never_alerted": 131,
+       "late_alerted": 5,
+       "detected": 79
+      }
+     },
+     "median_over_seeds": {
+      "n_journeys": 629,
+      "n_missed": 215,
+      "n_alerted": 105,
+      "lead_time_median_min": 372.5,
+      "missed_disruption_rate": 0.627906976744186,
+      "false_alert_rate": 0.18446601941747573,
+      "alerts_per_journey": 0.1669316375198728,
+      "flip_flop_share": 0.0,
+      "api_calls_per_journey": 27.543720190779013,
+      "api_calls_per_state_change": 82.61428571428571,
+      "never_alerted": 130,
+      "late_alerted": 5,
+      "detected": 80
+     },
+     "range_over_seeds": {
+      "n_journeys": [
+       629,
+       629
+      ],
+      "n_missed": [
+       215,
+       215
+      ],
+      "n_alerted": [
+       103,
+       105
+      ],
+      "lead_time_median_min": [
+       365.0,
+       380.0
+      ],
+      "missed_disruption_rate": [
+       0.627906976744186,
+       0.6325581395348837
+      ],
+      "false_alert_rate": [
+       0.18095238095238095,
+       0.2
+      ],
+      "alerts_per_journey": [
+       0.16375198728139906,
+       0.1669316375198728
+      ],
+      "flip_flop_share": [
+       0.0,
+       0.0
+      ],
+      "api_calls_per_journey": [
+       27.507154213036564,
+       27.5818759936407
+      ],
+      "api_calls_per_state_change": [
+       82.39047619047619,
+       84.10194174757281
+      ],
+      "never_alerted": [
+       129,
+       131
+      ],
+      "late_alerted": [
+       4,
+       7
+      ],
+      "detected": [
+       79,
+       80
+      ]
+     }
+    }
+   }
+  },
+  "fixed_120": {
+   "base": {
+    "exact": {
+     "per_seed": {
+      "101": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 100,
+       "lead_time_median_min": 385.0,
+       "missed_disruption_rate": 0.641860465116279,
+       "false_alert_rate": 0.21,
+       "alerts_per_journey": 0.1589825119236884,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 12.065182829888712,
+       "api_calls_per_state_change": 37.945,
+       "never_alerted": 136,
+       "late_alerted": 2,
+       "detected": 77
+      },
+      "202": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 100,
+       "lead_time_median_min": 387.5,
+       "missed_disruption_rate": 0.6465116279069767,
+       "false_alert_rate": 0.2,
+       "alerts_per_journey": 0.1589825119236884,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 12.065182829888712,
+       "api_calls_per_state_change": 37.945,
+       "never_alerted": 135,
+       "late_alerted": 4,
+       "detected": 76
+      },
+      "303": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 101,
+       "lead_time_median_min": 370.0,
+       "missed_disruption_rate": 0.641860465116279,
+       "false_alert_rate": 0.19801980198019803,
+       "alerts_per_journey": 0.16057233704292528,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 12.065182829888712,
+       "api_calls_per_state_change": 37.56930693069307,
+       "never_alerted": 134,
+       "late_alerted": 4,
+       "detected": 77
+      },
+      "404": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 97,
+       "lead_time_median_min": 395.0,
+       "missed_disruption_rate": 0.6511627906976745,
+       "false_alert_rate": 0.1958762886597938,
+       "alerts_per_journey": 0.15421303656597773,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 12.065182829888712,
+       "api_calls_per_state_change": 39.118556701030926,
+       "never_alerted": 137,
+       "late_alerted": 3,
+       "detected": 75
+      },
+      "505": {
+       "n_journeys": 629,
+       "n_missed": 215,
+       "n_alerted": 99,
+       "lead_time_median_min": 377.5,
+       "missed_disruption_rate": 0.6511627906976745,
+       "false_alert_rate": 0.1919191919191919,
+       "alerts_per_journey": 0.1573926868044515,
+       "flip_flop_share": 0.0,
+       "api_calls_per_journey": 12.065182829888712,
+       "api_calls_per_state_change": 38.32828282828283,
+       "never_alerted": 135,
+       "late_alerted": 5,
+       "detected": 75
+      }
+     },
+     "median_over_seeds": {
+      "n_journeys": 629,
+      "n_missed": 215,
+      "n_alerted": 100,
+      "lead_time_median_min": 385.0,
+      "missed_disruption_rate": 0.6465116279069767,
+      "false_alert_rate": 0.19801980198019803,
+      "alerts_per_journey": 0.1589825119236884,
+      "flip_flop_share": 0.0,
+      "api_calls_per_journey": 12.065182829888712,
+      "api_calls_per_state_change": 37.945,
+      "never_alerted": 135,
+      "late_alerted": 4,
+      "detected": 76
+     },
+     "range_over_seeds": {
+      "n_journeys": [
+       629,
+       629
+      ],
+      "n_missed": [
+       215,
+       215
+      ],
+      "n_alerted": [
+       97,
+       101
+      ],
+      "lead_time_median_min": [
+       370.0,
+       395.0
+      ],
+      "missed_disruption_rate": [
+       0.641860465116279,
+       0.6511627906976745
+      ],
+      "false_alert_rate": [
+       0.1919191919191919,
+       0.21
+      ],
+      "alerts_per_journey": [
+       0.15421303656597773,
+       0.16057233704292528
+      ],
+      "flip_flop_share": [
+       0.0,
+       0.0
+      ],
+      "api_calls_per_journey": [
+       12.065182829888712,
+       12.065182829888712
+      ],
+      "api_calls_per_state_change": [
+       37.56930693069307,
+       39.118556701030926
+      ],
+      "never_alerted": [
+       134,
+       137
+      ],
+      "late_alerted": [
+       2,
+       5
+      ],
+      "detected": [
+       75,
+       77
+      ]
+     }
+    }
+   }
+  }
+ },
+ "paired": [
+  {
+   "policy": "a4",
+   "scenario": "base",
+   "label_quality": "exact",
+   "journeys_shared": 629,
+   "journeys_only_ref": 0,
+   "journeys_only_cand": 0,
+   "missed_journeys": 215,
+   "service_dates": 15,
+   "missed_disruption_rate_ref_pooled": 0.7934883720930233,
+   "missed_disruption_rate_cand_pooled": 0.6297674418604651,
+   "diff_cand_minus_ref": -0.16372093023255818,
+   "diff_ci95_date_clustered": [
+    -0.2019233091787439,
+    -0.12660550458715603
+   ],
+   "n_boot": 10000,
+   "rng_seed": 20261219,
+   "journeys_detection_up": 41,
+   "journeys_detection_down": 0,
+   "journeys_detection_same": 174
+  },
+  {
+   "policy": "fixed_120",
+   "scenario": "base",
+   "label_quality": "exact",
+   "journeys_shared": 629,
+   "journeys_only_ref": 0,
+   "journeys_only_cand": 0,
+   "missed_journeys": 215,
+   "service_dates": 15,
+   "missed_disruption_rate_ref_pooled": 0.8120930232558139,
+   "missed_disruption_rate_cand_pooled": 0.6465116279069767,
+   "diff_cand_minus_ref": -0.1655813953488372,
+   "diff_ci95_date_clustered": [
+    -0.20210582306830913,
+    -0.13365841932457798
+   ],
+   "n_boot": 10000,
+   "rng_seed": 20261219,
+   "journeys_detection_up": 41,
+   "journeys_detection_down": 0,
+   "journeys_detection_same": 174
+  }
+ ]
+}

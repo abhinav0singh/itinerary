@@ -13,12 +13,15 @@ part of the website (`tools/video/make_clip.py` only builds that film clip).
    (12420 NDLS→CNB, 12424 CNB→PRYJ), so the build should pass.
 3. **Check health:** `GET /v1/health` should show the new `deploy_commit`, `model_version`
    `fare-v1` and `model_loaded: true`.
-4. **RailRadar.** A 401 recorded before the key was re-saved stays on `/v1/health` until the
-   next real call. The poller only calls for watched journeys, and on-demand lookups have a
-   daily limit, so the first fresh result comes after someone watches a journey (or after
-   midnight IST for on-demand). To test the key directly: `bash tools/railradar_check.sh`.
+4. **RailRadar.** Verified working on 22 Dec 2026 (deploy `b959034`): `/v1/health` shows
+   RailRadar `ok`; a journey check made two on-demand lookups, the readings landed in the
+   live-status DynamoDB table and the next risk response used them (`legs[].live` filled,
+   `live_data_unavailable` replaced by the age-based `live_data_stale`). `last_failure_reason`
+   still shows the old 20 Dec 401 with its date; that is history, not the current state. If it
+   ever fails again: `bash tools/railradar_check.sh`.
 5. **Look at the live site:** landing (pixel train), Plan → Journey, Compare, Replay, Results
    (development results, labelled "Not the final test").
 
-Not in this release, on purpose: the alert-reliability changes (decision still open), any
+Not switched on: the alert-reliability rule B01 (`escalate_min_live_reports=1`; its code, harness
+and results are in the repo, default stays 2 until the team decides). Not in this release: any
 `eval-freeze` tag or final test run, and model retraining.

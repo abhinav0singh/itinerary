@@ -1,0 +1,401 @@
+{
+ "per_seed": {
+  "a4/base": {
+   "101": {
+    "high_seen": {
+     "connected": 55,
+     "disrupted": 150
+    },
+    "n_disrupted": 215,
+    "never_alerted_blocker_ticks": {
+     "below_elevate": 966,
+     "below_escalate": 966,
+     "forecast_kind_without_forecast": 5632,
+     "no_signal": 5629,
+     "not_new": 6390,
+     "stale": 5632
+    },
+    "never_alerted_flags": {
+     "leg1_never_fresh": 4,
+     "leg2_never_fresh": 57,
+     "model_never_used_live": 4,
+     "never_fresh_live_obs": 4
+    },
+    "qualifying_high_seen": {
+     "connected": 55,
+     "disrupted": 150
+    },
+    "stages": {
+     "S1_no_signal": 4,
+     "S2_never_high": 53,
+     "S3_high_not_qualifying": 0,
+     "S4_single_qualifying": 0,
+     "S5_streak_not_sent": 0,
+     "detected": 150,
+     "late": 8
+    }
+   },
+   "202": {
+    "high_seen": {
+     "connected": 55,
+     "disrupted": 151
+    },
+    "n_disrupted": 215,
+    "never_alerted_blocker_ticks": {
+     "below_elevate": 975,
+     "below_escalate": 975,
+     "forecast_kind_without_forecast": 5517,
+     "no_signal": 5514,
+     "not_new": 6289,
+     "stale": 5517
+    },
+    "never_alerted_flags": {
+     "leg1_never_fresh": 5,
+     "leg2_never_fresh": 56,
+     "model_never_used_live": 5,
+     "never_fresh_live_obs": 5
+    },
+    "qualifying_high_seen": {
+     "connected": 55,
+     "disrupted": 151
+    },
+    "stages": {
+     "S1_no_signal": 5,
+     "S2_never_high": 51,
+     "S3_high_not_qualifying": 0,
+     "S4_single_qualifying": 0,
+     "S5_streak_not_sent": 0,
+     "detected": 151,
+     "late": 8
+    }
+   },
+   "303": {
+    "high_seen": {
+     "connected": 56,
+     "disrupted": 150
+    },
+    "n_disrupted": 215,
+    "never_alerted_blocker_ticks": {
+     "below_elevate": 937,
+     "below_escalate": 937,
+     "forecast_kind_without_forecast": 5443,
+     "no_signal": 5440,
+     "not_new": 6186,
+     "stale": 5443
+    },
+    "never_alerted_flags": {
+     "leg1_never_fresh": 3,
+     "leg2_never_fresh": 55,
+     "model_never_used_live": 3,
+     "never_fresh_live_obs": 3
+    },
+    "qualifying_high_seen": {
+     "connected": 56,
+     "disrupted": 150
+    },
+    "stages": {
+     "S1_no_signal": 3,
+     "S2_never_high": 52,
+     "S3_high_not_qualifying": 0,
+     "S4_single_qualifying": 0,
+     "S5_streak_not_sent": 0,
+     "detected": 150,
+     "late": 10
+    }
+   },
+   "404": {
+    "high_seen": {
+     "connected": 55,
+     "disrupted": 151
+    },
+    "n_disrupted": 215,
+    "never_alerted_blocker_ticks": {
+     "below_elevate": 975,
+     "below_escalate": 975,
+     "forecast_kind_without_forecast": 5637,
+     "no_signal": 5634,
+     "not_new": 6409,
+     "stale": 5637
+    },
+    "never_alerted_flags": {
+     "leg1_never_fresh": 5,
+     "leg2_never_fresh": 57,
+     "model_never_used_live": 5,
+     "never_fresh_live_obs": 5
+    },
+    "qualifying_high_seen": {
+     "connected": 55,
+     "disrupted": 151
+    },
+    "stages": {
+     "S1_no_signal": 5,
+     "S2_never_high": 52,
+     "S3_high_not_qualifying": 0,
+     "S4_single_qualifying": 0,
+     "S5_streak_not_sent": 0,
+     "detected": 151,
+     "late": 7
+    }
+   },
+   "505": {
+    "high_seen": {
+     "connected": 56,
+     "disrupted": 151
+    },
+    "n_disrupted": 215,
+    "never_alerted_blocker_ticks": {
+     "below_elevate": 982,
+     "below_escalate": 982,
+     "forecast_kind_without_forecast": 5735,
+     "no_signal": 5732,
+     "not_new": 6504,
+     "stale": 5735
+    },
+    "never_alerted_flags": {
+     "leg1_never_fresh": 4,
+     "leg2_never_fresh": 58,
+     "model_never_used_live": 4,
+     "never_fresh_live_obs": 4
+    },
+    "qualifying_high_seen": {
+     "connected": 56,
+     "disrupted": 151
+    },
+    "stages": {
+     "S1_no_signal": 4,
+     "S2_never_high": 54,
+     "S3_high_not_qualifying": 0,
+     "S4_single_qualifying": 0,
+     "S5_streak_not_sent": 0,
+     "detected": 151,
+     "late": 6
+    }
+   }
+  },
+  "fixed_120/base": {
+   "101": {
+    "high_seen": {
+     "connected": 50,
+     "disrupted": 131
+    },
+    "n_disrupted": 215,
+    "never_alerted_blocker_ticks": {
+     "below_elevate": 912,
+     "below_escalate": 912,
+     "forecast_kind_without_forecast": 8630,
+     "no_signal": 8629,
+     "not_new": 9382,
+     "stale": 8630
+    },
+    "never_alerted_flags": {
+     "leg1_never_fresh": 19,
+     "leg2_never_fresh": 83,
+     "model_never_used_live": 19,
+     "never_fresh_live_obs": 19
+    },
+    "qualifying_high_seen": {
+     "connected": 50,
+     "disrupted": 131
+    },
+    "stages": {
+     "S1_no_signal": 19,
+     "S2_never_high": 64,
+     "S3_high_not_qualifying": 0,
+     "S4_single_qualifying": 0,
+     "S5_streak_not_sent": 0,
+     "detected": 131,
+     "late": 1
+    }
+   },
+   "202": {
+    "high_seen": {
+     "connected": 49,
+     "disrupted": 132
+    },
+    "n_disrupted": 215,
+    "never_alerted_blocker_ticks": {
+     "below_elevate": 940,
+     "below_escalate": 940,
+     "forecast_kind_without_forecast": 8484,
+     "no_signal": 8483,
+     "not_new": 9261,
+     "stale": 8484
+    },
+    "never_alerted_flags": {
+     "leg1_never_fresh": 19,
+     "leg2_never_fresh": 82,
+     "model_never_used_live": 19,
+     "never_fresh_live_obs": 19
+    },
+    "qualifying_high_seen": {
+     "connected": 49,
+     "disrupted": 132
+    },
+    "stages": {
+     "S1_no_signal": 19,
+     "S2_never_high": 63,
+     "S3_high_not_qualifying": 0,
+     "S4_single_qualifying": 0,
+     "S5_streak_not_sent": 0,
+     "detected": 132,
+     "late": 1
+    }
+   },
+   "303": {
+    "high_seen": {
+     "connected": 52,
+     "disrupted": 132
+    },
+    "n_disrupted": 215,
+    "never_alerted_blocker_ticks": {
+     "below_elevate": 898,
+     "below_escalate": 898,
+     "forecast_kind_without_forecast": 8308,
+     "no_signal": 8307,
+     "not_new": 9045,
+     "stale": 8308
+    },
+    "never_alerted_flags": {
+     "leg1_never_fresh": 17,
+     "leg2_never_fresh": 80,
+     "model_never_used_live": 17,
+     "never_fresh_live_obs": 17
+    },
+    "qualifying_high_seen": {
+     "connected": 52,
+     "disrupted": 132
+    },
+    "stages": {
+     "S1_no_signal": 17,
+     "S2_never_high": 63,
+     "S3_high_not_qualifying": 0,
+     "S4_single_qualifying": 0,
+     "S5_streak_not_sent": 0,
+     "detected": 132,
+     "late": 3
+    }
+   },
+   "404": {
+    "high_seen": {
+     "connected": 49,
+     "disrupted": 131
+    },
+    "n_disrupted": 215,
+    "never_alerted_blocker_ticks": {
+     "below_elevate": 923,
+     "below_escalate": 923,
+     "forecast_kind_without_forecast": 8760,
+     "no_signal": 8759,
+     "not_new": 9521,
+     "stale": 8760
+    },
+    "never_alerted_flags": {
+     "leg1_never_fresh": 20,
+     "leg2_never_fresh": 84,
+     "model_never_used_live": 20,
+     "never_fresh_live_obs": 20
+    },
+    "qualifying_high_seen": {
+     "connected": 49,
+     "disrupted": 131
+    },
+    "stages": {
+     "S1_no_signal": 20,
+     "S2_never_high": 64,
+     "S3_high_not_qualifying": 0,
+     "S4_single_qualifying": 0,
+     "S5_streak_not_sent": 0,
+     "detected": 131,
+     "late": 0
+    }
+   },
+   "505": {
+    "high_seen": {
+     "connected": 49,
+     "disrupted": 131
+    },
+    "n_disrupted": 215,
+    "never_alerted_blocker_ticks": {
+     "below_elevate": 952,
+     "below_escalate": 952,
+     "forecast_kind_without_forecast": 8604,
+     "no_signal": 8603,
+     "not_new": 9390,
+     "stale": 8604
+    },
+    "never_alerted_flags": {
+     "leg1_never_fresh": 20,
+     "leg2_never_fresh": 83,
+     "model_never_used_live": 20,
+     "never_fresh_live_obs": 20
+    },
+    "qualifying_high_seen": {
+     "connected": 49,
+     "disrupted": 131
+    },
+    "stages": {
+     "S1_no_signal": 20,
+     "S2_never_high": 63,
+     "S3_high_not_qualifying": 0,
+     "S4_single_qualifying": 0,
+     "S5_streak_not_sent": 0,
+     "detected": 131,
+     "late": 1
+    }
+   }
+  }
+ },
+ "run": "/home/user/ari-out/s2/E3_baseline_B01",
+ "summary": {
+  "a4/base": {
+   "flags_median": {
+    "leg1_never_fresh": 4,
+    "leg2_never_fresh": 57,
+    "model_never_used_live": 4,
+    "never_fresh_live_obs": 4
+   },
+   "high_seen_median": {
+    "connected": 55,
+    "disrupted": 151
+   },
+   "qualifying_high_seen_median": {
+    "connected": 55,
+    "disrupted": 151
+   },
+   "stages_median": {
+    "S1_no_signal": 4,
+    "S2_never_high": 52,
+    "S3_high_not_qualifying": 0,
+    "S4_single_qualifying": 0,
+    "S5_streak_not_sent": 0,
+    "detected": 151,
+    "late": 8
+   }
+  },
+  "fixed_120/base": {
+   "flags_median": {
+    "leg1_never_fresh": 19,
+    "leg2_never_fresh": 83,
+    "model_never_used_live": 19,
+    "never_fresh_live_obs": 19
+   },
+   "high_seen_median": {
+    "connected": 49,
+    "disrupted": 131
+   },
+   "qualifying_high_seen_median": {
+    "connected": 49,
+    "disrupted": 131
+   },
+   "stages_median": {
+    "S1_no_signal": 19,
+    "S2_never_high": 63,
+    "S3_high_not_qualifying": 0,
+    "S4_single_qualifying": 0,
+    "S5_streak_not_sent": 0,
+    "detected": 131,
+    "late": 1
+   }
+  }
+ }
+}

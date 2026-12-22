@@ -1,0 +1,52 @@
+{
+ "src": {
+  "path": "stop_events_corridor.parquet",
+  "sha256": "afcc4310135f0147414d7e9a488d461e27948353157c95c1c45e4ae8f9bd0fa5",
+  "footer_rows": 1106928,
+  "footer_row_groups": 2,
+  "footer_start_date_min": "2025-02-08",
+  "footer_start_date_max": "2026-12-15"
+ },
+ "filter": "start_date <= 2026-01-15 (pyarrow dataset predicate)",
+ "slice": {
+  "sha256": "1357c9626600e68b6168aaeefb7b02da0319f0af7e2b4bc276c63c97dfa1cc39",
+  "rows": 638429,
+  "runs": 30983,
+  "start_date_min": "2025-02-08",
+  "start_date_max": "2026-01-15",
+  "footer_start_date_max": "2026-01-15",
+  "rows_by_source": {
+   "kaggle": 638429
+  },
+  "boundary": {
+   "rule": "protected by run start_date; dev runs starting <= cutoff are kept whole",
+   "runs_with_events_after_cutoff_day": 79,
+   "of_which_start_date": {
+    "2026-01-14": 8,
+    "2026-01-15": 71
+   },
+   "runs_starting_after_cutoff": 0
+  },
+  "columns": [
+   "train_number",
+   "start_date",
+   "seq",
+   "station_code",
+   "sched_arr",
+   "sched_dep",
+   "act_arr",
+   "act_dep",
+   "arr_delay_min",
+   "dep_delay_min",
+   "arr_reported",
+   "dep_reported",
+   "source",
+   "category",
+   "status",
+   "run_quality",
+   "train_name"
+  ]
+ },
+ "cutoff": "2026-01-15",
+ "created_utc": "2026-12-19T21:12:34.961152+00:00"
+}

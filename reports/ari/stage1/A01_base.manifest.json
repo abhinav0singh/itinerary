@@ -1,0 +1,108 @@
+{
+ "experiment": "A01_base",
+ "created_utc": "2026-12-19T23:36:42.280283+00:00",
+ "argv": [
+  "/home/user/ari-head/eval/ari/run.py",
+  "--exp",
+  "A01_base",
+  "--model",
+  "fare",
+  "--model-dir",
+  "/home/user/ari-data/models/fare-v1",
+  "--stop-events",
+  "/home/user/ari-data/stop_events_dev.parquet",
+  "--start",
+  "2026-01-01",
+  "--end",
+  "2026-01-15",
+  "--label-quality",
+  "exact",
+  "--scenarios",
+  "base",
+  "--workers",
+  "4",
+  "--out",
+  "/home/user/ari-out/A01_base"
+ ],
+ "config": {
+  "exp": "A01_base",
+  "model": "fare",
+  "model_dir": "/home/user/ari-data/models/fare-v1",
+  "stop_events": "/home/user/ari-data/stop_events_dev.parquet",
+  "population": "/home/user/ari-head/eval/population.parquet",
+  "q_file": "/home/user/ari-head/eval/feed_q.json",
+  "start": "2026-01-01",
+  "end": "2026-01-15",
+  "scenarios": "base",
+  "policies": "a4,fixed_120",
+  "seeds": "101,202,303,404,505",
+  "label_quality": "exact",
+  "workers": 4,
+  "out": "/home/user/ari-out/A01_base"
+ },
+ "source": {
+  "base_commit": "043a644cea12ac39ac113c1601d637d9f832873f",
+  "patch_sha256": "e712dbb364e72207e5f77b82690b81f232efdb3dfe4643bedd0e7120cb09fd1a",
+  "patch_bytes": 39516,
+  "tracked_changed": [
+   ".gitignore"
+  ],
+  "untracked": [
+   "eval/ari/__init__.py",
+   "eval/ari/build_dev_slice.py",
+   "eval/ari/isolation.py",
+   "eval/ari/models.py",
+   "eval/ari/run.py",
+   "eval/ari/snapshot.py",
+   "eval/ari/summarize.py",
+   "tests/ari/__init__.py",
+   "tests/ari/test_isolation.py",
+   "tests/ari/test_runner_guards.py",
+   "tests/ari/test_summarize.py"
+  ],
+  "patch_path": "/home/user/ari-out/A01_base/source-043a644cea12-e712dbb364e7.patch"
+ },
+ "packages": {
+  "python": "3.13.18",
+  "pandas": "3.1.2",
+  "numpy": "2.5.5",
+  "pyarrow": "26.0.1",
+  "lightgbm": "4.7.0",
+  "sklearn": "1.10.0"
+ },
+ "inputs": {
+  "stop_events": {
+   "path": "/home/user/ari-data/stop_events_dev.parquet",
+   "sha256": "1357c9626600e68b6168aaeefb7b02da0319f0af7e2b4bc276c63c97dfa1cc39",
+   "footer": {
+    "min": "2025-02-08",
+    "max": "2026-01-15",
+    "rows": "638429",
+    "row_groups": "1"
+   }
+  },
+  "population_sha256": "f1b63f119eeb54e0696cc351f0888f842280518cee0558bac216f3ef65b27e2e",
+  "q_file_sha256": "eae84176f4439f3ebfd87676d64975e537f26fd9182ed2b24c4dfcc261872e09",
+  "model": {
+   "dir": "/home/user/ari-data/models/fare-v1",
+   "version": "fare-v1",
+   "manifest_sha256": "975f4641832c1972f23d21e4b77e43bcaafdf2fbaf6c02c6776dd63e4f0e879a",
+   "manifest_git_commit": "HEAD",
+   "files_verified": 16,
+   "unlisted_files": [],
+   "unlisted_sha256": {}
+  },
+  "corridor_yaml_sha256": "d529c4056d6c539ad99245682728607fb394bc98685bafde5b43dceb6e958ae7"
+ },
+ "n_records": 6330,
+ "records_sha256": "e6ad7098184347e86aa29cb7a4ec32c3c324717928fdcde65122057a4ab16d0f",
+ "records_sha256_without_direction": "3dbf7aa5c5de37efb71c5fcc6b61a196e9ec8528d464bb430908d85e570296ef",
+ "resources": {
+  "wall_s": 830.5,
+  "parent_cpu_s": 15.7,
+  "children_cpu_s": 3244.5,
+  "parent_max_rss_kib": 1288592,
+  "children_max_rss_kib": 1181748,
+  "workers": 4
+ }
+}

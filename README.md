@@ -389,8 +389,35 @@ Source: `reports/alert_eval_dev_baseline.json` (written by `eval/run_replays.py`
 <!-- /gen:alerts -->
 
 Lead time, false alerts, alert volume and flip-flops meet their targets; the missed-disruption
-rate does not yet. These replays use the baseline model with placeholder feed latency until the
-real latency (E2) is measured.
+rate does not under the current rule. These replays use the baseline model with placeholder feed
+latency until the real latency (E2) is measured.
+
+### Reducing missed disruptions (alert-reliability study, development data)
+
+Most missed disruptions were never alerted at all, not alerted late. The alert state machine
+needed two live reports some minutes apart before escalating, so a single fresh "High" reading
+close to the change was often ignored. Variant **B01** escalates on one fresh, new live report;
+clearing an alert is unchanged. `fare.alerts.AlertConfig.escalate_min_live_reports` controls it:
+`2` (default, the deployed behaviour) or `1` (B01).
+
+<!-- gen:alert_fix -->
+| Model | Escalation rule | Missed disruptions | 95% CI (pooled, date-clustered) | False alerts | Median warning lead (min) |
+|---|---|---|---|---|---|
+| baseline-v1 | current rule (2 live reports) | 54.4% | 54.7% [48.0%, 62.0%] | 28.0% | 328 |
+| baseline-v1 | B01 (1 fresh live report) | 29.8% | 30.0% [25.4%, 35.7%] | 26.3% | 335 |
+| fare-v1 | current rule (2 live reports) | 79.5% | n/a | 10.3% | 400 |
+| fare-v1 | B01 (1 fresh live report) | 62.8% | n/a | 18.4% | 372 |
+
+A4 polling, base feed scenario, exact pairs, 2026-01-01 to 2026-01-15, median over seeds 101, 202, 303, 404, 505. Development data only, used to choose the rule, so not an independent test.
+
+Sources: `reports/ari/stage2/rate_ci.json`, `reports/ari/stage2/E3_baseline_B01.vsA00.json`, `reports/ari/stage2/E3_fare_B01.vsA00.json` (written by `eval/ari/experiment.py` and `eval/ari/rate_ci.py`).
+<!-- /gen:alert_fix -->
+
+With B01 the baseline model meets the missed-disruption target at its centre estimate, while the
+other alert targets still hold; the interval still reaches above it. `fare-v1` misses more because
+it rarely says "High" on these nights (and it saw part of this window in training, so its row is
+not a fair test either). B01 is **not switched on in production** yet; that is a
+team decision, not something the replay can settle.
 
 ## Honesty rules
 
@@ -416,11 +443,14 @@ These are enforced in code and tests, not just promised:
 
 ## Known limitations (at submission, 20 Dec 2026)
 
-- **Live running status is not flowing yet.** The deployed `/v1/health` reports RailRadar as
-  `unavailable` with no successful reading so far, so the app shows "Live data unavailable",
-  serves the day-ahead model on the same day and sends no escalating alerts. The poller fix in
-  this release (a rejected train lookup is no longer counted as a feed failure, and the failure
-  reason is shown in `/v1/health` and the banner) takes effect after the next backend redeploy.
+- **Live running status works, but only on demand or for watched journeys.** RailRadar calls
+  succeed in production (checked 22 Dec 2026: `/v1/health` shows RailRadar `ok` with no failures,
+  a journey check triggered two on-demand lookups, the readings were stored in DynamoDB and the
+  next risk response carried them with their report time and age). The poller only polls trains
+  that someone is watching, and on-demand lookups have a daily cap, so with nobody watching the
+  banner shows the last reading as stale. A reading counts as fresh only for a few hours after
+  RailRadar's own report time, so a train that has not left yet shows a stale reading and the
+  same-day result uses the day-ahead model.
 - **No final test score.** The `eval-freeze` tag was not created, so the frozen test was never
   scored. The Results page shows the development-data results instead, labelled "Not the final
   test" (`web/public/eval/dev-results.json`, written by `python tools/export_dev_results.py` from
@@ -432,7 +462,9 @@ These are enforced in code and tests, not just promised:
 - **Hindi covers the main path, not every page.** Navigation, landing, the journey verdict,
   explanation and change-time card switch to Hindi; Compare, Replay, Results and Business stay
   in English.
-- **Alerts miss many disruptions in replay.** See [Alerts in replay](#alerts-in-replay-development-window-baseline-v1).
+- **Alerts miss many disruptions in replay.** Under the deployed rule about half of missed
+  connections get no timely warning. The B01 rule roughly halves that on development data, but is
+  not switched on yet. See [Reducing missed disruptions](#reducing-missed-disruptions-alert-reliability-study-development-data).
 
 ## Team
 

@@ -1,0 +1,30 @@
+{
+ "cmd": [
+  "python",
+  "-m",
+  "eval.ari.run",
+  "--exp",
+  "A00_head",
+  "--model",
+  "baseline",
+  "--model-dir",
+  "/home/user/ari-data/models/baseline-v1",
+  "--stop-events",
+  "/home/user/ari-data/stop_events_dev.parquet",
+  "--start",
+  "2026-01-01",
+  "--end",
+  "2026-01-15",
+  "--label-quality",
+  "exact",
+  "--workers",
+  "4",
+  "--out",
+  "/home/user/ari-out/A00_head"
+ ],
+ "rc": 0,
+ "wall_s": 989.6,
+ "user_cpu_s": 3893.5,
+ "sys_cpu_s": 1.7,
+ "max_child_rss_kib": 1361532
+}

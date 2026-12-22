@@ -105,6 +105,11 @@ class AlertConfig:
     realert_delta: float = 0.15
     max_alerts: int = 3
     min_alert_spacing_min: float = 60.0
+    # Escalation (elevated -> alerted) on live evidence: how many distinct qualifying live
+    # reports are needed. 2 (default) = two reports >= live_min_gap_min apart (original A3
+    # rule). 1 = one fresh, new, qualifying live report is enough, with no span test.
+    # Clearing is NOT affected by this setting (FM-ARI-02 D4).
+    escalate_min_live_reports: int = 2
 
 
 @dataclass(frozen=True)
@@ -329,6 +334,13 @@ def _streak_satisfied(
     return False
 
 
+def _escalation_satisfied(streak: Tuple[_StreakEntry, ...], cfg: AlertConfig) -> bool:
+    """Escalation only. Clearing keeps calling _streak_satisfied(need_gap=False)."""
+    if cfg.escalate_min_live_reports <= 1 and any(x.kind == "live" and x.report_time for x in streak):
+        return True
+    return _streak_satisfied(streak, cfg, need_gap=True)
+
+
 # --------------------------------------------------------------------------------------
 # alert sending policy
 
@@ -371,7 +383,7 @@ def _on_elevated(s: AlertState, obs: Observation, cfg: AlertConfig, live_new: bo
     if _is_escalating(obs, cfg):
         esc = _add_distinct(s.esc, _entry(obs))
         s2 = replace(s, esc=esc)
-        if _streak_satisfied(esc, cfg, need_gap=True):
+        if _escalation_satisfied(esc, cfg):
             return _try_alert(s2, obs, cfg, ELEVATED)
         return s2, [Action(A_HOLD, p=obs.p, band=obs.band, evidence_key=obs.key, reason=f"escalation_streak_{len(esc)}")]
     if _is_neutral_band(obs):

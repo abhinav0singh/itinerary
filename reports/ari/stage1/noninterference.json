@@ -1,0 +1,67 @@
+{
+ "n_journeys": 24,
+ "runs": 96,
+ "identical": 96,
+ "by_model": {
+  "baseline-v1": {
+   "ticks": 5712,
+   "facts_reason": {
+    "outside_H0": 3408,
+    "fresh_live_not_usable": 120,
+    "None": 1523,
+    "no_fresh_live": 661
+   },
+   "blockers": {
+    "not_new": 5392,
+    "no_signal": 4189,
+    "forecast_kind_without_forecast": 4192,
+    "stale": 4192,
+    "below_elevate": 1382,
+    "below_escalate": 1403,
+    "streak_short": 115,
+    "rate_limited": 15
+   },
+   "actual_rejection": {
+    "no_new_evidence": 5392,
+    "hold:watching_holds": 291,
+    "hold:escalation_streak_1": 6,
+    "None": 5,
+    "hold:alerted_holds": 11,
+    "hold:medium_band_holds": 7
+   },
+   "inputs_used": {
+    "history": 4189,
+    "history,leg1_live": 1523
+   }
+  },
+  "fare-v1": {
+   "ticks": 5712,
+   "facts_reason": {
+    "outside_H0": 3408,
+    "None": 2304
+   },
+   "blockers": {
+    "not_new": 5367,
+    "no_signal": 3408,
+    "forecast_kind_without_forecast": 4061,
+    "stale": 4061,
+    "below_elevate": 2207,
+    "below_escalate": 2213,
+    "streak_short": 87,
+    "rate_limited": 12
+   },
+   "actual_rejection": {
+    "no_new_evidence": 5367,
+    "hold:watching_holds": 330,
+    "hold:escalation_streak_1": 4,
+    "None": 4,
+    "hold:alerted_holds": 7
+   },
+   "inputs_used": {
+    "history,stress": 4043,
+    "history,stress,leg1_live": 1669
+   }
+  }
+ },
+ "all_identical": true
+}
