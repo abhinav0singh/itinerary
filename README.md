@@ -373,7 +373,7 @@ Source: `reports/weather_ablation.json`.
 
 The difference is negligible, so weather is not a model input; fog appears as context only.
 
-### Alerts in replay (development window, baseline-v1)
+### Historical alert replay (development window, `baseline-v1`)
 
 <!-- gen:alerts -->
 | Scenario | Median warning lead (min) | Missed disruptions | False alerts | Alerts per journey | Flip-flops | Feed calls per journey |
@@ -388,9 +388,7 @@ Model `baseline-v1`, A4 polling policy, exact pairs, 2026-01-01 to 2026-01-15, m
 Source: `reports/alert_eval_dev_baseline.json` (written by `eval/run_replays.py`).
 <!-- /gen:alerts -->
 
-Lead time, false alerts, alert volume and flip-flops meet their targets; the missed-disruption
-rate does not under the current rule. These replays use the baseline model with placeholder feed
-latency until the real latency (E2) is measured.
+In this historical baseline replay, lead time, false alerts, alert volume and flip-flops met their targets; missed disruptions did not. The feed-latency scenarios were simulated.
 
 ### Reducing missed disruptions (alert-reliability study, development data)
 
@@ -419,12 +417,14 @@ it rarely says "High" on these nights (and it saw part of this window in trainin
 not a fair test either). B01 is **not switched on in production** yet; that is a
 team decision, not something the replay can settle.
 
+This is a replay result, not a held-out test or a live alert rate. The H0 Brier-score comparison in [`reports/fare_dev_gates.json`](reports/fare_dev_gates.json) measures prediction quality separately. See [model and evaluation notes](docs/model_artifact.md#alert-replay-versus-prediction-scoring).
+
 ## Honesty rules
 
 These are enforced in code and tests, not just promised:
 
-1. **No hand-typed numbers.** Every figure in this README is written by
-   `tools/render_readme.py` from a script output under `reports/`.
+1. **Traceable results.** The generated evaluation tables come from script outputs in `reports/`.
+   The Stage 2 alert-replay table is generated from `reports/ari/stage2/`.
 2. **No temporal leakage.** Features use only data available before the prediction time; the
    replay engine asserts this on every tick, and final-test outcomes are locked behind
    `eval-freeze`.

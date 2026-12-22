@@ -1,7 +1,8 @@
 "use client";
 /**
- * FARE Intelligence: measured results (D06). Every number comes from eval/report.json; with no
- * report the page shows "unavailable". The layout preview uses watermarked synthetic data only.
+ * FARE Intelligence: final results come from eval/report.json. Until it is published,
+ * show the development results, including the reported Stage 2 alert replay.
+ * The layout preview uses watermarked synthetic data only.
  */
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, XCircle, Clock3, Eye, EyeOff, FileWarning } from "lucide-react";
@@ -64,7 +65,7 @@ export function Results() {
           <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight text-white">Results &amp; methodology</h3>
         </div>
         {!report && report !== undefined && (
-          <span className="font-mono text-[10px] tracking-[.12em] text-white/35">NO SCORES RELEASED</span>
+          <span className="font-mono text-[10px] tracking-[.12em] text-white/35">FINAL SCORES NOT RELEASED</span>
         )}
       </div>
 
@@ -72,6 +73,16 @@ export function Results() {
       {err ? <Callout tone="error" title="The evaluation report could not be read">{err instanceof Error ? err.message : "Unknown error"}</Callout> : null}
 
       {report === null && !preview && <DevResultsPanel />}
+
+      {report === null && !preview && (
+        <Callout title="Stage 2 alert replay · Development only">
+          The development replay gave <strong>29.8% missed disruptions</strong> for the baseline-v1 model with the proposed first-fresh-High rule (fare-v1 with the same rule missed more)
+          (A4 polling, normal-feed simulation), versus <strong>54.4%</strong> in the{" "}
+          <a className="underline" href="https://github.com/abhinav0singh/itinerary/blob/main/reports/alert_eval_dev_baseline.json">historical baseline-v1 replay</a>.
+          The run covered 15 service days; reported uncertainty was 25%–36%, and slower or patchier feeds stayed above 30%.
+          This is not a final test or a production alert rate. The proposed rule is not live.
+        </Callout>
+      )}
 
       {report === null && !preview && (
         <div className="grid gap-0 overflow-hidden rounded-3xl border border-white/10 bg-[#10171d] lg:grid-cols-[.85fr_1.15fr]">
